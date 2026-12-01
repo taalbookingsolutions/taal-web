@@ -42,3 +42,30 @@
 .rhythm-mock .app-nav .qr::after { display:none; }
 .rhythm-mock .app-nav .qr i { width:32px; height:32px; margin-top:-2px; border:0; box-shadow:none; background:var(--brand); color:var(--on-brand, #fff); }
 .rhythm-mock .app-head, .rhythm-mock .app-card { display:none; }
+
+/* The taal look (as the real app): the photo runs to the edges, the week is a cycle of beats on it, credits are beats,
+   the main card's only mark is a short trail of beats. */
+.rhythm-mock .app-photo { margin:0 !important; min-height:268px; padding:70px 16px 18px !important; border-radius:0 0 30px 30px !important; }
+.rhythm-mock .app-photo .app-week { position:absolute; right:12px; top:62px; width:62px; height:62px; margin:0; display:block; }
+.rhythm-mock .app-photo .app-week::before { content:''; position:absolute; inset:6px; border-radius:50%; border:1px solid rgb(255 255 255 / .35); }
+.rhythm-mock .app-photo .app-week i { position:absolute; left:50%; top:50%; width:7px !important; height:7px !important; margin:-3.5px 0 0 -3.5px; border-radius:var(--beat-r, 50%) !important; background:rgb(255 255 255 / .35); box-shadow:none;
+  transform:rotate(calc(var(--i) * 51.43deg)) translateY(-25px) rotate(calc(var(--i) * -51.43deg + var(--beat-rot, 0deg))) !important; }
+.rhythm-mock .app-photo .app-week i.done { background:#fff; }
+.rhythm-mock .app-photo .app-week i.ring { background:transparent; box-shadow:inset 0 0 0 1.5px #fff; }
+.rhythm-mock .app-photo .app-week i.now { background:var(--accent, #D8BF8C); animation:wkNow 2.4s ease-in-out infinite; }
+.rhythm-mock .app-photo .app-week b { position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-size:7.5px; line-height:1.3; font-weight:500; color:#fff; }
+@keyframes wkNow { 50% { opacity:.4; } }
+@media (prefers-reduced-motion: reduce) { .rhythm-mock .app-photo .app-week i.now { animation:none; } }
+.rhythm-mock .app-card { margin:4px 14px 0; background:none; border-radius:0; padding:0; box-shadow:none; }
+.rhythm-mock .app-card h4 { padding:8px 0 6px; border-bottom:1px solid #E2D9D1; }
+.rhythm-mock .app-row { grid-template-columns:1fr auto auto; padding:7px 0; border-bottom:1px solid #E2D9D1; }
+.rhythm-mock .app-row em { display:flex; gap:3px; }
+.rhythm-mock .app-row em i { width:6px; height:6px; border-radius:var(--beat-r, 50%); background:rgb(47 43 38 / .15); transform:rotate(var(--beat-rot, 0deg)); }
+.rhythm-mock .app-row em i.on { background:var(--brand); }
+.rhythm-mock .app-row b { min-width:52px; }
+.rhythm-mock.app[data-style=strong], .rhythm-mock[data-style=strong] { --beat-r:2px; }
+.rhythm-mock[data-style=ring] { --beat-r:1px; }
+.rhythm-mock[data-style=crux] { --beat-r:1px; --beat-rot:45deg; }
+.rhythm-mock .app-path::before { display:none !important; }
+.rhythm-mock .app-path::after { content:''; position:absolute; top:12px; right:58px; width:24px; height:5px; pointer-events:none;
+  background:radial-gradient(circle, var(--accent, #D8BF8C) 2.4px, transparent 2.6px) 0 0 / 9px 5px repeat-x; -webkit-mask:linear-gradient(90deg, #000, rgb(0 0 0 / .25)); mask:linear-gradient(90deg, #000, rgb(0 0 0 / .25)); }

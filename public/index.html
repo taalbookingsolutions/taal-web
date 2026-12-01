@@ -557,7 +557,7 @@ html[data-tier=solo] .app-nav [data-go=qr] { display:none; }
    credits are beats, everything else plain lines. */
 .app-photo { width:100% !important; margin:0 !important; min-height:268px; padding:70px 16px 18px !important; border-radius:0 0 30px 30px !important; }
 .app-photo.has-ph::before, .app-photo[style*="--ph"]::before { background-image:var(--ph) !important; transition:background-image .4s; }
-.app-week { position:absolute; right:12px; bottom:14px; width:62px; height:62px; margin:0; display:block; }
+.app-week { position:absolute; right:12px; top:62px; width:62px; height:62px; margin:0; display:block; }
 .app-week::before { content:''; position:absolute; inset:6px; border-radius:50%; border:1px solid rgb(255 255 255 / .35); }
 .app .app-photo .app-week i { position:absolute; left:50%; top:50%; width:7px !important; height:7px !important; margin:-3.5px 0 0 -3.5px; border-radius:var(--beat-r, 50%) !important; background:rgb(255 255 255 / .35);
   transform:rotate(calc(var(--i) * 51.43deg)) translateY(-25px) rotate(calc(var(--i) * -51.43deg + var(--beat-rot, 0deg))) !important; }
@@ -574,8 +574,6 @@ html[data-tier=solo] .app-nav [data-go=qr] { display:none; }
 .app-row em i { width:6px; height:6px; border-radius:var(--beat-r, 50%); background:rgb(47 43 38 / .15); transform:rotate(var(--beat-rot, 0deg)); }
 .app-row em i.on { background:var(--brand); }
 .app-row b { min-width:52px; }
-.app-photo > small, .app-photo > strong, .app-photo > span:not(.app-week) { max-width:calc(100% - 70px); }
-.app-photo strong { overflow-wrap:break-word; }
 /* The main card's only mark: a short trail of beats (no pictures behind it) */
 .app .app-path::before { display:none !important; }
 .app .app-path::after { content:''; position:absolute; top:12px; right:58px; width:24px; height:5px; pointer-events:none;

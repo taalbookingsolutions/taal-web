@@ -553,6 +553,37 @@ html[data-tier=solo] .app-nav [data-go=qr] { display:none; }
 .app-sheet .booked-h { text-align:center; font-size:24px; letter-spacing:-.03em; }
 .app-sheet .booked-p { text-align:center; margin-bottom:14px; }
 
+/* The taal look (as the real app): the photo runs to the edges and follows what's booked, the week is a cycle of beats on it,
+   credits are beats, everything else plain lines. */
+.app-photo { width:100% !important; margin:0 !important; min-height:268px; padding:70px 16px 18px !important; border-radius:0 0 30px 30px !important; }
+.app-photo.has-ph::before, .app-photo[style*="--ph"]::before { background-image:var(--ph) !important; transition:background-image .4s; }
+.app-week { position:absolute; right:12px; bottom:14px; width:62px; height:62px; margin:0; display:block; }
+.app-week::before { content:''; position:absolute; inset:6px; border-radius:50%; border:1px solid rgb(255 255 255 / .35); }
+.app .app-photo .app-week i { position:absolute; left:50%; top:50%; width:7px !important; height:7px !important; margin:-3.5px 0 0 -3.5px; border-radius:var(--beat-r, 50%) !important; background:rgb(255 255 255 / .35);
+  transform:rotate(calc(var(--i) * 51.43deg)) translateY(-25px) rotate(calc(var(--i) * -51.43deg + var(--beat-rot, 0deg))) !important; }
+.app .app-photo .app-week i.done { background:#fff; }
+.app .app-photo .app-week i.ring { background:transparent; box-shadow:inset 0 0 0 1.5px #fff; }
+.app .app-photo .app-week i.now { background:var(--accent, #D8BF8C); animation:wkNow 2.4s ease-in-out infinite; }
+.app-week b { position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-size:7.5px; line-height:1.3; font-weight:500; color:#fff; }
+@keyframes wkNow { 50% { opacity:.4; } }
+@media (prefers-reduced-motion: reduce) { .app-week i.now { animation:none; } }
+.app-card { margin:4px 14px 0; background:none; border-radius:0; padding:0; box-shadow:none; }
+.app-card h4 { padding:8px 0 6px; border-bottom:1px solid #E2D9D1; }
+.app-row { grid-template-columns:1fr auto auto; padding:7px 0; border-bottom:1px solid #E2D9D1; }
+.app-row em { display:flex; gap:3px; }
+.app-row em i { width:6px; height:6px; border-radius:var(--beat-r, 50%); background:rgb(47 43 38 / .15); transform:rotate(var(--beat-rot, 0deg)); }
+.app-row em i.on { background:var(--brand); }
+.app-row b { min-width:52px; }
+.app-photo > small, .app-photo > strong, .app-photo > span:not(.app-week) { max-width:calc(100% - 70px); }
+.app-photo strong { overflow-wrap:break-word; }
+/* The main card's only mark: a short trail of beats (no pictures behind it) */
+.app .app-path::before { display:none !important; }
+.app .app-path::after { content:''; position:absolute; top:12px; right:58px; width:24px; height:5px; pointer-events:none;
+  background:radial-gradient(circle, var(--accent, #D8BF8C) 2.4px, transparent 2.6px) 0 0 / 9px 5px repeat-x; -webkit-mask:linear-gradient(90deg, #000, rgb(0 0 0 / .25)); mask:linear-gradient(90deg, #000, rgb(0 0 0 / .25)); }
+.app[data-style=strong] { --beat-r:2px; }
+.app[data-style=ring] { --beat-r:1px; }
+.app[data-style=crux] { --beat-r:1px; --beat-rot:45deg; }
+
 /* the hero phone works: screens, a sheet to confirm, a toast and a space-opened alert */
 .app { display:flex; flex-direction:column; border-radius:39px; clip-path:inset(0 round 39px); -webkit-mask-image:-webkit-radial-gradient(white, black); isolation:isolate; }
 /* Safari lets a scrolling area escape a rounded parent, so the screen clips itself to the phone's inner curve. */
@@ -1199,8 +1230,8 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
         <div class="scr scr-home on" data-s="home">
         <button type="button" class="app-photo app-next-go" data-go="me">
           <small id="nextWhen">Tomorrow at 07:00</small><strong id="nextName">Strength</strong><span id="nextWith">with Elena</span>
+          <span class="app-week" id="appWeek"></span>
         </button>
-        <div class="app-week" id="appWeek"></div>
         <div id="appTiles"></div>
         <div class="app-head"><b>Your credits</b><button type="button" data-go="buy">Buy more</button></div>
         <div class="app-card" id="appCard">
@@ -1816,7 +1847,9 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     const k = T[kindNow] || T.fitness;
     $('appCard').innerHTML = `<h4>${esc(k.card[0])} <span>${esc(k.card[1])}</span></h4>` + S.rows.map(r => {
       const counted = r.left != null, w = counted ? Math.round(r.left / r.total * 100) : r.w, val = counted ? `${r.left} of ${r.total} left` : r.val;
-      return `<div class="app-row"><span>${esc(r.label)}</span><i style="--w:${w}%"></i><b${r.ok ? ' class="ok"' : ''}>${esc(val)}</b></div>`;
+      // What's left as beats: one per session, solid while it's still yours (unlimited: three solid).
+      const beats = counted ? Array.from({ length: Math.min(r.total, 8) }, (_, i) => `<i class="${i < r.left ? 'on' : ''}"></i>`).join('') : '<i class="on"></i><i class="on"></i><i class="on"></i>';
+      return `<div class="app-row"><span>${esc(r.label)}</span><em aria-hidden="true">${beats}</em><b${r.ok ? ' class="ok"' : ''}>${esc(val)}</b></div>`;
     }).join('');
   }
   const upcoming = () => [...S.booked].map(key => ses(...parse(key))).sort((x, y) => x.d - y.d || x.time.localeCompare(y.time));
@@ -1827,9 +1860,12 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     $('nextName').classList.toggle('long', ($('nextName').textContent || '').length > 11);
     // The week as beats: done earlier in the week, a ring for each booked day.
     const dow = (D.getDay() + 6) % 7, booked = new Set(upcoming().map(x => (dow + x.d))), done = dow > 1 ? dow - 2 : -1;
-    const marks = [...'MTWTFSS'].map((l, i) => `<span class="${i === dow ? 'today' : ''}"><i class="${i === done ? 'done' : booked.has(i) ? 'ring' : ''}"></i>${l}</span>`).join('');
+    // The week as a cycle of seven beats on the photo: filled once you've been, a ring while booked, today pulsing.
+    const marks = [...'MTWTFSS'].map((l, i) => `<i style="--i:${i}" class="${i === done ? 'done' : booked.has(i) ? 'ring' : i === dow ? 'now' : ''}"></i>`).join('');
     const nb = [...booked].filter(i => i < 7).length;
-    $('appWeek').innerHTML = `<div aria-hidden="true">${marks}</div><p>Your week<br>${[done >= 0 ? '1 done' : '', nb ? nb + ' booked' : ''].filter(Boolean).join(', ') || 'Nothing yet'}</p>`;
+    $('appWeek').innerHTML = `${marks}<b>${[done >= 0 ? '1 done' : '', nb ? nb + ' booked' : ''].filter(Boolean).join('<br>') || 'Your<br>week'}</b>`;
+    // The photo follows the next booking: its class's picture, else the studio's.
+    if (n && n.img) go.style.setProperty('--ph', `url('img/app/${n.img}.svg')`); else go.style.removeProperty('--ph');
   }
   function pill(x) {
     const key = keyOf(x);

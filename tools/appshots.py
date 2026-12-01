@@ -26,21 +26,21 @@ OUT_SCALE = 2             # 780 x 1688: sharp on the site at any size it's shown
 SHOTS = {
     'home': ('haven', 'member', '/#home'),
     'book': ('haven', 'member', '/#book'),
-    'myappts': ('haven', 'therapist', '/admin/#myappts'),
-    'revenue': ('haven', 'owner', '/admin/#revenue'),
-    'solo-home': ('sam-lee-pt-s7swb', 'member', '/#home'),
-    'solo-book': ('ana-massage-drpz8', 'member', '/#book/recovery'),
-    'solo-office': ('sam-lee-pt-s7swb', 'owner', '/admin/#home'),
+    'myappts': ('haven-rise-6pfvr', 'therapist', '/admin/#myappts'),
+    'revenue': ('haven-rise-6pfvr', 'owner', '/admin/#revenue'),
+    'solo-home': ('sam-lee-pt-abc6r', 'member', '/#home'),
+    'solo-book': ('ana-rose-massage-wauf7', 'member', '/#book/recovery'),
+    'solo-office': ('sam-lee-pt-abc6r', 'owner', '/admin/#home'),
 }
 KINDS = {
-    'fitness': ('forge-ab7y5', 'book', 'coach', 'myclasses'),
-    'wellness': ('haven-rise-qzqr6', 'book/recovery', 'therapist', 'myappts'),
-    'yoga': ('still-egcd4', 'book', 'coach', 'myclasses'),
-    'dance': ('pulse-vk24c', 'book', 'coach', 'myclasses'),
-    'martial': ('kaizen-ttu2d', 'book', 'coach', 'myclasses'),
-    'climbing': ('crux-r927m', 'book', 'coach', 'myclasses'),
-    'trainer': ('sam-lee-pt-s7swb', 'book', 'owner', 'myappts'),
-    'therapist': ('ana-massage-drpz8', 'book/recovery', 'owner', 'myappts'),
+    'fitness': ('forge-eb6ge', 'book', 'coach', 'myclasses'),
+    'wellness': ('haven-rise-6pfvr', 'book/recovery', 'therapist', 'myappts'),
+    'yoga': ('still-7vmbd', 'book', 'coach', 'myclasses'),
+    'dance': ('pulse-dfvcy', 'book', 'coach', 'myclasses'),
+    'martial': ('kaizen-dgkc4', 'book', 'coach', 'myclasses'),
+    'climbing': ('crux-9f53n', 'book', 'coach', 'myclasses'),
+    'trainer': ('sam-lee-pt-abc6r', 'book', 'owner', 'myappts'),
+    'therapist': ('ana-rose-massage-wauf7', 'book/recovery', 'owner', 'myappts'),
 }
 for k, (slug, book, role, diary) in KINDS.items():
     SHOTS[f'kinds/{k}-book'] = (slug, 'member', f'/#{book}')

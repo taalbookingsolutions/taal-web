@@ -10,14 +10,14 @@
   ],
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "kv_namespaces": [
-    { "binding": "LICENCES", "id": "fc1426bc38504f78b52e0bf054e18250" },
+    { "binding": "LICENCES", "id": "ad7dc9d47cd24d1dbb09014d1f2a2e11" },
     // People who built a demo (kept for a year).
-    { "binding": "ENQUIRIES", "id": "8420623ed9644cc58548c5131084201f" },
+    { "binding": "ENQUIRIES", "id": "f2d58178e5244983b911bbac4f1b3340" },
     // Studios who've been offered an agreement: their record, uploads and signed copy (kept for good).
-    { "binding": "CLIENTS", "id": "655e2f0848c4410b934d99297ab6b6d9" }
+    { "binding": "CLIENTS", "id": "568c5536a8f441ef8a5829655cf0bcbe" }
   ],
   // Visit counts: daily totals per page, source, country and device. No cookies, IPs or identifiers (src/visits.js).
-  "d1_databases": [{ "binding": "VISITS", "database_name": "taal-visits", "database_id": "7fa94d07-af18-49ba-b713-c865dc3ecc77" }],
+  "d1_databases": [{ "binding": "VISITS", "database_name": "taal-visits", "database_id": "a6dfe432-b4c4-4bf4-9305-d28e38a0bafc" }],
   // The booking app builds the demos. This connection can't be reached from the internet.
   "services": [{ "binding": "BOOKING", "service": "booking", "entrypoint": "DemoBuilder" }],
   // Hourly at :17: call summaries and their follow-ups; at 08:17 UTC the demo follow-up, at 09:17 the

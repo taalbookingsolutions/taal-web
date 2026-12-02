@@ -69,6 +69,7 @@ export async function clients(request, env, url) {
       if (path === '/api/admin/clients/example-call' && request.method === 'POST') return await makeExampleCall(env);
       if (path === '/api/admin/clients/activity' && request.method === 'GET') return json({ events: await activity(env) });
       if (path === '/api/admin/clients/person') return await person(request, env, url);
+      if (path === '/api/admin/clients/calendar' && request.method === 'GET') return json(await calendar(env));
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/)) && request.method === 'DELETE') return await removeDoc(env, m[1], m[2]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/))) return await fileOut(env, m[1], m[2], true);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/docs$/)) && request.method === 'POST') return await uploadDoc(request, env, m[1]);
@@ -1356,6 +1357,62 @@ async function makeExampleCall(env) {
     package: 'Booking system and your own apps, over 12 months, with the care plan. £600 to start, then £235 a month for 12 months.', note: 'Moving from Glofox; about 180 members' });
   await touchJourney(env, { email, name: base.name, studio: base.studio, kind: base.kind, demo, call: { at: at(1), cancelled: false }, brand: { colour: '#C2410C', accent: '#FDBA74', font: 'bold' } });
   return json({ ok: true });
+}
+
+/**
+ * Every date that matters, for every client and prospect: go-live dates, when their details and their review are due,
+ * calls, payments and when a prospect's contract with their current system ends. A date we only expect (no one has
+ * set it yet) is marked estimated: details a week after signing, the app ready to review four weeks after the
+ * details, go-live two weeks after that.
+ */
+export async function calendar(env, now = Date.now()) {
+  const DAYMS = 86400_000;
+  const d = (x) => (x ? new Date(x).toISOString().slice(0, 10) : '');
+  const add = (iso, days) => (iso ? new Date(Date.parse(iso.length === 10 ? iso + 'T12:00:00Z' : iso) + days * DAYMS).toISOString().slice(0, 10) : '');
+  const addM = (day, n) => { if (!day) return ''; const x = new Date(day + 'T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); };
+  const events = [];
+  const paths = [];
+  const ev = (date, kind, who, what, extra = {}) => { if (date) events.push({ date, kind, who, what, ...extra }); };
+  for (const k of await listAll(env.CLIENTS, 'client:')) {
+    const c = await load(env, k.name.slice(7));
+    if (!c || c.stage === 'offered' && !c.signed) { if (c) ev(add(c.created_at, 14), 'build', c.studio, 'Agreement waiting: chase', { id: c.id, est: true, example: !!c.example }); continue; }
+    const q = quote(c.order || {});
+    const signed = d(c.signed && c.signed.at);
+    const details = d(c.brief_submitted) || add(signed, 7);
+    const detailsEst = !c.brief_submitted;
+    const review = d(c.review_sent) || add(details, 28);
+    const reviewEst = !c.review_sent;
+    const approved = d(c.approved && c.approved.at);
+    const live = d(c.live_at) || c.go_live || add(approved || review, 14);
+    const liveEst = !c.live_at && !c.go_live;
+    const x = { id: c.id, example: !!c.example };
+    paths.push({ ...x, studio: c.studio, stage: c.stage, colour: brandOf(c).colour, signed, details, detailsEst, review, reviewEst, approved, live, liveEst, isLive: c.stage === 'live' });
+    if (c.stage !== 'live') {
+      if (detailsEst) ev(details, 'build', c.studio, 'Their details due', { ...x, est: true });
+      if (reviewEst) ev(review, 'build', c.studio, 'App ready to review', { ...x, est: detailsEst || true });
+      ev(live, 'live', c.studio, liveEst ? 'Go-live (estimated)' : 'Go-live', { ...x, est: liveEst });
+    } else ev(d(c.live_at), 'live', c.studio, 'Went live', x);
+    const first = (c.invoices || []).find((i) => i.ref === 'first');
+    if (first && first.status !== 'paid') ev(add(signed, 14), 'money', c.studio, `${gbp(first.amount)} due`, x);
+    if (!q.months && q.last > 0) ev(live, 'money', c.studio, `Second half, ${gbp(q.last)}`, { ...x, est: liveEst });
+    if (q.months) ev(live, 'money', c.studio, `Monthly payments start, ${gbp(q.monthly)}`, { ...x, est: liveEst });
+    if (c.order && c.order.care) ev(addM(live, 12), 'money', c.studio, `Care plan starts, ${gbp(q.care)} a month`, { ...x, est: liveEst });
+    if (c.stage === 'live') ev(addM(d(c.live_at), 12), 'build', c.studio, 'Year one of updates ends', x);
+  }
+  if (env.ENQUIRIES) {
+    for (const k of await listAll(env.ENQUIRIES, 'lead:')) {
+      const m = k.metadata || {};
+      if (m.type === 'call' && m.booked && m.call_at) ev(d(m.call_at), 'call', m.studio || m.name, `${m.cancelled ? 'Cancelled call' : 'Call'} at ${new Date(m.call_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}`, { lead: k.name.slice(5), cancelled: !!m.cancelled, example: !!m.example });
+      if (m.type === 'demo' && m.expires_at && Date.parse(m.expires_at) > now) ev(d(m.expires_at), 'prospect', m.studio, 'Their demo ends', { lead: k.name.slice(5), example: !!m.example });
+    }
+    for (const k of await listAll(env.ENQUIRIES, 'jy:')) {
+      const j = JSON.parse((await env.ENQUIRIES.get(k.name)) || 'null');
+      const t = j && j.tailored;
+      if (t && t.month && ['contract', 'by'].includes(t.when)) ev(`${t.month}-01`, 'prospect', j.studio, t.when === 'contract' ? 'Their current contract ends this month' : 'Wants to be live this month', { email: j.email });
+    }
+  }
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  return { today: d(now), events, paths };
 }
 
 /* ---------- An example client, to see the portal from both sides ---------- */

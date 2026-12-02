@@ -491,3 +491,15 @@ test('by hand: your own overview PDF, a changed demo, documents and steps agreed
   r = await (await adminPost('clients/' + c.id, { do: 'approved_offline', how: 'on a call' })).json();
   assert.equal(r.client.stage, 'approved');
 });
+
+test('the calendar shows every path to live, with estimates where nothing is set yet', async () => {
+  const c = await offered({ plan: '12', apps: true, care: true });
+  await adminPost('clients/' + c.id, { do: 'signed_offline', name: 'Sam', date: '2026-12-01' });
+  await adminPost('clients/' + c.id, { do: 'go_live', date: '2027-01-20' });
+  const cal = await (await call('/api/admin/clients/calendar', { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json();
+  const p = cal.paths.find((x) => x.id === c.id);
+  assert.deepEqual([p.signed, p.details, p.detailsEst, p.live, p.liveEst], ['2026-12-01', '2026-12-08', true, '2027-01-20', false]);
+  const kinds = cal.events.filter((e) => e.id === c.id).map((e) => [e.date, e.kind]);
+  assert.ok(kinds.some(([d, k]) => d === '2027-01-20' && k === 'live'));
+  assert.ok(kinds.some(([d, k]) => d === '2028-01-20' && k === 'money'));
+});

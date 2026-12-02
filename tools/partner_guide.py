@@ -47,7 +47,7 @@ BIG = [
     name='Glofox (ABC Glofox)', who='Studio and gym software with a branded app, part of ABC Fitness. Common with gyms, CrossFit, boutique fitness and Pilates.',
     tiers=[('Essential', 'From $99 (reported $110 to $150)', 'Not included'), ('Boost', 'By quote (reported $160 to $250)', 'Not included'), ('Elite', 'By quote (reported $250 to $400 and up)', 'Included'), ('Enterprise', 'By quote (reported $500 to $600 and up, often per location)', 'Included')],
     notes=['Glofox publishes only “from $99 a month”; a UK buyer’s guide puts it at £100 to £300 or more. The dollar ranges are operator reports, not quotes.', 'About 12 month contracts that renew. Glofox uses its own payments, so ask for the all-in card rate in writing.'],
-    pains=['Renewal shocks: rises of 70% to more than 100% after the first or second year. (Trustpilot, G2)',
+    pains=['Large rises at renewal: 70% to more than 100% after the first or second year. (Trustpilot, G2)',
            'A year-long contract, and cancelling made hard: one owner was talked out of it three times, then charged another month. (Trustpilot)',
            'Recurring appointments are created unpaid and charged by hand. (Glofox support)',
            'Members aren’t told when a class is cancelled, and access stops the moment a payment fails. (Capterra, Trustpilot)',
@@ -67,7 +67,7 @@ BIG = [
            'Waiting lists go to whoever taps first, and checking your place removes you from the list.'],
     ask=['Which plan are you on, and what do you pay a month with VAT, texts and the app?', 'Do your members use the ClubRight app, or your own?', 'What do you run outside ClubRight, like appointments or PT?'],
     taal=['Classes and appointments in one diary, with rooms shared between services without clashes.', 'Intro offers, plus a booking cutoff and a cancellation window for each service.', 'Their own app in their name, included in the £1,000: cheaper than ClubRight with its app within a year.'],
-    fair='ClubRight is month to month with no contract and owners rate its support highly. Don’t knock it: sell their own app, appointments done properly and the cost over two or three years.',
+    fair='ClubRight is month to month with no contract and owners rate its support highly. Don’t criticise it: sell their own app, appointments done properly and the cost over two or three years.',
     move='A straightforward move: members, memberships and credits come across in the import.'),
   dict(
     name='Momence', who='All-in-one platform popular with yoga, Pilates, dance and creative studios, often chosen by studios leaving Mindbody.',
@@ -86,10 +86,10 @@ BIG = [
     name='bsport', who='French studio software used by boutique studios across Europe and the UK. Common with yoga, Pilates and barre.',
     tiers=[('Studios and clubs', 'From about £150 a month (listing sites)', 'bsport’s shared app'), ('Independent coaches', 'About £120 a month (listing sites)', 'bsport’s shared app'), ('Their own app', 'Reported about €150 a month', 'On a higher plan')],
     notes=['bsport doesn’t publish prices and none of these come from bsport; a competitor estimates real bills of €250 to €400 a month. Get a current UK quote.', '12 month contracts with two months’ notice. Users report a monthly fee for Stripe on top of Stripe’s own.'],
-    pains=['No way out: 12 month terms with two months’ notice and no grace period, even two weeks in. (Trustpilot)',
+    pains=['Hard to leave: 12 month terms with two months’ notice and no grace period, even two weeks in. (Trustpilot)',
            'Money held: one studio says thousands of pounds of member fees sat unreleased after it raised problems. (Trustpilot, July 2026)',
            'Opaque billing: no direct Stripe dashboard, no split between Stripe’s fees and bsport’s, and VAT charged wrongly. (Trustpilot UK)',
-           'Migration damage: lost workshop bookings and memberships moved by hand, still being fixed seven months on.',
+           'Problems after moving: lost workshop bookings and memberships moved by hand, still being fixed seven months on.',
            'No phone admin: the full back office needs a laptop, and simple changes take many steps. (Software Advice)'],
     ask=['When does your bsport contract renew, and what’s the notice?', 'What do you pay a month, and has it gone up?', 'Have payouts ever been held or late?'],
     taal=['No contract to be locked into: once setup is paid, they own it.', 'Their own Stripe account: they see every payment and payout themselves.', 'Their own app for a one-off price, and the back office works on a phone too.'],
@@ -145,7 +145,7 @@ P = []
 P.append(page(1, 'taal in one minute', f'''
   <h1 class="hero">Their own booking app.<br>In their brand.<br><span class="seal">That they own.</span></h1>
   <p class="lede">taal is booking, memberships, payments and the back office for independent gyms, studios and clubs, under the studio’s own name. We build it, move their members across and train their team, ready to try in four weeks. They pay once and it’s theirs.</p>
-  <div class="band"><h3>Say it in one breath</h3><p class="quote">“It’s your own booking app and back office, in your brand. You pay once instead of every month, your members come across with you, and it’s ready to try in four weeks.”</p></div>
+  <div class="band"><h3>In short</h3><p class="quote">“It’s your own booking app and back office, in your brand. You pay once instead of every month, your members come across with you, and it’s ready to try in four weeks.”</p></div>
   <div class="grid2 gap">
     <div class="rule"><h3>Who it’s for</h3>{ul(["Independent gyms, studios and clubs run by the people who teach in them.", "Fitness, yoga and Pilates, dance, martial arts, climbing, saunas and wellness.", "Up to about 2,000 active clients. Bigger studios get a quote.", "Personal trainers and therapists working alone have their own version, from £950."])}</div>
     <div class="rule"><h3>Prices, including VAT</h3>
@@ -210,7 +210,7 @@ FEAT = [
 ]
 def chips(tags):
   return ''.join(f'<span class="tag {t}">{TAG[t]}</span>' for t in tags)
-SHOW = '<div class="band small-band"><h3>Show, don’t promise</h3><p>Show how each part works and let them picture their own week. Don’t promise hours saved or money made.</p></div>'
+SHOW = '<div class="band small-band"><h3>How to present it</h3><p>Show how each part works in the demo. Don’t promise hours saved or money made.</p></div>'
 cols = ''.join(f'<div class="rule"><h3>{who}</h3><ul class="feat">' + ''.join(f'<li><span>{name}</span><span class="tags">{chips(tags)}</span></li>' for name, tags in items) + '</ul>'
                + (SHOW if who == 'Their team' else '') + '</div>' for who, items in FEAT)
 P.append(page(3, 'What it does', f'''<h1>What it does</h1>
@@ -240,7 +240,7 @@ P.append(page(4, 'The money', f'''<h1>The money</h1>
     <tr class="tot"><td>Each year after</td><td>£360<small>£840 with the care plan</small></td><td>£360<small>£840 with the care plan</small></td><td>{g(club[0])}</td><td>{g(clubapp[1] - clubapp[0])}</td></tr></table>
   <p class="small after">taal: booking system and apps (£2,900 paid once, or £600 then £235 a month for a year), about £30 a month for hosting and email, and the optional care plan at £40 a month from year two. ClubRight Complete is £179 a month plus VAT (£214.80); its own app adds £79 a month and £150 setup, plus VAT. Texts and card fees are left out of both, and so are the other tools taal replaces, like a rota app, email marketing or a forms tool. Mindbody, Glofox, bsport and Momence usually cost more each month, so taal catches them up sooner.</p>
   <div class="grid2 gap push">
-    <div class="rule"><h3>Work it out with their own numbers</h3>{ul(["Find out everything they pay a month: booking software, app, texts, website, and the other tools taal replaces, like a rota app, email marketing or a forms tool.", "Multiply by 12, 24 and 36.", "Set it against taal’s column for the way they’d pay.", "Their own figures are always more convincing than ours."])}</div>
+    <div class="rule"><h3>Work it out with their own numbers</h3>{ul(["Find out everything they pay a month: booking software, app, texts, website, and the other tools taal replaces, like a rota app, email marketing or a forms tool.", "Multiply by 12, 24 and 36.", "Set it against taal’s column for the way they’d pay.", "Their own figures carry more weight than ours."])}</div>
     <div class="rule"><h3>If setup feels like a lot</h3>{ul(["Spread it: £400 then £150 a month for a year, or £300 then £90 a month for two (booking system alone).", "Paying once is half when they sign and half when they go live.", "The website has a cost comparison they can fill in.", "Showcase studio offer: 30% off setup for three studios, in return for a short case study."])}</div>
   </div>'''))
 
@@ -285,7 +285,7 @@ P.append(page(11, 'What they use now', f'''<p class="kick">If they use</p><h1>An
 
 # 12 fair + sources
 conf = ''.join(f'<tr><td><b>{k}</b></td><td>{v}</td></tr>' for k, v in CONFIDENCE)
-P.append(page(12, 'Playing it fair', f'''<h1>Playing it fair</h1>
+P.append(page(12, 'Being fair', f'''<h1>Being fair</h1>
   <div class="grid2 gap">
     <div class="rule"><h3>How to talk about them</h3>{ul(["Never run down another company. Ask questions and let the studio say what’s wrong.", "Intro offers, booking cutoffs, a cancellation window per service and rooms without clashes are strong points against ClubRight, Glofox, Mindbody and Fresha. TeamUp, Momence, Arketa, PushPress and Wodify have most of them, so lead on ownership, cost and their own app there.", "The complaints in this guide are what users have written in public reviews. Say “some owners find”, never “they always”.", "Quote a competitor’s price only from what the studio tells you, or from its own pricing page, checked that day.", "Don’t promise savings or figures. Work them out with the studio from their own numbers."])}</div>
     <div class="rule"><h3>When taal isn’t the right fit</h3>{ul(["They want the cheapest tool possible and don’t mind its branding: a £10 a month tool may suit them.", "Most of their new clients come through a marketplace.", "They have well over 2,000 active clients, or many sites: pass them to Tim for a quote."])}</div>

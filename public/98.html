@@ -124,6 +124,7 @@ body.dragging iframe{pointer-events:none}
 .fold .it{width:104px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;text-align:center;line-height:1.2}
 .fold .it svg{width:32px;height:32px}
 .fold .it span{padding:1px 3px}
+.fold .it.on span{background:var(--ink);color:#fff}
 .fold .gone{animation:gone .5s steps(4) forwards}
 @keyframes gone{to{opacity:0;transform:translate(30px,30px) scale(.2)}}
 .fold .empty{padding:8px;color:#3A4A47;font-size:12px;line-height:1.5}
@@ -369,7 +370,7 @@ var MAX8 = '<svg class="px" viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8
 var RM = [
   ['h','taal 98: read me'],
   ['p','All documents are confidential.'],
-  ['p','Best on a laptop or desktop. Double-click (or double-tap) anything to open it. Drag the icons about, drop one on the Recycle Bin and empty it to clear it away (everything is back next visit), and right-click the desktop for another wallpaper or the screen saver. Log off and Shut down are in the Start menu.'],
+  ['p','Best on a laptop or desktop. Double-click (or double-tap) anything to open it. Drag the icons about, drop one on the Recycle Bin and empty it to clear it away, or restore it from there (everything is back next visit), and right-click the desktop for another wallpaper or the screen saver. Log off and Shut down are in the Start menu.'],
   ['s','On the desktop'],
   ['r','Studio website','taal.solutions, for gyms, studios and clubs.'],
   ['r','PT website','taal.solutions/solo, for personal trainers and therapists.'],
@@ -586,7 +587,7 @@ function frameBody(a, id){
   if (a.k === 'pages') return '<div class="menu" aria-hidden="true"><span>File</span><span>View</span><span>Help</span></div><div class="tool"><a class="btn" href="'+a.pdf+'" download>Download PDF</a>'+(a.earn ? '<button type="button" class="btn" data-earn>'+I.calc+'Your earnings</button>' : '')+'<a class="btn" href="'+a.pdf+'" target="_blank" rel="noopener">'+I.open+'Open</a></div><div class="body"><div class="pages" tabindex="0" aria-label="'+esc(a.label)+' pages">'+a.pages.map(function(p, n){ return '<img src="'+p+'" alt="Page '+(n+1)+' of the '+esc(a.label.toLowerCase())+'" loading="lazy">'; }).join('')+'</div></div><div class="status"><div>'+a.pages.length+' pages</div><div>'+esc(a.label)+'</div></div>';
   if (a.k === 'note') return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><div class="body"><textarea class="note" spellcheck="false" readonly aria-label="'+esc(a.t)+'">'+esc(a.text)+'</textarea></div>';
   if (a.k === 'folder') return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div><div class="body"><div class="fold" role="list">'+a.items.map(function(k){ return '<button type="button" class="it" role="listitem" data-open="'+k+'" title="Double-click to open">'+I[APPS[k].i]+'<span>'+esc(APPS[k].short)+'</span></button>'; }).join('')+'</div></div><div class="status"><div data-fcount>'+a.items.length+' object(s)</div><div>'+esc(a.t)+'</div></div>';
-  if (a.k === 'bin'){ var bi = binItems(); return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div><div class="tool"><button type="button" class="btn" data-empty>Empty Recycle Bin</button></div><div class="body"><div class="fold" data-binlist>'+bi.html+'</div></div><div class="status"><div data-bincount>'+bi.n+' object(s)</div><div>What studios leave behind</div></div>'; }
+  if (a.k === 'bin'){ var bi = binItems(); return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div><div class="tool"><button type="button" class="btn" data-empty>Empty Recycle Bin</button><button type="button" class="btn" data-restore-sel disabled>Restore</button><button type="button" class="btn" data-restore-all'+(store.binned.length ? '' : ' disabled')+'>Restore all</button></div><div class="body"><div class="fold" data-binlist>'+bi.html+'</div></div><div class="status"><div data-bincount>'+bi.n+' object(s)</div><div>What studios leave behind</div></div>'; }
   if (a.k === 'dialog') return '<div class="body dlg"><div class="row">'+I.shut+'<div><p style="margin-bottom:6px">What do you want taal 98 to do?</p><label><input type="radio" name="sd" value="off" checked> Shut down</label><label><input type="radio" name="sd" value="re"> Restart</label></div></div><div class="acts"><button type="button" class="btn" data-ok>OK</button><button type="button" class="btn" data-cancel>Cancel</button></div></div>';
   if (a.k === 'calc'){
     var opt = function(list){ return list.map(function(x, n){ return '<option value="'+n+'">'+esc(x[0])+'</option>'; }).join(''); };
@@ -668,6 +669,8 @@ function toggleMax(id, force){
 function refillBin(){
   var w = wins.bin.el, bi = binItems();
   w.querySelector('[data-binlist]').innerHTML = bi.html; w.querySelector('[data-bincount]').textContent = bi.n + ' object(s)';
+  w.querySelector('[data-restore-sel]').disabled = true;
+  w.querySelector('[data-restore-all]').disabled = !store.binned.length;
   wireRestore(w);
 }
 /* A Windows message box: one line, an OK button, and Escape to close. */
@@ -694,9 +697,18 @@ function wireRestore(w){
       if (e.detail === 0 || now - last < 450){ msgBox(j[1], 'This file can\'t be restored. ' + j[2], 'warn'); last = 0; } else last = now;
     });
   });
+  // Something you put in: click to select it (then Restore), or double-click to put it straight back on the desktop.
+  var sel = w.querySelector('[data-restore-sel]'), all = w.querySelector('[data-restore-all]');
+  if (sel && !sel.dataset.wired){ sel.dataset.wired = 1; sel.addEventListener('click', function(){ var on = w.querySelector('[data-restore].on'); if (on) restore(on.dataset.restore); }); }
+  if (all && !all.dataset.wired){ all.dataset.wired = 1; all.addEventListener('click', function(){ store.binned.slice().forEach(restore); }); }
   Array.prototype.forEach.call(w.querySelectorAll('[data-restore]'), function(b){
     var last = 0;
-    b.addEventListener('click', function(e){ var now = Date.now(); if (e.detail === 0 || now - last < 450){ restore(b.dataset.restore); last = 0; } else last = now; });
+    b.addEventListener('click', function(e){
+      Array.prototype.forEach.call(w.querySelectorAll('.it.on'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); if (sel) sel.disabled = false;
+      var st = w.querySelector('[data-bincount]'); if (st) st.textContent = b.textContent + ': Restore puts it back on the desktop';
+      var now = Date.now(); if (e.detail === 0 || now - last < 450){ restore(b.dataset.restore); last = 0; } else last = now;
+    });
   });
 }
 function wire(id, w){

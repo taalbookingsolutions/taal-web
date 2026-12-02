@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>taal: from hello to live</title>
 <meta name="description" content="How a studio joins taal: what the studio does, what taal does and what happens by itself, from first hello to go-live, with sample documents.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-@font-face{font-family:'Funnel Display';src:url('/fonts/funnel-display.woff2') format('woff2');font-weight:300 800;font-display:swap}
-@font-face{font-family:'Funnel Sans';src:url('/fonts/funnel-sans.woff2') format('woff2');font-weight:300 800;font-display:swap}
+@font-face{font-family:'Funnel Display';src:url('fonts/funnel-display.woff2') format('woff2');font-weight:300 800;font-display:swap}
+@font-face{font-family:'Funnel Sans';src:url('fonts/funnel-sans.woff2') format('woff2');font-weight:300 800;font-display:swap}
 /* VOICE: calm, sure, plain words; a studio owner should feel looked after.
    IDEA: a tala, the rhythm cycle taal is named after: the journey is a line of beats, played one at a time.
    PICTURE: the rhythm line itself, large: ten beats, a playhead that lands on each, two phases under it.
@@ -99,6 +99,7 @@ dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
 .sheet .row i.y{background:#0F5C57;box-shadow:none}
 .sheet .row em{font-style:normal;color:#55625F;font-size:13px}
 .sheet .from{font-size:13px;color:#55625F;border-bottom:1px solid #E3E8E3;padding-bottom:12px;margin-bottom:18px}
+.sheet .pg{display:block;width:100%;height:auto;border:1px solid #E3E8E3;border-radius:6px;margin:0 0 12px}
 .sample{font-size:12.5px;color:#55625F;margin-top:16px}
 .phone{width:230px;margin:6px auto 10px;border-radius:30px;background:#13201E;padding:9px}
 .phone .scr{border-radius:22px;overflow:hidden;background:#F6F2EC}
@@ -142,7 +143,7 @@ dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
 
   <section class="stage" id="stage" aria-live="polite"></section>
   <div class="docs" id="docs"></div>
-  <p class="key"><span><i class="a"></i>Happens by itself</span><span><i></i>Someone does it</span><span>Sample documents use a made-up studio, Flow Yoga.</span></p>
+  <p class="key"><span><i class="a"></i>Happens by itself</span><span><i></i>Someone does it</span><span>Sample documents use a made-up studio, Flow Yoga. The overview is the real one.</span></p>
 </div>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="paper"><div class="bar"><b id="dlgTitle"></b><small id="dlgKind"></small><button class="x" type="button" id="close" aria-label="Close">&times;</button></div><div class="sheet" id="dlgBody"></div></div></dialog>
@@ -153,11 +154,11 @@ const S = [
   { k:'Hello', t:'First hello', when:'Day 1', at:0, sum:'A studio finds the website or meets a sales partner, and builds a demo of its own app in two minutes.',
     studio:[['Sees the website, or meets a sales partner'],['Builds its own demo: name, colours, kind of studio',1],['Tries it as a member and as the owner']],
     taal:[['The demo builds itself, with sample members and bookings',1],['The lead lands in admin with what they built',1],['A sales partner says hello, or taal does']],
-    docs:['demo','overview'] },
+    docs:['demo'] },
   { k:'Call', t:'A call', when:'Within the week', at:1, sum:'Thirty minutes on how they run things now and what would change.',
     studio:[['Books a call from the website'],['Talks through what they use now and what they need']],
     taal:[['Runs the call'],['The summary email goes about an hour later',1],['Follow ups on days 5 and 12 if it goes quiet',1]],
-    docs:['summary'] },
+    docs:['summary','overview'] },
   { k:'Agreement', t:'Proposal and agreement', when:'Week 1 to 2', at:2, sum:'One link with the order, the agreement and the data processing terms, ready to sign online.',
     studio:[['Chooses how to pay: once, or over 12 or 24 months'],['Chooses the care plan or not'],['Reads the agreement in their portal']],
     taal:[['Sends it from admin in one click'],['Follows up if it goes quiet']],
@@ -195,7 +196,7 @@ const S = [
 const D = {
   demo:{t:'Their own demo',k:'Built in two minutes',b:`<h4>Flow Yoga, as an app</h4><p class="m">Built on the website from a name, two colours and a kind of studio. It comes with sample members, classes and bookings so every screen works.</p>
     <div class="phone"><div class="scr"><div class="ph"><small>Tomorrow at 07:00</small><b>Vinyasa flow</b><small>with Ana, studio one</small></div><div class="bk">Book a class</div><div class="ln"><span>8 classes a month</span><span>6 left</span></div><div class="ln"><span>Unlimited mat hire</span><span>Included</span></div></div></div>`},
-  overview:{t:'Overview PDF',k:'Two pages',b:`<h4>taal for studios</h4><p>Your own booking app, back office and website, built in about four weeks and owned by you.</p><table><tr><td>Booking system</td><td>£1,900 once</td></tr><tr><td>Your own apps</td><td>£1,000 once</td></tr><tr><td>Website</td><td>£800 once</td></tr><tr><td>Or over 12 months</td><td>from £400, then £150 a month</td></tr><tr><td>Care plan, from year two</td><td>£30 a month</td></tr></table><p class="m">Prices include any VAT that applies.</p>`},
+  overview:{t:'taal overview.pdf',k:'The real one, sent with the call summary',real:1,b:`${[1,2,3].map((n)=>`<img class="pg" src="img/overview/page-${n}.jpg" width="1240" height="1754" loading="lazy" alt="taal overview, page ${n} of 3">`).join('')}<a class="go" href="taal-overview.pdf" target="_blank" rel="noopener">Open the PDF</a>`},
   summary:{t:'Call summary',k:'Email, about an hour after the call',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Good to talk, Sam</h4><p>Here is what we covered, so it is all in one place.</p><table><tr><td>Now</td><td>Two tools for bookings and payments</td></tr><tr><td>Wants</td><td>One app, members paying in it, a calmer website</td></tr><tr><td>Order</td><td>Booking system and website</td></tr><tr><td>Timing</td><td>Live before the new year</td></tr></table><span class="go">See your demo again</span><p class="m">If you have questions, reply to this email.</p>`},
   agreement:{t:'Agreement and order',k:'Signed online in the portal',b:`<h4>Order form</h4><table><tr><th>Item</th><th>Price</th></tr><tr><td>Booking system: app, back office, setup, members moved, training, 12 months of updates</td><td>£1,900</td></tr><tr><td>Website</td><td>£800</td></tr><tr class="tot"><td>Paid in two parts: half on signing, half at go-live</td><td>£2,700</td></tr></table><p><b>Your accounts, your data.</b> Everything runs in accounts in your name. You own your data; taal processes it for you under the data processing terms below.</p><p><b>Payments.</b> When you sign, you set up one Direct Debit for the payments after the first. Stripe emails you before each one.</p><p class="m">Signing this page signs both sections: the agreement and the data processing terms.</p>`},
   invoice:{t:'First invoice',k:'Sent by Stripe on signing',b:`<h4>Invoice TAAL-0001</h4><p class="m">Flow Yoga Ltd &nbsp;·&nbsp; due in 14 days</p><table><tr><td>taal setup for Flow Yoga: first half, on signing</td><td>£1,350.00</td></tr><tr class="tot"><td>Total</td><td>£1,350.00</td></tr></table><span class="go">Pay online</span><p class="m">By card or bank transfer. Prices include any VAT that applies.</p>`},
@@ -242,7 +243,7 @@ docs.addEventListener('click', (e) => {
   const b = e.target.closest('.doc'); if (!b) return;
   const d = D[b.dataset.doc];
   $('dlgTitle').textContent = d.t; $('dlgKind').textContent = d.k;
-  $('dlgBody').innerHTML = d.b + '<p class="sample">Sample, for a made-up studio.</p>';
+  $('dlgBody').innerHTML = d.b + (d.real ? '' : '<p class="sample">Sample, for a made-up studio.</p>');
   setPlay(false); dlg.showModal();
 });
 $('close').onclick = () => dlg.close();

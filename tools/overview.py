@@ -3,7 +3,7 @@ The taal overview: a three-page PDF that goes with every call summary (public/ta
 and its version for personal trainers and therapists (public/taal-overview-solo.pdf).
 Prices come from src/prices.js's ITEMS (kept in step by hand: change both). Run: python3 tools/overview.py
 """
-import asyncio, os
+import asyncio, os, subprocess
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'public'))
@@ -209,5 +209,10 @@ async def main():
       await pg.close()
       print(f'wrote public/{out}')
     await b.close()
+  # The studio overview's pages as pictures, for the sample on the client journey page (public/journey.html).
+  os.makedirs(os.path.join(ROOT, 'img', 'overview'), exist_ok=True)
+  subprocess.run(['pdftoppm', '-jpeg', '-jpegopt', 'quality=82', '-scale-to-x', '1240', '-scale-to-y', '-1',
+                  os.path.join(ROOT, 'taal-overview.pdf'), os.path.join(ROOT, 'img', 'overview', 'page')], check=True)
+  print('wrote public/img/overview/page-1.jpg to page-3.jpg')
 
 asyncio.run(main())

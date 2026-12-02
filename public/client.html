@@ -80,7 +80,7 @@ body.branded .where { margin-top:18px; }
 .path.pay li { grid-template-columns:22px minmax(0,1fr) auto; align-items:center; }
 .path.pay .amt { text-align:right; font-weight:600; white-space:nowrap; }
 .path.pay .amt small { display:block; font-weight:400; color:var(--mute); font-size:13px; }
-.path.pay li span small { color:var(--mute); font-size:13.5px; }
+.path.pay li span small { color:var(--mute); font-size:13.5px; white-space:normal; }
 h3.sub { font-size:17px; margin:4px 0 0; }
 
 .mcheck { background:var(--paper); border-radius:14px; padding:14px 16px; margin-top:8px; font-size:15px; color:var(--ink); }
@@ -169,11 +169,14 @@ summary .st.done { color:var(--green); }
 .partbody > .hint { margin:-4px 0 16px; font-size:14px; }
 .rows { display:grid; gap:10px; margin-bottom:10px; }
 .row { display:grid; gap:8px; align-items:start; background:var(--paper); border-radius:14px; padding:12px; }
-.row .x { width:34px; height:34px; border-radius:50%; border:0; background:#fff; color:var(--mute); cursor:pointer; font-size:18px; line-height:1; align-self:center; }
+.row .x { width:34px; height:34px; border-radius:50%; border:0; background:#fff; color:var(--mute); cursor:pointer; font-size:18px; line-height:1; align-self:end; margin-bottom:4px; }
 .row .x:hover { color:var(--seal); }
 .row input, .row select, .row textarea { padding:9px 11px; font-size:15px; border-radius:10px; }
 .row textarea { min-height:60px; }
 .row .full { grid-column:1 / -2; }
+.row .cell { display:block; min-width:0; }
+.row .cell .cl { display:block; font-size:12.5px; font-weight:600; color:var(--mute); margin:0 0 4px; }
+.row { position:relative; }
 .rowhead { display:none; }
 .add { font:inherit; font-weight:600; font-size:14.5px; color:var(--green); background:none; border:1.5px dashed var(--sage, #A9C2B2); border-radius:12px; padding:10px 14px; cursor:pointer; width:100%; }
 .add:hover { background:var(--paper); }
@@ -238,9 +241,20 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
   .track { grid-template-columns:repeat(5, 1fr); }
   .track li { font-size:11.5px; }
   .fonts { grid-template-columns:1fr 1fr; }
-  .row { grid-template-columns:1fr !important; }
-  .row .full { grid-column:auto; }
-  .row .x { justify-self:end; }
+  .row { grid-template-columns:1fr 1fr !important; gap:10px; padding:12px 12px 14px; }
+  .row .cell.wide, .row .cell.full { grid-column:1 / -1; }
+  .row .x { position:absolute; top:6px; right:6px; width:30px; height:30px; }
+  .row .cell:first-of-type .cl { padding-right:36px; }
+  .wrap { padding:0 14px; }
+  section.card { padding:20px 16px 18px; }
+  .inv { grid-template-columns:1fr auto; row-gap:6px; }
+  .inv > :first-child { grid-row:span 2; }
+  .inv > :nth-child(3) { grid-column:2; justify-self:end; }
+  .path.pay li { grid-template-columns:22px minmax(0,1fr); }
+  .path.pay .amt { grid-column:2; text-align:left; }
+  .acc { gap:6px 12px; grid-template-columns:auto 1fr; }
+  .acc > :nth-child(3) { grid-column:2; justify-self:start; }
+  .acc > input { grid-row:span 2; align-self:start; margin-top:2px; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
 </style>
@@ -599,11 +613,15 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
     const team = (C.brief.team || []).map(x => x && x.name).filter(Boolean);
     const inputs = p.fields.map(([f, label, type]) => {
       const v = esc(r[f]);
-      if (type === 'area') return `<textarea class="full" data-f="${f}" placeholder="${esc(label)}" aria-label="${esc(label)}">${v}</textarea>`;
-      if (type === 'day') return `<select data-f="${f}" aria-label="Day">${DAYS.map(d => `<option ${r[f] === d ? 'selected' : ''}>${d}</option>`).join('')}</select>`;
-      if (type === 'classlist') return `<input type="text" list="dl-classes" data-f="${f}" value="${v}" placeholder="${esc(label)}" aria-label="${esc(label)}">`;
-      if (type === 'teamlist') return `<input type="text" list="dl-team" data-f="${f}" value="${v}" placeholder="${esc(label)}" aria-label="${esc(label)}">`;
-      return `<input type="${type || 'text'}" ${type === 'number' ? 'min="0" step="any" inputmode="decimal"' : ''} data-f="${f}" value="${v}" placeholder="${esc(label)}" aria-label="${esc(label)}">`;
+      let el;
+      if (type === 'area') el = `<textarea data-f="${f}" placeholder="${esc(label)}" aria-label="${esc(label)}">${v}</textarea>`;
+      else if (type === 'day') el = `<select data-f="${f}" aria-label="Day">${DAYS.map(d => `<option ${r[f] === d ? 'selected' : ''}>${d}</option>`).join('')}</select>`;
+      else if (type === 'classlist') el = `<input type="text" list="dl-classes" data-f="${f}" value="${v}" placeholder="${esc(label)}" aria-label="${esc(label)}">`;
+      else if (type === 'teamlist') el = `<input type="text" list="dl-team" data-f="${f}" value="${v}" placeholder="${esc(label)}" aria-label="${esc(label)}">`;
+      else el = `<input type="${type || 'text'}" ${type === 'number' ? 'min="0" step="any" inputmode="decimal"' : ''} data-f="${f}" value="${v}" placeholder="${esc(label)}" aria-label="${esc(label)}">`;
+      // Each field shows its name, so a number on its own is never a puzzle.
+      const size = type === 'area' ? 'full' : ['number', 'time', 'day'].includes(type) ? 'half' : 'wide';
+      return `<label class="cell ${size}"><span class="cl">${esc(type === 'day' ? 'Day' : label)}</span>${el}</label>`;
     }).join('');
     return `<div class="row" data-i="${i}" style="grid-template-columns:${p.cols}">${inputs}<button type="button" class="x" data-del="${k}" aria-label="Remove">×</button></div>`
       + (k === 'timetable' && i === 0 ? `<datalist id="dl-classes">${classes.map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="dl-team">${team.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : '');

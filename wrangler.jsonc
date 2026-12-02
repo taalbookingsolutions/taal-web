@@ -42,7 +42,7 @@
     "CALL_URL": "https://cal.com/tim-taal/call",
     // "taal": calls are booked in taal's own booking app, in the call box on the site, and links in emails
     // open that box. Anything else: Cal.com (CALL_URL). Switch once the Intro call has its joining link.
-    "CALL_MODE": "cal",
+    "CALL_MODE": "taal",
     // Who taal is in the agreement. Change to the company's registered name and number once it exists,
     // e.g. "taal Ltd (company number 12345678), of [registered office]".
     "COMPANY_NAME": "Tim Allan, trading as taal",

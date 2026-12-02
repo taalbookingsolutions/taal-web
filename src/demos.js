@@ -132,7 +132,8 @@ async function build(request, env, url) {
 
   // Their own page from here to going live: the demo now, then the call, the agreement and the build.
   const journey = await touchJourney(env, { email: lead.email, name: lead.name, studio: made.name, kind: lead.kind, ref: lead.ref,
-    demo: { member_url: links.member_url, admin_url: links.admin_url, expires_at: links.expires_at } }).catch(() => '');
+    demo: { member_url: links.member_url, admin_url: links.admin_url, expires_at: links.expires_at },
+    brand: { colour: lead.colour, accent: lead.accent, font: lead.font } }).catch(() => '');
   const until = longDate(new Date(made.expires_at));
   const emailed = await sendEmail(env, {
     to: lead.email,

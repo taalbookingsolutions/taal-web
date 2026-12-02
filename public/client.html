@@ -295,6 +295,11 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
     return `<section class="card" id="call"><h2>A call</h2><p class="lede">Thirty minutes on Zoom: your questions, how it would work with your timetable, prices and team, and what it would cost. Afterwards we send an overview made for your studio.</p>
       <div class="app-links">${c.call_url ? `<a class="btn" href="${esc(c.call_url)}">Book a call</a>` : ''}${c.overview_url ? `<a class="btn ghost" href="${esc(c.overview_url)}" target="_blank" rel="noopener">The overview (PDF)</a>` : ''}</div></section>`;
   }
+  function overviewHtml(c) {
+    const o = c.lead ? c.overview : c.journey && c.journey.overview;
+    if (!o) return '';
+    return `<section class="card" id="overview"><h2>Your overview <span class="chip">From your call</span></h2><p class="lede">Made for ${esc(c.studio || 'you')} after your call: what we talked about, how your app would work and what it costs. Save it as a PDF from the page.</p><a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Open your overview</a></section>`;
+  }
   function renderLead() {
     const c = C;
     const first = (c.name || '').split(' ')[0];
@@ -303,7 +308,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       : c.demo && c.demo.live ? 'Try your demo, then book a short call when you’re ready.' : 'Build a demo of your own app, then book a short call.';
     $('#app').innerHTML = `<div class="hello"><h1>${first ? 'Hi ' + esc(first) : esc(c.studio || 'Welcome')}</h1>
         <p class="next">${c.studio ? `<b>${esc(c.studio)}.</b> ` : ''}${esc(next)}</p>${trackHtml(c)}</div>
-      ${whereHtml(c)}${appHtml(c)}${callHtml(c)}`;
+      ${whereHtml(c)}${overviewHtml(c)}${appHtml(c)}${callHtml(c)}`;
   }
 
   function render() {
@@ -333,6 +338,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
         ${trackHtml(c)}
       </div>
       ${whereHtml(c)}
+      ${overviewHtml(c)}
       ${agreementCard()}
       ${paymentsCard()}
       ${detailsCard()}

@@ -15,7 +15,7 @@ function newToken() {
 }
 
 /** Their journey, made if it's new; what's given is added to it. Returns the token. */
-export async function touchJourney(env, { email, name = '', studio = '', kind = '', ref = '', demo = null, call = null }) {
+export async function touchJourney(env, { email, name = '', studio = '', kind = '', ref = '', demo = null, call = null, brand = null, tailored = null }) {
   if (!env.ENQUIRIES || !email) return '';
   const e = norm(email);
   let token = await env.ENQUIRIES.get(`jye:${e}`);
@@ -30,6 +30,8 @@ export async function touchJourney(env, { email, name = '', studio = '', kind = 
   if (ref && !j.ref) j.ref = ref;
   if (demo) j.demo = demo;
   if (call) j.call = { ...(j.call || {}), ...call };
+  if (brand) j.brand = brand;
+  if (tailored) j.tailored = { ...(j.tailored || {}), ...tailored };
   j.updated_at = new Date().toISOString();
   await env.ENQUIRIES.put(`jy:${token}`, JSON.stringify(j), { expirationTtl: YEAR });
   await env.ENQUIRIES.put(`jye:${e}`, token, { expirationTtl: YEAR });
@@ -60,6 +62,7 @@ export function journeyView(j, env, extra = {}) {
     stage: j.call && j.call.at && !j.call.cancelled ? 'call' : 'demo',
     demo: j.demo ? { member_url: j.demo.member_url, admin_url: j.demo.admin_url, expires_at: j.demo.expires_at, live: !!live } : null,
     call: j.call && j.call.at ? { at: j.call.at, cancelled: !!j.call.cancelled, upcoming: !!upcoming } : null,
+    overview: j.tailored && j.tailored.sent_at ? { url: `${(env.PUBLIC_URL || 'https://taal.solutions').replace(/\/$/, '')}/overview/${j.token}`, sent_at: j.tailored.sent_at } : null,
     contact: env.CONTACT_EMAIL || '',
     ...extra,
   };

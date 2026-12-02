@@ -142,7 +142,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     row.innerHTML = `<td colspan="7"><div class="cols"><div>
       ${isCall ? `<label class="f">Personal note for the call summary <span class="mute">(goes at the top of the email an hour after the call)</span><textarea id="lNote">${esc(x.summary_note || '')}</textarea></label>
       <div class="actions"><button class="green" id="lSave">Save note</button><label class="c"><input type="checkbox" id="lHold" ${x.summary_hold ? 'checked' : ''}> Don't send the summary</label></div>` : ''}
-      <div class="actions"><button id="lOffer">Send an agreement</button><label class="c"><input type="checkbox" id="lClosed" ${x.closed ? 'checked' : ''}> Not going ahead (stops follow-ups)</label></div>
+      <div class="actions"><button class="green" id="lTail">Tailored overview</button><button id="lOffer">Send an agreement</button><label class="c"><input type="checkbox" id="lClosed" ${x.closed ? 'checked' : ''}> Not going ahead (stops follow-ups)</label></div>
       <p class="msg" id="lMsg"></p></div>
       <div><dl class="kv">${[['Studio', x.studio], ['Name', x.name], ['Email', x.email], ['Phone', x.phone], ['Looking at', x.package], ['Note', x.note || x.notes], ['Partner', x.ref]].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div></td>`;
     tr.after(row);
@@ -153,6 +153,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     }
     $('lClosed').onchange = () => upd({ closed: $('lClosed').checked });
     $('lOffer').onclick = () => showNew(x);
+    $('lTail').onclick = () => tailored(row, x);
   }
 
   /* ---------- Calls: your diary, hours and days off (taal's own booking app) ---------- */
@@ -208,6 +209,52 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
       if (!confirm('Cancel this call? They’re emailed to say it’s cancelled.')) return;
       try { await post('calls/' + encodeURIComponent(b.dataset.cancel) + '/cancel', {}); showCalls(); } catch (e) { say('cMsg', e.message); }
     });
+  }
+
+  /* ---------- The overview made for them after a call ---------- */
+  async function tailored(row, x) {
+    if (row.querySelector('.tail')) return row.querySelector('.tail').remove();
+    const box = document.createElement('div');
+    box.className = 'panel tail';
+    box.style.marginTop = '14px';
+    box.innerHTML = '<p class="mute">Loading…</p>';
+    row.querySelector('td').append(box);
+    let saved = null, link = '';
+    try { const r = await req('overview?email=' + encodeURIComponent(x.email || '')); saved = r.tailored; link = r.url; } catch (e) { /* new */ }
+    const o = (saved && saved.order) || { tier: SOLO.includes(x.kind) ? 'solo' : 'studio', apps: true, site: false, plan: '12', care: false, founding: false };
+    const solo = o.tier === 'solo';
+    box.innerHTML = `<h3 style="margin-top:0">Tailored overview for ${esc(x.studio)}</h3>
+      <p class="mute" style="margin-top:-4px">In their colours, from what you talked about. It opens as a page they can save as a PDF.${saved && saved.sent_at ? ` Sent ${esc(date(saved.sent_at))}.` : ''}</p>
+      <div class="grid">
+        <label class="f">What they use now<input id="tNow" maxlength="300" value="${esc(saved ? saved.now : '')}" placeholder="Mindbody, about £300 a month with the app"></label>
+        <label class="f">Timing<input id="tTiming" maxlength="200" value="${esc(saved ? saved.timing : '')}" placeholder="Live in March, when their notice ends"></label>
+      </div>
+      <label class="f" style="margin-top:10px">What they need <span class="mute">(one per line)</span><textarea id="tNeeds" placeholder="Their own app in their name\nMemberships by Direct Debit\nThe rota in one place">${esc(saved ? saved.needs.join('\n') : '')}</textarea></label>
+      <div class="actions" style="margin-top:10px">
+        <label class="c"><input type="checkbox" id="tSolo" ${solo ? 'checked' : ''}> Trainer or therapist</label>
+        <label class="c"><input type="checkbox" id="tApps" ${o.apps ? 'checked' : ''}> Own apps</label>
+        <label class="c"><input type="checkbox" id="tSite" ${o.site ? 'checked' : ''}> Website</label>
+        <label class="c"><input type="checkbox" id="tCare" ${o.care ? 'checked' : ''}> Care plan</label>
+        <label class="c"><input type="checkbox" id="tFound" ${o.founding ? 'checked' : ''}> Showcase offer</label>
+        <select id="tPlan"><option value="once" ${o.plan === 'once' ? 'selected' : ''}>Pay once</option><option value="12" ${o.plan === '12' ? 'selected' : ''}>Over 12 months</option><option value="24" ${o.plan === '24' ? 'selected' : ''}>Over 24 months</option></select>
+      </div>
+      <label class="f" style="margin-top:10px">A note from you <span class="mute">(optional, on the first page)</span><textarea id="tNote">${esc(saved ? saved.note : '')}</textarea></label>
+      <div class="actions" style="margin-top:12px"><button id="tSave">Save and preview</button><button class="green" id="tSend">Send it to them</button>${link && saved ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="align-self:center">Open it</a>` : ''}</div>
+      <p class="msg" id="tMsg"></p>`;
+    const data = () => ({
+      email: x.email, name: x.name, studio: x.studio, kind: x.kind, ref: x.ref, call_at: x.call_at,
+      now: $('tNow').value, needs: $('tNeeds').value, timing: $('tTiming').value, note: $('tNote').value,
+      order: { tier: $('tSolo').checked ? 'solo' : 'studio', apps: $('tApps').checked, site: $('tSite').checked, care: $('tCare').checked, founding: $('tFound').checked, plan: $('tPlan').value },
+    });
+    const say = (t, ok) => { $('tMsg').textContent = t; $('tMsg').classList.toggle('ok', !!ok); };
+    $('tSave').onclick = async () => {
+      const w = window.open('', '_blank');
+      try { const r = await post('overview', data()); if (w) w.location = r.url; say('Saved. The preview is open in a new tab.', true); } catch (e) { if (w) w.close(); say(e.message); }
+    };
+    $('tSend').onclick = async () => {
+      if (!confirm('Email ' + x.email + ' their overview now?')) return;
+      try { await post('overview', data()); await post('overview/send', { email: x.email }); say('Sent. It’s on their taal page too.', true); } catch (e) { say(e.message); }
+    };
   }
 
   /* ---------- New agreement ---------- */

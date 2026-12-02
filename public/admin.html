@@ -165,14 +165,13 @@ label.rq { cursor:pointer; }
   .more { display:none; }
 }
 
-/* Phones: tabs as one row to swipe, tables as stacked cards with their column names, tighter margins */
+/* Phones: every tab in view in two rows, tables as stacked cards with their column names, tighter margins */
 @media (max-width:700px) {
   main { padding:16px 12px 64px; }
   h1 { font-size:26px; }
   .bar { margin-bottom:12px; }
-  .tabs { flex-wrap:nowrap; overflow-x:auto; width:100%; margin:0 -12px; padding:0 12px 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  .tabs::-webkit-scrollbar { display:none; }
-  .tabs button { flex:none; padding:8px 12px; }
+  .tabs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; width:100%; }
+  .tabs button { padding:9px 4px; font-size:14px; line-height:1.2; text-align:center; white-space:normal; min-height:40px; }
   .panel { padding:16px 14px; border-radius:16px; }
   table, table tbody, table tr, table td { display:block; width:100%; }
   table thead { display:none; }

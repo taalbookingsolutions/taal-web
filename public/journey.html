@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>taal: from hello to live</title>
+<meta name="description" content="How a studio joins taal: what the studio does, what taal does and what happens by itself, from first hello to go-live, with sample documents.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Funnel Display';src:url('/fonts/funnel-display.woff2') format('woff2');font-weight:300 800;font-display:swap}
+@font-face{font-family:'Funnel Sans';src:url('/fonts/funnel-sans.woff2') format('woff2');font-weight:300 800;font-display:swap}
+/* VOICE: calm, sure, plain words; a studio owner should feel looked after.
+   IDEA: a tala, the rhythm cycle taal is named after: the journey is a line of beats, played one at a time.
+   PICTURE: the rhythm line itself, large: ten beats, a playhead that lands on each, two phases under it.
+   COLOUR and TYPE: taal green on a soft paper ground, deep green for depth, amber for the beat that's playing; Funnel Display and Funnel Sans.
+   LAYOUT: title, then the line across the full width, then the beat that's playing: who does what, when, and its sample documents. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F2F3EE,#0B1A18);--card:light-dark(#FFFFFF,#12241F);--ink:light-dark(#13201E,#E9EEE9);--mute:light-dark(#55625F,#A4B2AD);
+  --rule:light-dark(#D3DAD3,#26403A);--green:light-dark(#0F5C57,#5FB3A7);--deep:light-dark(#0A3F3B,#0A3F3B);--amber:#E8C46A;--tint:light-dark(#E3E9E3,#1A302B);
+  --curve:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Funnel Sans',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Funnel Display',system-ui,sans-serif;font-weight:650;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
+.mark{display:flex;align-items:center;gap:9px;font:650 22px/1 'Funnel Display',sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.mark svg{width:30px;height:22px}
+.top small{color:var(--mute);font-size:14px}
+.intro{padding:22px 0 8px;max-width:760px}
+.intro h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05}
+.intro p{margin:14px 0 0;color:var(--mute);font-size:17px;max-width:62ch}
+
+/* the rhythm line */
+.line{position:relative;margin:40px 0 0;padding:0 0 70px}
+.track{position:relative;height:120px}
+.rail{position:absolute;left:0;right:0;top:60px;height:2px;background:var(--rule);border-radius:2px}
+.fill{position:absolute;left:0;top:60px;height:2px;background:var(--green);border-radius:2px;transition:width .7s var(--curve)}
+.beat{position:absolute;top:60px;transform:translate(-50%,-50%);width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;display:grid;place-items:center}
+.beat i{display:block;width:12px;height:12px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--rule);transition:transform .35s var(--curve),background-color .35s,box-shadow .35s}
+.beat.done i{background:var(--green);box-shadow:none}
+.beat.on i{background:var(--amber);box-shadow:0 0 0 6px color-mix(in srgb,var(--amber) 28%,transparent);transform:scale(1.5)}
+.beat:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.beat span{position:absolute;top:-34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--mute);transition:color .3s}
+.beat.on span{color:var(--ink);font-weight:600}
+.beat:nth-child(odd) span{top:auto;bottom:-32px}
+.head{position:absolute;top:60px;width:2px;height:58px;margin-top:-29px;background:var(--amber);border-radius:2px;transform:translateX(-1px);transition:left .7s var(--curve)}
+.phases{position:relative;height:40px}
+.phase{position:absolute;top:0;border-top:1px solid var(--rule);padding-top:8px;font-size:13px;color:var(--mute)}
+.phase b{color:var(--ink);font-weight:600}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:6px}
+.btn{font:600 15px/1 'Funnel Sans',sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.ctrl .count{margin-left:auto;color:var(--mute);font-size:14px}
+
+/* the beat that's playing */
+.stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:34px 0 26px;border-top:1px solid var(--rule)}
+.stage h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05}
+.when{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px;font-weight:600;color:var(--green)}
+.when:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.stage .sum{color:var(--mute);margin:12px 0 0;max-width:44ch}
+.who h3{font-size:18px;display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.who h3 em{font:500 13px 'Funnel Sans',sans-serif;color:var(--mute);font-style:normal;margin-left:auto}
+.who ul{list-style:none;margin:0;padding:0}
+.who li{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.who li:before{content:'';width:8px;height:8px;margin-top:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rule)}
+.who li.auto:before{background:var(--green);box-shadow:none}
+.who li small{display:block;color:var(--green);font-size:13px;font-weight:600}
+.docs{display:flex;flex-wrap:wrap;gap:10px;padding:0 0 46px}
+.doc{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 18px 10px 12px;border-radius:14px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font:500 15px 'Funnel Sans',sans-serif;text-align:left}
+.doc:hover{border-color:var(--green)}
+.doc:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.doc svg{width:30px;height:36px;flex:none}
+.doc small{display:block;color:var(--mute);font-size:13px}
+.key{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:13px;padding-bottom:40px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rule)}
+.key i.a{background:var(--green);box-shadow:none}
+
+/* sample documents */
+dialog{border:0;padding:0;background:transparent;max-width:min(680px,94vw);width:100%;max-height:92vh}
+dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
+.paper{background:#fff;color:#13201E;border-radius:16px;box-shadow:0 30px 80px -20px rgb(0 0 0 / .45);max-height:88vh;overflow:auto;color-scheme:light}
+.paper .bar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 22px;background:#fff;border-bottom:1px solid #E3E8E3;z-index:1}
+.paper .bar b{font:650 16px 'Funnel Display',sans-serif}
+.paper .bar small{color:#55625F;margin-left:auto;font-size:13px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:#F2F3EE;cursor:pointer;font-size:20px;color:#13201E}
+.sheet{padding:26px clamp(20px,4vw,40px) 34px;font-size:15px;line-height:1.6}
+.sheet h4{font:650 24px/1.15 'Funnel Display',sans-serif;margin:0 0 12px;letter-spacing:-.02em}
+.sheet p{margin:0 0 12px}.sheet .m{color:#55625F}
+.sheet table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+.sheet td,.sheet th{text-align:left;padding:8px 0;border-bottom:1px solid #E3E8E3;vertical-align:top}
+.sheet td:last-child,.sheet th:last-child{text-align:right;white-space:nowrap}
+.sheet .tot td{font-weight:600;border-bottom:0}
+.sheet .go{display:inline-block;background:#0F5C57;color:#fff;border-radius:999px;padding:10px 18px;font-weight:600;margin:4px 0 14px}
+.sheet .row{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid #E3E8E3;align-items:center}
+.sheet .row i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px #C9D2CA}
+.sheet .row i.y{background:#0F5C57;box-shadow:none}
+.sheet .row em{font-style:normal;color:#55625F;font-size:13px}
+.sheet .from{font-size:13px;color:#55625F;border-bottom:1px solid #E3E8E3;padding-bottom:12px;margin-bottom:18px}
+.sample{font-size:12.5px;color:#55625F;margin-top:16px}
+.phone{width:230px;margin:6px auto 10px;border-radius:30px;background:#13201E;padding:9px}
+.phone .scr{border-radius:22px;overflow:hidden;background:#F6F2EC}
+.phone .ph{height:150px;background:linear-gradient(160deg,#6E8B74,#2C4A3D);position:relative;color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:flex-end}
+.phone .ph b{font:650 24px/1 'Funnel Display',sans-serif}
+.phone .ph small{opacity:.85;font-size:12px}
+.phone .bk{margin:12px;background:#2F5A4B;color:#fff;border-radius:16px;padding:16px;font:650 16px 'Funnel Display',sans-serif}
+.phone .ln{margin:0 14px;padding:10px 0;border-bottom:1px solid #E3DDD3;font-size:12.5px;display:flex;justify-content:space-between}
+
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .beat span{display:none}.beat.on span{display:block;top:-34px;bottom:auto}
+  .beat:first-child.on span{left:0;transform:none}.beat:last-of-type.on span{left:auto;right:0;transform:none}
+  .phase{font-size:13px}.phase span{display:none}.ctrl .count{display:none}
+}
+@media(prefers-reduced-motion:reduce){.fill,.head,.beat i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="mark"><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="0" y="2" width="5" height="18" rx="2.5" fill="currentColor"/><rect x="9" y="6" width="5" height="10" rx="2.5" fill="currentColor"/><circle cx="21" cy="11" r="3.6" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="26" y="4" width="4" height="14" rx="2" fill="currentColor"/></svg>taal</span>
+    <small>How a studio joins taal</small>
+  </header>
+
+  <section class="intro">
+    <h1>From first hello to live, one beat at a time</h1>
+    <p>About two weeks to decide and four weeks to build. Here is what the studio does, what taal does, and what happens by itself, with a sample of every document along the way.</p>
+  </section>
+
+  <section class="line" aria-label="The journey">
+    <div class="track" id="track"><div class="rail"></div><div class="fill" id="fill"></div><div class="head" id="head"></div></div>
+    <div class="phases" id="phases"></div>
+    <div class="ctrl">
+      <button class="btn" id="prev" type="button" aria-label="Previous beat">&larr;</button>
+      <button class="btn main" id="play" type="button">Pause</button>
+      <button class="btn" id="next" type="button" aria-label="Next beat">&rarr;</button>
+      <span class="count" id="count"></span>
+    </div>
+  </section>
+
+  <section class="stage" id="stage" aria-live="polite"></section>
+  <div class="docs" id="docs"></div>
+  <p class="key"><span><i class="a"></i>Happens by itself</span><span><i></i>Someone does it</span><span>Sample documents use a made-up studio, Flow Yoga.</span></p>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="paper"><div class="bar"><b id="dlgTitle"></b><small id="dlgKind"></small><button class="x" type="button" id="close" aria-label="Close">&times;</button></div><div class="sheet" id="dlgBody"></div></div></dialog>
+
+<script>
+{
+const S = [
+  { k:'Hello', t:'First hello', when:'Day 1', at:0, sum:'A studio finds the website or meets a sales partner, and builds a demo of its own app in two minutes.',
+    studio:[['Sees the website, or meets a sales partner'],['Builds its own demo: name, colours, kind of studio',1],['Tries it as a member and as the owner']],
+    taal:[['The demo builds itself, with sample members and bookings',1],['The lead lands in admin with what they built',1],['A sales partner says hello, or taal does']],
+    docs:['demo','overview'] },
+  { k:'Call', t:'A call', when:'Within the week', at:1, sum:'Thirty minutes on how they run things now and what would change.',
+    studio:[['Books a call from the website'],['Talks through what they use now and what they need']],
+    taal:[['Runs the call'],['The summary email goes about an hour later',1],['Follow ups on days 5 and 12 if it goes quiet',1]],
+    docs:['summary'] },
+  { k:'Agreement', t:'Proposal and agreement', when:'Week 1 to 2', at:2, sum:'One link with the order, the agreement and the data processing terms, ready to sign online.',
+    studio:[['Chooses how to pay: once, or over 12 or 24 months'],['Chooses the care plan or not'],['Reads the agreement in their portal']],
+    taal:[['Sends it from admin in one click'],['Follows up if it goes quiet']],
+    docs:['agreement'] },
+  { k:'Sign', t:'Sign and first payment', when:'Day 1 of the build', at:3, sum:'They sign online. The first invoice and the Direct Debit for later payments follow on their own.',
+    studio:[['Signs online'],['Pays the first invoice'],['Sets up one Direct Debit for everything after it']],
+    taal:[['First invoice sent by Stripe',1],['Countersigns'],['Payment lands: the build document opens and they are emailed',1]],
+    docs:['invoice','dd'] },
+  { k:'Details', t:'Build document and accounts', when:'Week 1', at:4, sum:'Everything for the build in one place, saved as they go. Accounts are in their name, with a guide for each.',
+    studio:[['Adds brand: logo, colours, fonts, photos'],['Adds the business: classes, timetable, prices, team, member export'],['Sets up accounts with the guides, and invites taal to each']],
+    taal:[['Reminders on day 3 and 8 if it stalls',1],['Answers questions']],
+    docs:['brief','accounts'] },
+  { k:'Build', t:'The build', when:'Week 2', at:5, sum:'Sending the document builds their app from it. taal checks and finishes it.',
+    studio:[['Nothing to do']],
+    taal:[['Their app builds itself from the document',1],['Checks it, adds the finishing touches'],['Connects payments, email and the domain']],
+    docs:['built'] },
+  { k:'Review', t:'Review', when:'Week 2 to 3', at:6, sum:'They try it as a member, a coach and the owner, then ask for changes or approve it.',
+    studio:[['Tries it on their phone'],['Sends one round of changes, included'],['Approves it']],
+    taal:[['Makes the changes and sends it back'],['A nudge after five days if it is waiting',1]],
+    docs:['review'] },
+  { k:'Move', t:'Move members and train', when:'Week 3 to 4', at:7, sum:'Their members, memberships, credits and history come across from the old system, checked before anything is written.',
+    studio:[['Exports from their old system'],['An hour of staff training'],['Tells members the switch is coming']],
+    taal:[['A dry run first: a report of what will come across'],['Imports it, then checks the totals'],['Members are invited to set a password']],
+    docs:['import'] },
+  { k:'Live', t:'Go live', when:'Week 4', at:8, sum:'The switch. Members sign in, book and pay in the new app.',
+    studio:[['Opens the doors on the new system'],['Members sign in and book']],
+    taal:[['Switches the domain and turns payments on'],['The rest of the fee is taken from the Direct Debit',1],['Watches the first day closely']],
+    docs:['live'] },
+  { k:'After', t:'Aftercare', when:'Week 5 onwards', at:9, sum:'A check-in after a week, then twelve months of updates and support, and the care plan from year two if chosen.',
+    studio:[['Runs the studio'],['Asks for help any time']],
+    taal:[['One week check-in'],['Updates and fixes, 12 months included'],['Care plan from year two, on the same Direct Debit',1]],
+    docs:['check'] },
+];
+
+const D = {
+  demo:{t:'Their own demo',k:'Built in two minutes',b:`<h4>Flow Yoga, as an app</h4><p class="m">Built on the website from a name, two colours and a kind of studio. It comes with sample members, classes and bookings so every screen works.</p>
+    <div class="phone"><div class="scr"><div class="ph"><small>Tomorrow at 07:00</small><b>Vinyasa flow</b><small>with Ana, studio one</small></div><div class="bk">Book a class</div><div class="ln"><span>8 classes a month</span><span>6 left</span></div><div class="ln"><span>Unlimited mat hire</span><span>Included</span></div></div></div>`},
+  overview:{t:'Overview PDF',k:'Two pages',b:`<h4>taal for studios</h4><p>Your own booking app, back office and website, built in about four weeks and owned by you.</p><table><tr><td>Booking system</td><td>£1,900 once</td></tr><tr><td>Your own apps</td><td>£1,000 once</td></tr><tr><td>Website</td><td>£800 once</td></tr><tr><td>Or over 12 months</td><td>from £400, then £150 a month</td></tr><tr><td>Care plan, from year two</td><td>£30 a month</td></tr></table><p class="m">Prices include any VAT that applies.</p>`},
+  summary:{t:'Call summary',k:'Email, about an hour after the call',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Good to talk, Sam</h4><p>Here is what we covered, so it is all in one place.</p><table><tr><td>Now</td><td>Two tools for bookings and payments</td></tr><tr><td>Wants</td><td>One app, members paying in it, a calmer website</td></tr><tr><td>Order</td><td>Booking system and website</td></tr><tr><td>Timing</td><td>Live before the new year</td></tr></table><span class="go">See your demo again</span><p class="m">If you have questions, reply to this email.</p>`},
+  agreement:{t:'Agreement and order',k:'Signed online in the portal',b:`<h4>Order form</h4><table><tr><th>Item</th><th>Price</th></tr><tr><td>Booking system: app, back office, setup, members moved, training, 12 months of updates</td><td>£1,900</td></tr><tr><td>Website</td><td>£800</td></tr><tr class="tot"><td>Paid in two parts: half on signing, half at go-live</td><td>£2,700</td></tr></table><p><b>Your accounts, your data.</b> Everything runs in accounts in your name. You own your data; taal processes it for you under the data processing terms below.</p><p><b>Payments.</b> When you sign, you set up one Direct Debit for the payments after the first. Stripe emails you before each one.</p><p class="m">Signing this page signs both sections: the agreement and the data processing terms.</p>`},
+  invoice:{t:'First invoice',k:'Sent by Stripe on signing',b:`<h4>Invoice TAAL-0001</h4><p class="m">Flow Yoga Ltd &nbsp;·&nbsp; due in 14 days</p><table><tr><td>taal setup for Flow Yoga: first half, on signing</td><td>£1,350.00</td></tr><tr class="tot"><td>Total</td><td>£1,350.00</td></tr></table><span class="go">Pay online</span><p class="m">By card or bank transfer. Prices include any VAT that applies.</p>`},
+  dd:{t:'Direct Debit',k:'Set up once, on signing',b:`<h4>One Direct Debit for what comes next</h4><p><b>Nothing is taken today.</b> This Direct Debit (or card) is used for the second half of your setup fee (£1,350) when you go live, and the care plan, £30 a month from a year after go-live, renewing yearly until you cancel at least 30 days before the renewal date.</p><p>Stripe emails you before every payment. You can cancel with your bank at any time.</p><span class="go">Set up Direct Debit</span>`},
+  brief:{t:'Build document',k:'In the portal, saved as they go',b:`<h4>Your build document</h4><p class="m">Rough is fine: we will tidy it.</p>
+    ${[['Studio details','Done',1],['Logo','Done',1],['Colours and fonts','Done',1],['Photos','5 added',1],['Classes','4 added',1],['Timetable','12 added',1],['Prices','To add',0],['Team','3 added',1],['Member export','To add',0]].map(([a,b,y])=>`<div class="row"><i class="${y?'y':''}"></i><span>${a}</span><em>${b}</em></div>`).join('')}<span class="go" style="margin-top:16px">Send it</span>`},
+  accounts:{t:'Accounts checklist',k:'Each with a step by step guide',b:`<h4>Your accounts</h4><p class="m">In your name, so you own everything. Each guide ends by inviting taal, so nobody shares a password.</p>
+    ${[['Cloudflare','Where your app and site run',1],['Stripe','Takes members’ payments',1],['Resend','Sends booking emails from your address',0],['Your web address','Pointed at the new app and site',0],['ICO fee','£52 a year for most studios',1]].map(([a,b,y])=>`<div class="row"><i class="${y?'y':''}"></i><span>${a}<br><em>${b}</em></span><em>${y?'Done':'Guide'}</em></div>`).join('')}`},
+  built:{t:'Built and ready to check',k:'Email to taal',b:`<p class="from">To taal &nbsp;·&nbsp; sent when Flow Yoga sent its build document</p><h4>Flow Yoga sent everything</h4><table><tr><td>What came in</td><td>4 classes, 12 times, 3 team</td></tr><tr><td>Still missing</td><td>Member export</td></tr><tr><td>Their app</td><td>Built</td></tr></table><span class="go">Check and send for review</span>`},
+  review:{t:'Ready to review',k:'Email to the studio',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Your Flow Yoga app is ready to review</h4><p>Try it as a member, then switch to a coach and the owner with the bar at the top. It has sample members and bookings so everything works.</p><span class="go">Open your app</span><p>Ask for changes in your portal, or approve it. Your first round of changes is included.</p>`},
+  import:{t:'Import report',k:'Dry run, before anything is written',b:`<h4>What will come across</h4><table><tr><td>Members</td><td>214</td></tr><tr><td>Active memberships</td><td>131</td></tr><tr><td>Class credits</td><td>486</td></tr><tr><td>Bookings in the next four weeks</td><td>392</td></tr><tr><td>Past visits, for history</td><td>6,120</td></tr><tr><td>Needs a look: no email address</td><td>3</td></tr></table><p class="m">Once it looks right, it is imported and the totals are checked against the old system.</p>`},
+  live:{t:'You are live',k:'Email to the studio',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Flow Yoga is live</h4><p>Members are signing in, booking and paying in your app. Your second payment comes from your Direct Debit, and Stripe emails you before it does.</p><p>I am keeping a close eye on today. If anything looks wrong, reply here.</p>`},
+  check:{t:'One week check-in',k:'Email, a week after go-live',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>A week in: how is it going?</h4><p>Anything members found confusing, anything your team would change, anything you wish it did? Reply and we will sort it. Updates and fixes are included for your first twelve months.</p>`},
+};
+const DOCICON = '<svg viewBox="0 0 30 36" aria-hidden="true"><path d="M3 2h17l7 7v25H3z" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5"/><circle cx="10" cy="15" r="2.2" fill="#E8C46A"/><path d="M15 15h8M8 21h15M8 26h11" stroke="currentColor" stroke-width="1.6" opacity=".5"/></svg>';
+
+const $ = (id) => document.getElementById(id);
+const track = $('track'), stage = $('stage'), docs = $('docs'), dlg = $('dlg');
+const pos = (i) => `calc(${(i / (S.length - 1)) * 100}% * .96 + 2%)`;
+track.insertAdjacentHTML('beforeend', S.map((s, i) => `<button class="beat" type="button" data-i="${i}" style="left:${pos(i)}" aria-label="${s.t}, ${s.when}"><i></i><span>${s.k}</span></button>`).join(''));
+$('phases').innerHTML = `<div class="phase" style="left:2%;width:calc(${(2.5 / 9) * 96}% )"><b>Deciding</b><span>, about two weeks</span></div><div class="phase" style="left:calc(${(2.5 / 9) * 96}% + 2%);right:2%"><b>Building</b><span>, about four weeks, then aftercare</span></div>`;
+
+let cur = 0, timer = null, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const list = (arr) => `<ul>${arr.map(([t, a]) => `<li class="${a ? 'auto' : ''}"><span>${t}${a ? '<small>Automatic</small>' : ''}</span></li>`).join('')}</ul>`;
+function show(i) {
+  cur = (i + S.length) % S.length;
+  const s = S[cur];
+  track.querySelectorAll('.beat').forEach((b, j) => { b.classList.toggle('on', j === cur); b.classList.toggle('done', j < cur); b.setAttribute('aria-current', j === cur ? 'step' : 'false'); });
+  $('fill').style.width = pos(cur); $('head').style.left = pos(cur);
+  stage.innerHTML = `<div><h2>${s.t}</h2><p class="when">${s.when}</p><p class="sum">${s.sum}</p></div>
+    <div class="who"><h3>The studio</h3>${list(s.studio)}</div>
+    <div class="who"><h3>taal ${(n => n ? `<em>${n} by itself</em>` : '')(s.taal.filter((x) => x[1]).length)}</h3>${list(s.taal)}</div>`;
+  docs.innerHTML = s.docs.map((k) => `<button class="doc" type="button" data-doc="${k}">${DOCICON}<span>${D[k].t}<small>${D[k].k}</small></span></button>`).join('');
+  $('count').textContent = `${cur + 1} of ${S.length}`;
+}
+function tick() { clearTimeout(timer); if (playing) timer = setTimeout(() => { show(cur + 1); tick(); }, 5200); }
+function setPlay(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Play'; tick(); }
+track.addEventListener('click', (e) => { const b = e.target.closest('.beat'); if (b) { show(+b.dataset.i); setPlay(false); } });
+$('prev').onclick = () => { show(cur - 1); setPlay(false); };
+$('next').onclick = () => { show(cur + 1); setPlay(false); };
+$('play').onclick = () => setPlay(!playing);
+document.addEventListener('keydown', (e) => { if (dlg.open) return; if (e.key === 'ArrowRight') { show(cur + 1); setPlay(false); } if (e.key === 'ArrowLeft') { show(cur - 1); setPlay(false); } });
+docs.addEventListener('click', (e) => {
+  const b = e.target.closest('.doc'); if (!b) return;
+  const d = D[b.dataset.doc];
+  $('dlgTitle').textContent = d.t; $('dlgKind').textContent = d.k;
+  $('dlgBody').innerHTML = d.b + '<p class="sample">Sample, for a made-up studio.</p>';
+  setPlay(false); dlg.showModal();
+});
+$('close').onclick = () => dlg.close();
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+show(0); setPlay(playing);
+}
+</script>
+</body>
+</html>

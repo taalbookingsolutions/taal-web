@@ -348,6 +348,7 @@ var I = {
   open: px(12,12, r(1,1,7,1,'#000')+r(1,1,1,10,'#000')+r(1,10,10,1,'#000')+r(10,5,1,6,'#000')+r(6,1,5,1,'#000')+r(10,1,1,4,'#000')+r(8,3,1,1,'#000')+r(7,4,1,1,'#000')+r(6,5,1,1,'#000')),
   calc: px(32,32, r(7,2,18,28,'#C9C2B4')+r(7,2,18,1,'#EFEAE0')+r(7,2,1,28,'#EFEAE0')+r(24,2,1,28,'#7D776C')+r(7,29,18,1,'#7D776C')+r(9,4,14,7,K)+r(11,6,1,3,B)+r(13,7,1,2,A)+r(15,7,2,1,A)+r(15,8,1,1,A)+r(17,7,1,2,A)+r(19,6,2,3,A)+r(10,13,3,3,W)+r(15,13,3,3,W)+r(20,13,3,3,S)+r(10,18,3,3,W)+r(15,18,3,3,W)+r(20,18,3,3,W)+r(10,23,3,3,W)+r(15,23,3,3,W)+r(20,23,3,3,G)),
   run: px(32,32, r(9,5,20,18,W)+r(8,5,1,18,K)+r(29,5,1,18,K)+r(8,4,22,1,K)+r(8,23,22,1,K)+r(9,5,20,3,G)+r(26,6,2,1,W)+r(12,11,10,1,'#9A948A')+r(12,14,13,1,'#9A948A')+r(12,17,8,1,'#9A948A')+r(2,22,9,2,S)+r(9,20,2,2,S)+r(7,18,2,2,S)+r(11,24,2,2,S)+r(3,26,6,2,S)),
+  journey: monitor(r(8,13,16,1,'#3B4A47')+r(8,13,11,1,A)+r(8,12,2,3,A)+r(12,12,2,3,A)+r(16,11,4,5,GOLD)+r(21,12,2,3,'#3B4A47')+r(8,17,6,1,P)+r(8,18,16,1,'#2C3B38')),
   saver: monitor(r(9,8,2,9,B)+r(13,10,2,5,P)+r(17,11,2,1,P)+r(17,13,2,1,P)+r(16,12,1,1,P)+r(19,12,1,1,P)+r(22,10,2,5,P)+r(8,18,16,1,'#2C3B38')),
   warn: px(32,32, r(14,3,4,2,K)+r(13,5,6,3,K)+r(12,8,8,4,K)+r(11,12,10,4,K)+r(10,16,12,4,K)+r(9,20,14,4,K)+r(8,24,16,4,K)+r(15,5,2,3,GOLD)+r(14,8,4,4,GOLD)+r(13,12,6,4,GOLD)+r(12,16,8,4,GOLD)+r(11,20,10,4,GOLD)+r(10,24,12,3,GOLD)+r(15,10,2,9,K)+r(15,21,2,2,K)),
   start: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0F5C57"/><g transform="translate(3.5 3.5) scale(.7083)"><rect x="2.5" y="4" width="3" height="16" rx="1.5" fill="#E59A8C"/><rect x="8.5" y="7" width="3" height="10" rx="1.5" fill="#F2F3EE"/><circle cx="15.5" cy="12" r="2.1" fill="none" stroke="#F2F3EE" stroke-width="1.8"/><rect x="19.5" y="7" width="3" height="10" rx="1.5" fill="#F2F3EE"/></g></svg>'
@@ -368,6 +369,7 @@ var RM = [
   ['r','SQ Recovery','The same gym\'s recovery on its own: sauna, massage and the chair, priced by membership tier.'],
   ['r','PT demo','Sam Lee PT, a sample personal trainer.'],
   ['r','Therapist demo','Ana Rose Massage, a sample massage therapist.'],
+  ['r','Client journey','From first hello to go-live: what the studio does, what taal does and what happens by itself, with a sample of every document. Press Play or click a step.'],
   ['r','Partner proposal','How it works and what you earn: 20% of every sale, with no cap and no targets.'],
   ['p','Every website and demo opens in its own window. "Phone" and "Desktop" switch the view; "Open" puts it in a new tab to share.'],
   ['s','In the Start menu'],
@@ -426,6 +428,7 @@ var APPS = {
   ther:  {t:'Therapist demo - taal Explorer', short:'Therapist demo', i:'ther', k:'browser', src:APP+'/?s=ana-rose', addr:'https://app.taal.solutions/?s=ana-rose', w:900, h:800, view:'phone', note:'Ana Rose Massage, a sample therapist'},
   build: {t:'Build a demo - taal Explorer', short:'Build a demo', i:'build', k:'browser', src:site('/demo'), addr:'https://taal.solutions/demo', w:1180, h:760, view:'desktop'},
   compare: {t:'Compare costs - taal Explorer', short:'Compare costs', i:'compare', k:'browser', src:site('/compare'), addr:'https://taal.solutions/compare', w:1180, h:760, view:'desktop'},
+  journey: {t:'Client journey - taal Explorer', short:'Client journey', i:'journey', k:'browser', src:site('/journey'), addr:'https://taal.solutions/journey', w:1180, h:800, view:'desktop'},
   prop:  {t:'Sales partner proposal.pdf', short:'Proposal.pdf', i:'pdf', k:'pages', pages:['/img/p98/proposal-1.jpg','/img/p98/proposal-2.jpg'], pdf:'/docs/taal-sales-partner-proposal.pdf', w:760, h:860},
   readme:{t:'Read me.txt - Notepad', short:'Read me.txt', i:'note', k:'note', text:README, w:590, h:440},
   bin:   {t:'Recycle Bin', i:'binfull', k:'bin', w:600, h:360},
@@ -434,7 +437,7 @@ var APPS = {
   logoff:{t:'Log Off taal 98', i:'key', k:'logoff', w:360, h:170},
   shut:  {t:'Shut Down taal 98', i:'shut', k:'dialog', w:360, h:220}
 };
-var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
+var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
 /* What a sale pays: the price in full, paid once or over 12 or 24 months. A partner earns 20% of it. */
 var EARN = {
   studio: [['Booking system', [1900, 2200, 2460]], ['With their own apps', [2900, 3420, 3760]], ['Apps and a website', [3700, 4400, 4800]]],
@@ -743,7 +746,7 @@ window.addEventListener('blur', function(){ setTimeout(function(){ var f = docum
 var SM = [
   ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
   ['folder','Accessories',[['earn','Earnings'],['saver','taal beats screen saver']]],
-  ['docs','Documents',[['prop','Sales partner proposal.pdf'],['readme','Read me.txt']]],
+  ['docs','Documents',[['journey','Client journey'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt']]],
   null,
   ['run','Run...'],
   null,

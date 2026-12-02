@@ -1550,7 +1550,7 @@ async function listAll(ns, prefix) {
 /** Everything about one studio, for you. */
 async function full(env, c) {
   const j = (await journeyByToken(env, c.token).catch(() => null)) || (await journeyByToken(env, await journeyToken(env, c.email)).catch(() => null));
-  return { ...c, brand: brandOf(c, j), schedule: scheduleOf(c), stripe: !!env.STRIPE_SECRET_KEY, portal_url: portalUrl(env, c), agreement_url: `${origin(env)}/agreement/${c.token}`, quote: quote(c.order), pay_line: payLine(quote(c.order)), missing: missing(c), needs: accountsFor(c), waiting: waitingOn(c) };
+  return { ...c, brand: brandOf(c, j), before: j ? { ...journeyView(j, env), overview_pdf: j.tailored && j.tailored.pdf ? j.tailored.pdf.name : '', overview_saved: !!(j.tailored && (j.tailored.prepared_at || j.tailored.pdf)), overview_url: j.tailored && (j.tailored.prepared_at || j.tailored.pdf) ? `${origin(env)}/overview/${j.token}` : '' } : null, schedule: scheduleOf(c), stripe: !!env.STRIPE_SECRET_KEY, portal_url: portalUrl(env, c), agreement_url: `${origin(env)}/agreement/${c.token}`, quote: quote(c.order), pay_line: payLine(quote(c.order)), missing: missing(c), needs: accountsFor(c), waiting: waitingOn(c) };
 }
 
 function log(c, what) {

@@ -878,6 +878,19 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
     document.querySelectorAll('[data-dget]').forEach(b => b.onclick = async () => { const r = await fetch(`/api/admin/clients/${id}/files/${b.dataset.dget}`, { headers: { authorization: 'Bearer ' + key } }); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = b.dataset.dname; a.click(); });
   }
 
+
+  /* ---------- Before they signed: their demo, their call and the overview from it ---------- */
+  function beforePanel(c) {
+    const b = c.before;
+    if (!b) return '';
+    const rows = [];
+    if (b.demo) rows.push(['Their demo', `<a href="${esc(b.demo.member_url)}" target="_blank" rel="noopener">App</a> &nbsp; <a href="${esc(b.demo.admin_url)}" target="_blank" rel="noopener">Back office</a>${b.demo.expires_at ? ` <span class="mute">${b.demo.live ? 'until' : 'ended'} ${esc(date(b.demo.expires_at))}</span>` : ''}`]);
+    if (b.call) rows.push(['Their call', `${esc(when(b.call.at))}${b.call.cancelled ? ' <span class="mute">(cancelled)</span>' : ''}`]);
+    if (b.overview_url) rows.push(['Overview from the call', `<a href="${esc(b.overview_url)}" target="_blank" rel="noopener">${b.overview_pdf ? 'Your PDF: ' + esc(b.overview_pdf) : 'Open the overview'}</a><br><span class="mute">${b.overview ? 'Sent ' + esc(date(b.overview.sent_at)) + ', and in their history on their page' : 'Saved, not sent'}</span>`]);
+    if (!rows.length) return '';
+    return `<div class="panel"><h3 style="margin-top:0">Before they signed</h3><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
+  }
+
   /* ---------- A client in their own brand ---------- */
   function bandHtml(c) {
     const b = c.brand || {};
@@ -971,6 +984,7 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
         ${(c.requests || []).length ? reqPanel(c) : ''}
         <div class="panel" id="thr"></div>
         <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes" aria-label="Your notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
+        ${beforePanel(c)}
         <div class="panel"><h3 style="margin-top:0">History</h3><div class="log" tabindex="0" aria-label="History">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
       </div></div>`;
       brandView(c);

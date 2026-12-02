@@ -62,7 +62,7 @@ export function journeyView(j, env, extra = {}) {
     stage: j.call && j.call.at && !j.call.cancelled ? 'call' : 'demo',
     demo: j.demo ? { member_url: j.demo.member_url, admin_url: j.demo.admin_url, expires_at: j.demo.expires_at, live: !!live } : null,
     call: j.call && j.call.at ? { at: j.call.at, cancelled: !!j.call.cancelled, upcoming: !!upcoming } : null,
-    overview: j.tailored && j.tailored.sent_at ? { url: `${(env.PUBLIC_URL || 'https://taal.solutions').replace(/\/$/, '')}/overview/${j.token}`, sent_at: j.tailored.sent_at } : null,
+    overview: j.tailored && j.tailored.sent_at ? { url: `${(env.PUBLIC_URL || 'https://taal.solutions').replace(/\/$/, '')}/overview/${j.token}`, sent_at: j.tailored.sent_at, pdf: !!j.tailored.pdf } : null,
     brand: j.brand ? { colour: /^#[0-9a-f]{6}$/i.test(j.brand.colour || '') ? j.brand.colour : '', accent: /^#[0-9a-f]{6}$/i.test(j.brand.accent || '') ? j.brand.accent : '', font: j.brand.font || '', logo: '' } : null,
     contact: env.CONTACT_EMAIL || '',
     ...extra,

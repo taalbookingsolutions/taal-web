@@ -116,6 +116,9 @@ details.ord .grid input { margin-top:0; }
 label.rq { cursor:pointer; }
 .rq input { margin-top:3px; width:18px; height:18px; accent-color:var(--green); }
 .rq.done { grid-template-columns:1fr auto; margin-top:8px; }
+.hands { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-bottom:16px; }
+.hand { background:var(--paper); border-radius:12px; padding:12px 14px; }
+.hand b { display:block; margin-bottom:6px; }
 </style>
 </head>
 <body>
@@ -179,8 +182,10 @@ label.rq { cursor:pointer; }
     const partners = Object.entries(by).sort((a, b) => (b[1].demos + b[1].calls) - (a[1].demos + a[1].calls));
     $('view').innerHTML = (partners.length ? `<div class="partners">${partners.map(([r, p]) => `<div><span class="ref">${esc(r)}</span><br><b>${p.demos}</b> demos &nbsp;<b>${p.calls}</b> calls</div>`).join('')}</div>` : '') +
       (leads.length ? `<table><thead><tr><th>Date</th><th>Studio</th><th class="hide-sm">Type</th><th class="hide-sm">Name</th><th>Email</th><th>Demo or call</th><th>Partner</th></tr></thead><tbody>${
-      leads.map((x, i) => `<tr class="click" data-i="${i}"><td>${date(x.created_at)}</td><td><b class="${x.closed ? 'off' : ''}">${esc(x.studio)}</b>${offered.has((x.email || '').toLowerCase()) ? '<br><span class="tag">Agreement sent</span>' : ''}</td><td class="hide-sm">${esc(kinds[x.kind] || '')}</td><td class="hide-sm">${esc(x.name)}</td><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.phone ? `<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>` : ''}</td><td>${what(x)}</td><td>${x.ref ? `<span class="ref">${esc(x.ref)}</span>` : ''}</td></tr>`).join('')
+      leads.map((x, i) => `<tr class="click" data-i="${i}"><td>${date(x.created_at)}</td><td><b class="${x.closed ? 'off' : ''}">${esc(x.studio)}</b>${x.example ? ' <span class="tag wait">Example</span>' : ''}${offered.has((x.email || '').toLowerCase()) ? '<br><span class="tag">Agreement sent</span>' : ''}</td><td class="hide-sm">${esc(kinds[x.kind] || '')}</td><td class="hide-sm">${esc(x.name)}</td><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.phone ? `<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>` : ''}</td><td>${what(x)}</td><td>${x.ref ? `<span class="ref">${esc(x.ref)}</span>` : ''}</td></tr>`).join('')
     }</tbody></table>` : '<p>Nobody has built a demo or booked a call yet.</p>');
+    $('view').insertAdjacentHTML('beforeend', `<div class="panel" style="margin-top:16px"><div class="calls-head"><span><b>Practise the after-call steps.</b> <span class="mute">An example lead, Lift Club, whose call ended an hour ago: open it, tick through the overview, preview it and send it. Nothing is emailed.</span></span><button class="ghost" id="aExCall">${leads.some(x => x.example) ? 'Make the example call again' : 'Make an example call'}</button></div></div>`);
+    $('aExCall').onclick = async () => { $('aExCall').disabled = true; try { await post('clients/example-call', {}); await showLeads(); const i = leads.findIndex(x => x.example && x.type === 'call'); const tr = document.querySelector(`tr[data-i="${i}"]`); if (tr) { openLead(tr, leads[i]); tr.scrollIntoView({ block: 'center' }); } } catch (e) { alert(e.message); } };
     // What they did in their demo: views opened, questions asked, changes made (counts from the demo app).
     const slugOf = x => { try { return new URL(x.member_url).searchParams.get('s') || ''; } catch { return ''; } };
     const slugs = [...new Set(leads.filter(x => x.type !== 'call' && live(x)).map(slugOf).filter(Boolean))];
@@ -393,6 +398,11 @@ label.rq { cursor:pointer; }
         <select id="tPlan" aria-label="How they pay"><option value="once" ${o.plan === 'once' ? 'selected' : ''}>Pay once</option><option value="12" ${o.plan === '12' ? 'selected' : ''}>Over 12 months</option><option value="24" ${o.plan === '24' ? 'selected' : ''}>Over 24 months</option></select>
       </div>
       <label class="f" style="margin-top:12px">A line from you <span class="mute">(optional, on the first page)</span><textarea id="tNote" style="min-height:60px">${esc(saved ? saved.note : '')}</textarea></label>
+      <details class="ord" ${r.tailored && r.tailored.pdf ? 'open' : ''}><summary><b>By hand</b> <span class="mute">(your own overview, or a demo you changed)</span></summary>
+        <p class="mute" style="margin:10px 0 6px">${r.tailored && r.tailored.pdf ? `Your PDF is used in place of the one from the ticks: <b>${esc(r.tailored.pdf.name)}</b>. <button class="ghost sm" id="tPdfOff">Remove it</button>` : 'Upload a PDF you made yourself and it’s sent and shown in place of the one from the ticks.'}</p>
+        <div class="actions"><input type="file" id="tPdf" accept="application/pdf,.pdf" aria-label="Your own overview as a PDF"><button class="ghost" id="tPdfUp">Upload PDF</button></div>
+        <div class="grid" style="margin-top:10px"><label class="f">Their demo, if you changed it or made a new one<input id="tDemo" placeholder="https://app.taal.solutions/?s=lift-club-k3x9p"></label><label class="f">Keep it until<input id="tDemoUntil" type="date"></label></div>
+        <div class="actions" style="margin-top:8px"><button class="ghost" id="tDemoSet">Use this demo</button><span class="mute">Their page and emails link to it from now on.</span></div></details>
       <div class="actions" style="margin-top:12px"><button id="tSave">Save and preview</button><button class="green" id="tSend">Send it to them</button>${link && saved ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="align-self:center">Open the last saved one</a>` : ''}</div>
       <p class="msg" id="tMsg"></p>`;
     const month = () => { $('tMonthBox').hidden = !['contract', 'by'].includes($('tWhen').value); };
@@ -417,10 +427,18 @@ label.rq { cursor:pointer; }
       const w = window.open('', '_blank');
       try { const res = await post('overview', data()); if (w) w.location = res.url; say('Saved. The preview is open in a new tab.', true); } catch (e) { if (w) w.close(); say(e.message); }
     };
+    const hasPdf = !!(r.tailored && r.tailored.pdf);
     $('tSend').onclick = async () => {
       if (!confirm('Email ' + x.email + ' their overview now?')) return;
-      try { await post('overview', data()); await post('overview/send', { email: x.email }); say('Sent. It’s on their taal page too.', true); } catch (e) { say(e.message); }
+      try { if (!hasPdf) await post('overview', data()); await post('overview/send', { email: x.email }); say('Sent. It’s on their taal page too.', true); } catch (e) { say(e.message); }
     };
+    $('tPdfUp').onclick = async () => {
+      const f = $('tPdf').files[0]; if (!f) return say('Choose the PDF first.');
+      const fd = new FormData(); fd.append('email', x.email); fd.append('file', f);
+      try { const res = await fetch('/api/admin/overview/pdf', { method: 'POST', body: fd, headers: { authorization: 'Bearer ' + key } }); const j = await res.json(); if (!res.ok) throw new Error(j.error || 'Upload failed'); box.remove(); tailored(row, x); } catch (e) { say(e.message); }
+    };
+    if ($('tPdfOff')) $('tPdfOff').onclick = async () => { try { await req('overview/pdf?email=' + encodeURIComponent(x.email), { method: 'DELETE' }); box.remove(); tailored(row, x); } catch (e) { say(e.message); } };
+    $('tDemoSet').onclick = async () => { try { const res = await post('overview/demo', { email: x.email, url: $('tDemo').value, until: $('tDemoUntil').value }); say('Their demo is now ' + res.slug + '.', true); } catch (e) { say(e.message); } };
   }
 
   /* ---------- New agreement ---------- */
@@ -657,6 +675,38 @@ label.rq { cursor:pointer; }
     document.querySelectorAll('[data-reopen]').forEach(b => b.onclick = () => act({ do: 'request_reopen', at: b.dataset.reopen }, 'Reopened.'));
   }
 
+
+  /* ---------- By hand: anything agreed outside the portal, and documents from you on their page ---------- */
+  const ACC_NAMES = { cloudflare: 'Cloudflare', stripe: 'Stripe', resend: 'Resend', domain: 'Web address', apple: 'Apple', google: 'Google Play', ico: 'ICO fee' };
+  function handPanel(c) {
+    const docs = (c.files || []).filter(f => f.section === 'docs');
+    const steps = [];
+    if (!c.signed) steps.push(`<div class="hand"><b>Signed outside the portal</b><div class="grid"><label class="f">Who signed<input id="hName" value="${esc(c.name || '')}"></label><label class="f">On<input id="hDate" type="date" value="${new Date().toISOString().slice(0, 10)}"></label></div><p class="mute" style="margin:6px 0">Upload the signed copy below too. Invoices go out as if they’d signed here.</p><button id="hSigned">Mark signed</button></div>`);
+    if (c.signed && !c.brief_submitted) steps.push(`<div class="hand"><b>Their details came another way</b><p class="mute" style="margin:4px 0 8px">By email or on a call: their build document counts as sent.</p><button id="hDetails">Mark details received</button></div>`);
+    if (c.signed) steps.push(`<div class="hand"><b>Their accounts</b><div class="actions">${(c.needs || []).map(a => `<label class="c"><input type="checkbox" data-hacc="${a}" ${c.accounts && c.accounts[a] ? 'checked' : ''}> ${esc(ACC_NAMES[a] || a)}</label>`).join('')}</div><button class="ghost" id="hAcc">Save accounts</button></div>`);
+    if (c.demo && !c.approved) steps.push(`<div class="hand"><b>They approved it outside the portal</b><div class="actions"><input id="hHow" value="by email" aria-label="How they approved" style="max-width:200px"><button id="hApproved">Mark approved</button></div></div>`);
+    return `<div class="panel" id="hand"><h3 style="margin-top:0">By hand</h3><p class="mute" style="margin:-4px 0 12px">For anything agreed outside the portal. Their page shows the result as if they’d done it there.</p>
+      <div class="hands">${steps.join('')}</div>
+      <h3>Documents on their page</h3>
+      ${docs.length ? `<div class="offs">${docs.map(d => `<div><span>${esc(d.label || d.name)} <span class="mute">${esc(d.name)}, ${esc(date(d.at))}</span></span><span><button class="ghost sm" data-dget="${esc(d.id)}" data-dname="${esc(d.name)}">Download</button> <button class="ghost sm" data-ddel="${esc(d.id)}">Remove</button></span></div>`).join('')}</div>` : '<p class="mute" style="margin:0">None yet. An overview, a signed agreement, an invoice: anything you want them to have.</p>'}
+      <div class="grid" style="margin-top:10px"><label class="f">What it is<input id="dLabel" placeholder="Signed agreement" maxlength="80"></label><label class="f">File <span class="mute">(PDF or picture)</span><input type="file" id="dFile" accept=".pdf,.png,.jpg,.jpeg,.webp"></label></div>
+      <div class="actions" style="margin-top:8px"><button class="green" id="dUp">Add to their page</button></div></div>`;
+  }
+  function wireHand(c, id, act, render) {
+    const on = (i, f) => { const el = $(i); if (el) el.onclick = f; };
+    on('hSigned', () => act({ do: 'signed_offline', name: $('hName').value, date: $('hDate').value }, 'Marked signed.'));
+    on('hDetails', () => act({ do: 'details_received' }, 'Details marked as received.'));
+    on('hAcc', () => { const accounts = {}; document.querySelectorAll('[data-hacc]').forEach(x => { accounts[x.dataset.hacc] = x.checked; }); act({ do: 'accounts', accounts }, 'Accounts saved.'); });
+    on('hApproved', () => act({ do: 'approved_offline', how: $('hHow').value }, 'Marked approved.'));
+    on('dUp', async () => {
+      const f = $('dFile').files[0]; if (!f) { $('cMsg').textContent = 'Choose the file first.'; return; }
+      const fd = new FormData(); fd.append('file', f); fd.append('label', $('dLabel').value);
+      try { const r = await fetch(`/api/admin/clients/${id}/docs`, { method: 'POST', body: fd, headers: { authorization: 'Bearer ' + key } }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed'); render(j.client, 'Added to their page.'); } catch (e) { $('cMsg').textContent = e.message; }
+    });
+    document.querySelectorAll('[data-ddel]').forEach(b => b.onclick = async () => { if (!confirm('Remove this document from their page?')) return; try { const r = await req(`clients/${id}/files/${b.dataset.ddel}`, { method: 'DELETE' }); render(r.client, 'Removed.'); } catch (e) { $('cMsg').textContent = e.message; } });
+    document.querySelectorAll('[data-dget]').forEach(b => b.onclick = async () => { const r = await fetch(`/api/admin/clients/${id}/files/${b.dataset.dget}`, { headers: { authorization: 'Bearer ' + key } }); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = b.dataset.dname; a.click(); });
+  }
+
   /* ---------- A client in their own brand ---------- */
   function bandHtml(c) {
     const b = c.brand || {};
@@ -713,6 +763,7 @@ label.rq { cursor:pointer; }
         </div>
         <p class="msg" id="cMsg">${esc(note)}</p></div>
       ${planPanel(c, inv)}
+      ${handPanel(c)}
       <div class="cols"><div>
         <div class="panel"><h3 style="margin-top:0">Order</h3><dl class="kv">
           <dt>Chose</dt><dd>${q.lines.map(l => esc(l.label)).join(', ')}${c.order.care ? ', care plan' : ''}</dd>
@@ -745,7 +796,7 @@ label.rq { cursor:pointer; }
         </div>
       </div><div>
         ${c.demo ? `<div class="panel"><h3 style="margin-top:0">Demo</h3><p style="margin:0 0 8px"><a href="${esc(c.demo.member_url)}" target="_blank" rel="noopener">App</a> &nbsp; <a href="${esc(c.demo.admin_url)}" target="_blank" rel="noopener">Back office</a> <span class="mute">${esc(c.demo.slug)}</span></p>${c.review_sent ? `<p class="mute" style="margin:0">Review sent ${when(c.review_sent)}${c.approved ? `; approved ${when(c.approved.at)}` : ''}</p>` : ''}</div>` : ''}
-        <div class="panel"><h3 style="margin-top:0">Use a different demo</h3><p class="mute" style="margin:0 0 8px">If you've changed one by hand, paste its address ending to review that one.</p><div class="actions"><input id="slug" placeholder="flow-yoga-k3x9p"><button class="ghost" id="aSlug">Use it</button></div></div>
+        <div class="panel"><h3 style="margin-top:0">Use a different demo</h3><p class="mute" style="margin:0 0 8px">A demo you made or changed by hand: paste its address and their review uses it.</p><div class="actions"><input id="slug" placeholder="https://app.taal.solutions/?s=flow-yoga-k3x9p" aria-label="Demo address" style="min-width:260px"><button class="ghost" id="aSlug">Use it</button></div></div>
         ${(c.requests || []).length ? reqPanel(c) : ''}
         <div class="panel" id="thr"></div>
         <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes" aria-label="Your notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
@@ -754,6 +805,7 @@ label.rq { cursor:pointer; }
       brandView(c);
       wirePlan(c, id, act, render);
       wireReqs(act);
+      wireHand(c, id, act, render);
       const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
       threadPanel($('thr'), { email: c.email, name: c.name, page: c.portal_url, client: true });
       on('back', e => { e.preventDefault(); showClients(); });

@@ -457,3 +457,37 @@ test('changes they asked for are ticked off, shown on their page, and they are t
   const back = await (await adminPost('clients/' + c.id, { do: 'request_reopen', at: ats[0] })).json();
   assert.equal(back.client.requests[0].done_at, undefined);
 });
+
+test('by hand: your own overview PDF, a changed demo, documents and steps agreed outside the portal', async () => {
+  const H = { authorization: 'Bearer ' + env.ADMIN_KEY };
+  assert.equal((await adminPost('clients/example-call', {})).status, 200);
+  const leads = (await (await call('/api/admin/leads', { headers: H })).json()).leads;
+  assert.equal(leads.filter((l) => l.example).length, 2);
+  assert.equal(sent.length, 0);
+  // Your own PDF replaces the generated overview at the same link.
+  const fd = new FormData(); fd.append('email', 'sam@example.com'); fd.append('file', new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31])], 'Lift Club.pdf', { type: 'application/pdf' }));
+  const up = await (await call('/api/admin/overview/pdf', { method: 'POST', headers: H, body: fd })).json();
+  const pdf = await call(new URL(up.url).pathname);
+  assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+  const bad = new FormData(); bad.append('email', 'sam@example.com'); bad.append('file', new File(['hello'], 'x.pdf'));
+  assert.equal((await call('/api/admin/overview/pdf', { method: 'POST', headers: H, body: bad })).status, 400);
+  // A changed demo, by its full address.
+  const d = await (await adminPost('overview/demo', { email: 'sam@example.com', url: 'https://app.taal.test/admin/?s=lift-club-k3x9p' })).json();
+  assert.equal(d.slug, 'lift-club-k3x9p');
+  // A client: signed on paper, a document from you they can't delete, details and approval by email.
+  const c = await offered({ plan: 'once' });
+  let r = await (await adminPost('clients/' + c.id, { do: 'signed_offline', name: 'Sam Jones', date: '2026-12-01' })).json();
+  assert.equal(r.client.stage, 'signed');
+  assert.equal(r.client.signed.method, 'outside the portal');
+  assert.ok(r.client.invoices.some((i) => i.ref === 'first'));
+  const doc = new FormData(); doc.append('label', 'Signed agreement'); doc.append('file', new File(['%PDF-1'], 'signed.pdf', { type: 'application/pdf' }));
+  r = await (await call(`/api/admin/clients/${c.id}/docs`, { method: 'POST', headers: H, body: doc })).json();
+  const fid = r.client.files.find((f) => f.section === 'docs').id;
+  assert.equal((await call(`/api/client/${c.token}/files/${fid}`, { method: 'DELETE' })).status, 403);
+  r = await (await adminPost('clients/' + c.id, { do: 'details_received' })).json();
+  assert.ok(r.client.brief_submitted);
+  r = await (await adminPost('clients/' + c.id, { do: 'demo_link', url: 'https://app.taal.test/?s=flow-yoga-k3x9p' })).json();
+  assert.equal(r.client.demo.slug, 'flow-yoga-k3x9p');
+  r = await (await adminPost('clients/' + c.id, { do: 'approved_offline', how: 'on a call' })).json();
+  assert.equal(r.client.stage, 'approved');
+});

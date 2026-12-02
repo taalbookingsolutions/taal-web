@@ -356,7 +356,13 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
   function overviewHtml(c) {
     const o = c.lead ? c.overview : c.journey && c.journey.overview;
     if (!o) return '';
-    return `<section class="card" id="overview"><h2>Your overview <span class="chip">From your call</span></h2><p class="lede">Made for ${esc(c.studio || 'you')} after your call: what we talked about, how your app would work and what it costs. Save it as a PDF from the page.</p><a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Open your overview</a></section>`;
+    return `<section class="card" id="overview"><h2>Your overview <span class="chip">From your call</span></h2><p class="lede">Made for ${esc(c.studio || 'you')} after your call: what we talked about, how your app would work and what it costs. ${o.pdf ? 'It opens as a PDF to keep or share with your team.' : 'Save it as a PDF from the page, to keep or share with your team.'}</p><a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Open your overview${o.pdf ? ' (PDF)' : ''}</a></section>`;
+  }
+  // Documents from taal: an agreement signed on paper, an invoice, anything sent by hand.
+  function docsHtml(c) {
+    const docs = (c.files || []).filter(f => f.section === 'docs');
+    if (!docs.length) return '';
+    return `<section class="card" id="documents"><h2>Your documents</h2><p class="lede">From us, to keep.</p>${docs.map(d => `<div class="inv"><div><b>${esc(d.label || d.name)}</b><br><small class="hint">${esc(d.name)}${d.at ? ', ' + esc(date(d.at)) : ''}</small></div><span></span><a class="btn small ghost" href="/api/client/${token}/files/${esc(d.id)}" download="${esc(d.name)}">Download</a></div>`).join('')}</section>`;
   }
   // Messages with taal: theirs on the right, ours on the left. We're emailed when they write.
   function messagesHtml() {
@@ -443,6 +449,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       </div>
       ${whereHtml(c)}
       ${overviewHtml(c)}
+      ${docsHtml(c)}
       ${agreementCard()}
       ${paymentsCard()}
       ${detailsCard()}

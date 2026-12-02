@@ -19,7 +19,13 @@ export async function overviewRoutes(request, env, url) {
   let m;
   if ((m = p.match(/^\/overview\/([a-f0-9]{32})$/)) && request.method === 'GET') {
     const j = await journeyByToken(env, m[1]);
-    if (!j || !j.tailored || !j.tailored.prepared_at) return new Response('Not found', { status: 404 });
+    if (!j || !j.tailored || !(j.tailored.prepared_at || j.tailored.pdf)) return new Response('Not found', { status: 404 });
+    // An overview you made yourself and uploaded takes the place of the one written from the ticks.
+    if (j.tailored.pdf) {
+      const got = await env.ENQUIRIES.getWithMetadata(`jdoc:${j.token}`, { type: 'arrayBuffer' });
+      if (got && got.value) return new Response(got.value, { headers: { 'content-type': 'application/pdf', 'content-disposition': `inline; filename="${String(j.studio || 'taal').replace(/[^\w .-]/g, '')} overview.pdf"`, 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
+    }
+    if (!j.tailored.prepared_at) return new Response('Not found', { status: 404 });
     return new Response(page(j, env), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' } });
   }
   if (!p.startsWith('/api/admin/overview')) return null;
@@ -31,8 +37,25 @@ export async function overviewRoutes(request, env, url) {
       return json({ tailored: (j && j.tailored) || null, url: j ? `${origin(env)}/overview/${j.token}` : '', brand: (j && j.brand) || null, studio: (j && j.studio) || '',
         rubric: { needs: NEEDS.map(([key, label, studio, solo]) => ({ key, label, studio: !!studio, solo: !!solo })), systems: SYSTEMS } });
     }
+    if (p === '/api/admin/overview/pdf' && request.method === 'POST') return await uploadPdf(request, env);
+    if (p === '/api/admin/overview/pdf' && request.method === 'DELETE') {
+      const t = await journeyToken(env, url.searchParams.get('email') || '');
+      if (!t) return json({ error: 'No such lead' }, 404);
+      await env.ENQUIRIES.delete(`jdoc:${t}`);
+      await touchJourney(env, { email: url.searchParams.get('email'), tailored: { pdf: null } });
+      return json({ ok: true });
+    }
     const b = await request.json().catch(() => ({}));
     const email = String(b.email || '').trim().toLowerCase();
+    if (p === '/api/admin/overview/demo' && request.method === 'POST') {
+      // A demo you changed or made by hand, in place of the one they built: their page and emails link to it.
+      const slug = demoSlug(b.url);
+      if (!slug) return json({ error: 'Paste the demo address, e.g. https://app.taal.solutions/?s=flow-yoga-k3x9p' }, 400);
+      const app = (env.BOOKING_URL || 'https://app.taal.solutions').replace(/\/$/, '');
+      const until = /^\d{4}-\d{2}-\d{2}$/.test(b.until || '') ? `${b.until}T23:59:00.000Z` : new Date(Date.now() + 30 * 86400_000).toISOString();
+      await touchJourney(env, { email, demo: { member_url: `${app}/?s=${slug}`, admin_url: `${app}/admin/?s=${slug}`, expires_at: until, by_hand: true } });
+      return json({ ok: true, slug });
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'This lead has no email address.' }, 400);
     if (p === '/api/admin/overview' && request.method === 'POST') {
       const keys = NEEDS.map((n) => n[0]);
@@ -54,7 +77,7 @@ export async function overviewRoutes(request, env, url) {
     if (p === '/api/admin/overview/send' && request.method === 'POST') {
       const t = await journeyToken(env, email);
       const j = t ? await journeyByToken(env, t) : null;
-      if (!j || !j.tailored || !j.tailored.prepared_at) return json({ error: 'Save the overview first.' }, 400);
+      if (!j || !j.tailored || !(j.tailored.prepared_at || j.tailored.pdf)) return json({ error: 'Save the overview, or upload your own, first.' }, 400);
       const link = `${origin(env)}/overview/${j.token}`;
       const first = (j.name || '').split(' ')[0] || 'there';
       const html = frame(env, `<p style="margin:0 0 16px">Hi ${esc(first)},</p>
@@ -270,6 +293,28 @@ tr.tot td { border-bottom:0; font-family:'Funnel Display', sans-serif; font-size
 </section>
 </main>
 </body></html>`;
+}
+
+/** The slug from a demo address (https://app.taal.solutions/?s=flow-yoga-k3x9p, /admin/?s=…) or the slug itself. */
+export function demoSlug(v) {
+  const t = String(v || '').trim();
+  let slug = t;
+  try { if (/^https?:/i.test(t)) slug = new URL(t).searchParams.get('s') || ''; } catch { slug = ''; }
+  return /^[a-z0-9-]{3,60}$/.test(slug) ? slug : '';
+}
+
+/** Your own overview, as a PDF, in place of the generated one: { email, file } as a form. */
+async function uploadPdf(request, env) {
+  const form = await request.formData().catch(() => null);
+  const email = String((form && form.get('email')) || '').trim().toLowerCase();
+  const file = form && form.get('file');
+  if (!email || !file || typeof file !== 'object' || !file.size) return json({ error: 'Choose the PDF.' }, 400);
+  if (file.size > 15 * 1024 * 1024) return json({ error: 'That PDF is over 15 MB.' }, 413);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) return json({ error: 'That isn’t a PDF.' }, 400);
+  const token = await touchJourney(env, { email, tailored: { pdf: { name: String(file.name || 'overview.pdf').slice(0, 120), size: file.size, at: new Date().toISOString() } } });
+  await env.ENQUIRIES.put(`jdoc:${token}`, bytes, { expirationTtl: 365 * 86400, metadata: { name: String(file.name || '').slice(0, 120) } });
+  return json({ ok: true, url: `${origin(env)}/overview/${token}` });
 }
 
 function admin(request, env) {

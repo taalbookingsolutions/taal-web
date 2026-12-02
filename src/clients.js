@@ -38,6 +38,7 @@
  *   signed:<id>   the exact agreement they signed, as HTML
  */
 import { callLink } from './demos.js';
+import { demoSlug } from './overview.js';
 import { journeyByToken, journeyToken, journeyView, touchJourney } from './journey.js';
 import { messagesFor, addMessage, underLimit } from './messages.js';
 import { agreementHtml, AGREEMENT_CSS, VERSION } from './agreement.js';
@@ -65,9 +66,12 @@ export async function clients(request, env, url) {
       if (path === '/api/admin/clients' && request.method === 'GET') return json({ clients: await listClients(env) });
       if (path === '/api/admin/clients' && request.method === 'POST') return await offer(request, env);
       if (path === '/api/admin/clients/example' && request.method === 'POST') return await makeExample(env);
+      if (path === '/api/admin/clients/example-call' && request.method === 'POST') return await makeExampleCall(env);
       if (path === '/api/admin/clients/activity' && request.method === 'GET') return json({ events: await activity(env) });
       if (path === '/api/admin/clients/person') return await person(request, env, url);
+      if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/)) && request.method === 'DELETE') return await removeDoc(env, m[1], m[2]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/))) return await fileOut(env, m[1], m[2], true);
+      if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/docs$/)) && request.method === 'POST') return await uploadDoc(request, env, m[1]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/import-link$/)) && request.method === 'POST') return await importLink(env, m[1]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)$/))) {
         const c = await load(env, m[1]);
@@ -185,7 +189,7 @@ function view(c, env) {
     party: c.party || null,
     invoices: (c.invoices || []).map(({ kind, label, amount, url: link, status, at, terms }) => ({ kind, label, amount, url: link, status, at, terms })),
     brief: c.brief || {}, brief_submitted: c.brief_submitted || null, build_open: buildOpen(c),
-    files: (c.files || []).map(({ id, section, name, type, size }) => ({ id, section, name, type, size })),
+    files: (c.files || []).map(({ id, section, name, type, size, label, at }) => ({ id, section, name, type, size, label, at })),
     accounts: c.accounts || {}, needs: accountsFor(c),
     demo: c.review_sent ? c.demo : null, review_sent: c.review_sent || null, approved: c.approved || null,
     requests: c.requests || [], live_at: c.live_at || null, go_live: c.go_live || '',
@@ -386,6 +390,7 @@ async function upload(request, env, c) {
 }
 
 async function removeFile(env, c, fid) {
+  if ((c.files || []).some((f) => f.id === fid && f.section === 'docs')) fail(403, 'That document is from us: ask us if it needs changing.');
   if (c.stage === 'live') fail(400, "You're live: email us to change anything now.");
   c.files = (c.files || []).filter((f) => f.id !== fid);
   await env.CLIENTS.delete(`file:${c.id}:${fid}`);
@@ -615,6 +620,35 @@ async function act(request, env, c) {
     delete r.done_at; delete r.reply;
     return done('Change reopened');
   }
+  /* By hand, for anything agreed outside the portal: by email, on a call or on paper. */
+  if (what === 'signed_offline') {
+    if (c.signed) fail(400, 'They have signed already.');
+    const name = String(b.name || c.name || '').trim().slice(0, 80);
+    if (!name) fail(400, 'Give the name of the person who signed.');
+    const at = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? `${b.date}T12:00:00.000Z` : new Date().toISOString();
+    c.party = { legal_name: String(b.legal_name || c.party?.legal_name || c.studio).slice(0, 120), address: String(b.address || c.party?.address || '').slice(0, 300), company_number: '', locations: '', care: !!c.order.care, ...(c.party || {}) };
+    c.signed = { name, title: String(b.title || '').slice(0, 60), at, version: VERSION, email: c.email, ip: '', method: 'outside the portal', agent: '' };
+    await env.CLIENTS.put(`signed:${c.id}`, agreementHtml(c, env, c.party));
+    c.stage = 'signed';
+    await invoiceAtSigning(env, c);
+    await mandateAtSigning(env, c);
+    await openBuild(env, c);
+    return done(`Marked signed by ${name} (outside the portal)`);
+  }
+  if (what === 'details_received') { c.brief_submitted = new Date().toISOString(); if (c.stage === 'signed') c.stage = 'building'; return done('Their details marked as received'); }
+  if (what === 'accounts') {
+    const acc = b.accounts || {};
+    c.accounts = { ...(c.accounts || {}) };
+    for (const a of ACCOUNTS) if (a in acc) c.accounts[a] = acc[a] === true;
+    return done('Accounts updated');
+  }
+  if (what === 'approved_offline') {
+    if (!c.demo) fail(400, 'Set their demo first.');
+    c.review_sent = c.review_sent || new Date().toISOString();
+    c.approved = { at: new Date().toISOString(), how: String(b.how || 'by email').slice(0, 80) };
+    c.stage = 'approved';
+    return done(`Marked approved (${c.approved.how})`);
+  }
   if (what === 'note') { c.notes = String(b.notes || '').slice(0, 5000); return done(); }
   if (what === 'go_live') { c.go_live = String(b.date || '').slice(0, 10); return done(c.go_live ? `Go-live date set: ${c.go_live}` : ''); }
   if (what === 'app_url') {
@@ -629,8 +663,8 @@ async function act(request, env, c) {
   }
   if (what === 'demo_link') {
     // A demo you made or changed by hand: point the review at it.
-    const slug = String(b.slug || '').trim();
-    if (!/^[a-z0-9-]{3,60}$/.test(slug)) fail(400, 'Paste the demo address ending, e.g. flow-yoga-k3x9p');
+    const slug = demoSlug(b.slug || b.url);
+    if (!slug) fail(400, 'Paste the demo address, e.g. https://app.taal.solutions/?s=flow-yoga-k3x9p');
     const app = (env.BOOKING_URL || '').replace(/\/$/, '');
     c.demo = { slug, member_url: `${app}/?s=${slug}`, admin_url: `${app}/admin/?s=${slug}`, at: new Date().toISOString() };
     return done(`Demo set to ${slug}`);
@@ -1267,6 +1301,61 @@ async function person(request, env, url) {
     return json({ ok: true, deleted: leads.length, kept: clientsHeld.length ? 'Their agreement and payment records stay, as the law requires. Everything else is gone.' : '' });
   }
   fail(405, 'Method not allowed');
+}
+
+/** A document from you on their page: an overview, a signed agreement, an invoice, anything. PDF or picture. */
+async function uploadDoc(request, env, id) {
+  const c = await load(env, id);
+  if (!c) fail(404, 'Not found');
+  const form = await request.formData().catch(() => fail(400, 'Please try that again.'));
+  const file = form.get('file');
+  const label = String(form.get('label') || '').trim().slice(0, 80);
+  if (!file || typeof file !== 'object' || !file.size) fail(400, 'Choose a file.');
+  if (file.size > MAX_FILE) fail(400, 'That file is over 15 MB.');
+  if (!/\.(pdf|png|jpe?g|webp)$/i.test(file.name || '')) fail(400, 'Documents can be PDF, PNG, JPG or WebP.');
+  const fid = token().slice(0, 12);
+  const meta = { id: fid, section: 'docs', name: String(file.name).slice(0, 120), type: file.type || 'application/pdf', size: file.size, at: new Date().toISOString(), label: label || String(file.name).replace(/\.[a-z]+$/i, '') };
+  await env.CLIENTS.put(`file:${c.id}:${fid}`, await file.arrayBuffer(), { metadata: meta });
+  c.files = [...(c.files || []), meta];
+  log(c, `Document added: ${meta.label}`);
+  await save(env, c);
+  return json({ ok: true, client: await full(env, c) });
+}
+
+async function removeDoc(env, id, fid) {
+  const c = await load(env, id);
+  if (!c) fail(404, 'Not found');
+  const f = (c.files || []).find((x) => x.id === fid);
+  if (!f) fail(404, 'No such file');
+  c.files = c.files.filter((x) => x.id !== fid);
+  await env.CLIENTS.delete(`file:${c.id}:${fid}`);
+  log(c, `File removed: ${f.label || f.name}`);
+  await save(env, c);
+  return json({ ok: true, client: await full(env, c) });
+}
+
+/**
+ * An example lead whose call has just happened: Lift Club built a demo in its colours, picked a package and booked a
+ * call, which ended half an hour ago. Open it on the Leads tab to tick through the overview and send it. Its email is
+ * at example.com, so nothing is sent, and the call summary is held.
+ */
+async function makeExampleCall(env) {
+  const email = 'sam@example.com';
+  for (const k of await listAll(env.ENQUIRIES, 'lead:')) if (k.metadata && k.metadata.example) await env.ENQUIRIES.delete(k.name);
+  const jt = await journeyToken(env, email);
+  if (jt) { await env.ENQUIRIES.delete(`jy:${jt}`); await env.ENQUIRIES.delete(`jye:${email}`); await env.ENQUIRIES.delete(`jdoc:${jt}`); }
+  await env.ENQUIRIES.delete(`msg:${email}`);
+  const now = Date.now();
+  const at = (h) => new Date(now - h * 3600_000).toISOString();
+  const app = (env.BOOKING_URL || 'https://app.taal.solutions').replace(/\/$/, '');
+  const demo = { member_url: `${app}/?s=haven`, admin_url: `${app}/admin/?s=haven`, expires_at: new Date(now + 27 * 86400_000).toISOString() };
+  const base = { studio: 'Lift Club', name: 'Sam Lee', email, kind: 'fitness', ref: '', example: true };
+  const put = (id, meta) => env.ENQUIRIES.put(`lead:${id}`, JSON.stringify(meta), { expirationTtl: 30 * 86400, metadata: meta });
+  await put(`ex-demo-${token().slice(0, 6)}`, { ...base, type: 'demo', created_at: at(72), ...demo });
+  await put(`ex-call-${token().slice(0, 6)}`, { ...base, type: 'call', booked: true, phone: '07700 900456', created_at: at(48), call_at: at(1), summary_hold: true,
+    package: 'Booking system and your own apps, over 12 months, with the care plan. £600 to start, then £235 a month for 12 months.', note: 'Moving from Glofox; about 180 members' });
+  await touchJourney(env, { email, name: base.name, studio: base.studio, kind: base.kind, demo, call: { at: at(1), cancelled: false }, brand: { colour: '#C2410C', accent: '#FDBA74', font: 'bold' } });
+  return json({ ok: true });
 }
 
 /* ---------- An example client, to see the portal from both sides ---------- */

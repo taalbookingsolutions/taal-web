@@ -1316,7 +1316,7 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
   </div>
   <div class="tabs" role="tablist" aria-label="Features by who uses them">
     <button role="tab" id="t-members" aria-controls="p-members" aria-selected="true" data-t="People">Clients</button>
-    <button role="tab" id="t-team" aria-controls="p-team" aria-selected="false" tabindex="-1">You</button>
+    <button role="tab" id="t-team" aria-controls="p-team" aria-selected="false" tabindex="-1" data-t="Self">PT</button>
   </div>
 
   <div role="tabpanel" id="p-members" aria-labelledby="t-members">
@@ -1662,7 +1662,7 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
       card: ['Your sessions', 'Pack of 10'],
       rows: [['PT sessions', 60, '6 of 10 left'], ['Online check-ins', 50, '2 of 4 left'], ['Assessment', 100, '1 of 1 left']],
       copy: {
-        people: 'clients', People: 'Clients', kindName: 'business',
+        people: 'clients', People: 'Clients', Self: 'PT', kindName: 'business',
         show1h: 'Book in two taps', show1: "Clients pick one of your free times and pay by card, so there's nothing to chase.",
         show2h: 'See what you earn', show2: 'Takings, sessions and no-shows for any week or month.',
         show3h: 'Your diary, sorted', show3: 'Every session with your notes, and what each client has left.',
@@ -1675,7 +1675,7 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
       card: ['Your treatments', 'Pack of 5'],
       rows: [['60 min massage', 40, '2 of 5 left'], ['Sports massage', 100, '1 of 1 left'], ['Health form', 100, 'Done', 1]],
       copy: {
-        people: 'clients', People: 'Clients', kindName: 'business',
+        people: 'clients', People: 'Clients', Self: 'Therapist', kindName: 'business',
         show1h: 'Book in two taps', show1: 'Clients choose a treatment and a free time, and fill in their health form once.',
         show2h: 'See what you earn', show2: 'Takings, treatments and no-shows for any week or month.',
         show3h: 'Your diary, sorted', show3: 'Every appointment with treatment notes, ready before they arrive.',

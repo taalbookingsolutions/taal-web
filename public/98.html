@@ -371,8 +371,8 @@ var RM = [
   ['r','Studio website','taal.solutions, for gyms, studios and clubs.'],
   ['r','PT website','taal.solutions/solo, for personal trainers and therapists.'],
   ['r','Haven demo','A sample wellness studio. Use the bar at the top to be a client, a coach or the owner.'],
-  ['r','SQ Fitness','A real gym at Battersea Reach: classes, open gym, PT and recovery, with Bronze, Silver, Gold and Platinum memberships you can customise. Switch tiers in the bar at the top.'],
-  ['r','SQ Recovery','The same gym\'s recovery on its own: sauna, massage and the chair, priced by membership tier.'],
+  ['r','SQ Fitness demo','A demo built around a real gym at Battersea Reach, not a finished product: classes, open gym, PT and recovery, with Bronze, Silver, Gold and Platinum memberships you can customise. Switch tiers in the bar at the top.'],
+  ['r','SQ Recovery demo','A demo of the same gym\'s recovery on its own: sauna, massage and the chair, priced by membership tier.'],
   ['r','PT demo','Sam Lee PT, a sample personal trainer.'],
   ['r','Therapist demo','Ana Rose Massage, a sample massage therapist.'],
   ['r','Client journey','From first hello to go-live: what the studio does, what taal does and what happens by itself, with a sample of every document. Press Play or click a step.'],
@@ -430,8 +430,8 @@ var APPS = {
   site:  {t:'Studio website - taal Explorer', short:'Studio website', i:'site', k:'browser', src:site('/'), addr:'https://taal.solutions', w:1180, h:760, view:'desktop'},
   solo:  {t:'PT website - taal Explorer', short:'PT website', i:'solo', k:'browser', src:site('/solo'), addr:'https://taal.solutions/solo', w:1180, h:760, view:'desktop'},
   haven: {t:'Haven demo - taal Explorer', short:'Haven demo', i:'haven', k:'browser', src:APP+'/?s=haven', addr:'https://app.taal.solutions/?s=haven', w:900, h:800, view:'phone', note:'Haven, a sample wellness studio'},
-  sqf:   {t:'SQ Fitness - taal Explorer', short:'SQ Fitness', i:'sqf', k:'browser', src:APP+'/?s=sq-fitness', addr:'https://app.taal.solutions/?s=sq-fitness', w:900, h:800, view:'phone', note:'SQ Fitness, Battersea Reach: classes, open gym, PT and recovery'},
-  sqr:   {t:'SQ Recovery - taal Explorer', short:'SQ Recovery', i:'sqr', k:'browser', src:APP+'/?s=sq-recovery', addr:'https://app.taal.solutions/?s=sq-recovery', w:900, h:800, view:'phone', note:'SQ Recovery: sauna, massage and the massage chair'},
+  sqf:   {t:'SQ Fitness demo - taal Explorer', short:'SQ Fitness demo', i:'sqf', k:'browser', src:APP+'/?s=sq-fitness', addr:'https://app.taal.solutions/?s=sq-fitness', w:900, h:800, view:'phone', note:'SQ Fitness, Battersea Reach: classes, open gym, PT and recovery'},
+  sqr:   {t:'SQ Recovery demo - taal Explorer', short:'SQ Recovery demo', i:'sqr', k:'browser', src:APP+'/?s=sq-recovery', addr:'https://app.taal.solutions/?s=sq-recovery', w:900, h:800, view:'phone', note:'SQ Recovery: sauna, massage and the massage chair'},
   pt:    {t:'PT demo - taal Explorer', short:'PT demo', i:'pt', k:'browser', src:APP+'/?s=sam-lee-pt', addr:'https://app.taal.solutions/?s=sam-lee-pt', w:900, h:800, view:'phone', note:'Sam Lee PT, a sample personal trainer'},
   ther:  {t:'Therapist demo - taal Explorer', short:'Therapist demo', i:'ther', k:'browser', src:APP+'/?s=ana-rose', addr:'https://app.taal.solutions/?s=ana-rose', w:900, h:800, view:'phone', note:'Ana Rose Massage, a sample therapist'},
   build: {t:'Build a demo - taal Explorer', short:'Build a demo', i:'build', k:'browser', src:site('/demo'), addr:'https://taal.solutions/demo', w:1180, h:760, view:'desktop'},
@@ -447,7 +447,7 @@ var APPS = {
   logoff:{t:'Log Off taal 98', i:'key', k:'logoff', w:360, h:170},
   shut:  {t:'Shut Down taal 98', i:'shut', k:'dialog', w:360, h:220}
 };
-var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
+var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness demo'],['sqr','SQ Recovery demo'],['pt','PT demo'],['ther','Therapist demo'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
 /* What a sale pays: the price in full, paid once or over 12 or 24 months. A partner earns 20% of it. */
 var EARN = {
   studio: [['Booking system', [1900, 2200, 2460]], ['With their own apps', [2900, 3420, 3760]], ['Apps and a website', [3700, 4400, 4800]]],
@@ -756,7 +756,7 @@ window.addEventListener('blur', function(){ setTimeout(function(){ var f = docum
 
 /* ── Start menu ── */
 var SM = [
-  ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
+  ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness demo'],['sqr','SQ Recovery demo'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
   ['folder','Accessories',[['earn','Earnings'],['saver','taal beats screen saver']]],
   ['docs','Documents',[['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt']]],
   null,

@@ -160,13 +160,13 @@ P.append(page(1, 'taal in one minute', f'''
 # 2 why studios switch
 USP = [
   ('All in one', 'Every job an owner does again and again, in one place: bookings, memberships, payments, the timetable, the rota and cover, staff pay, messages, enquiries and reports. No more moving between booking software, spreadsheets, the bank and the staff group chat.'),
+  ('Made for their business', 'Designed around how they run, not a template they have to fit: their classes, memberships, prices, rules, rota and pay splits, in their name, colours and photos. Changes they ask for in year one are included, and it’s ready to try in four weeks.'),
   ('Automated', 'The repeat work runs itself as far as it can. Payments are taken and failed ones chased, the timetable repeats, reminders and waitlist offers go out, quiet members get a nudge, and staff pay is worked out from the classes taught.'),
   ('Easy to use, with Ask', 'Clear screens the whole team picks up quickly, on phone or computer. Ask, the AI assistant built in, answers questions from what each person’s own screens show and takes them to the right place. It can also book, cancel or mark someone arrived, once they tap to confirm.'),
   ('Ownership', 'Once setup is paid it’s theirs for good. It runs in their own accounts, so their data is never in a database shared with other studios, and goes with them if they leave. If taal ever can’t look after it, they get the full source code.'),
   ('Money saved', 'No subscription to taal after setup. They pay about £1 a day for hosting and email, straight to those companies, with nobody adding a mark-up. No price rises, no per-member pricing, no marketplace commission.'),
-  ('Control and speed', 'Their name, colours and photos everywhere, and changes they ask for in year one included. A working demo in their brand in about a minute; their full system, with members moved across, ready to try in four weeks.'),
 ]
-P.append(page(2, 'Why studios switch', '<h1>Why studios switch</h1><p class="lede">taal is built to be the one system a studio runs on: every task the owner and team repeat each week, in one place and automated as far as it can be, behind screens that are easy to use and an assistant that answers questions.</p><div class="usps">' + ''.join(f'<div class="rule"><h3>{t}</h3><p>{d}</p></div>' for t, d in USP) + '</div>'
+P.append(page(2, 'Why studios switch', '<h1>Why studios switch</h1><p class="lede">taal is the one system a studio runs on, made for their business: every task the owner and team repeat each week, in one place and automated as far as it can be, behind screens that are easy to use and an assistant that answers questions.</p><div class="usps">' + ''.join(f'<div class="rule"><h3>{t}</h3><p>{d}</p></div>' for t, d in USP) + '</div>'
   + f'<div class="phones push">{phone("home", "The members’ app")}{phone("book", "Booking a class")}{phone("revenue", "Their back office")}</div>'))
 
 

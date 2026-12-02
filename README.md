@@ -43,7 +43,7 @@ saved with any demo they build and passed to Cal.com as `metadata[ref]`, so call
 The admin page shows each lead's partner and a count of demos and calls per partner.
 
 Partners have their own desktop at `taal.solutions/98` (kept out of search engines in `robots.txt`): the
-websites, the demos, the partner proposal and the partner guide. The guide (`public/docs/taal-partner-guide.pdf`,
+websites, the demos, the sales partner proposal and the sales partner info. The info (`public/docs/taal-sales-partner-info.pdf`,
 with its pages in `public/img/p98/guide-N.jpg`) comes from `tools/partner_guide.py`: what taal is, the money over
 one to three years, the conversation, and each competitor's plans, prices and reviews, with the date they were
 checked. Check the competitor prices every few months and rebuild it.

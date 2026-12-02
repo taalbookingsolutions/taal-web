@@ -19,7 +19,7 @@ def phone(img, cap):
   return f'<figure class="ph"><img src="{F}/img/framed/{img}-paper.jpg" alt=""><figcaption>{cap}</figcaption></figure>'
 
 def head(n):
-  return f'<header>{MARK.format(s=22)}<b>taal</b><span>Studio software for independent gyms, studios and clubs</span><i>{n} of 3</i></header>'
+  return f'<header>{MARK.format(s=22)}<b>taal</b><span>Tailored studio software for independent gyms, studios and clubs</span><i>{n} of 3</i></header>'
 
 rows = ''.join(f'<tr><td><b>{n}</b><br><small>{d}</small></td><td>{g(o)}</td><td>{g(a[0])} then {g(a[1])} a month</td><td>{g(b[0])} then {g(b[1])} a month</td></tr>' for n, o, a, b, d in ITEMS)
 all_once = sum(i[1] for i in ITEMS); s12 = sum(i[2][0] for i in ITEMS); m12 = sum(i[2][1] for i in ITEMS); s24 = sum(i[3][0] for i in ITEMS); m24 = sum(i[3][1] for i in ITEMS)
@@ -64,6 +64,14 @@ tr.tot td {{ font-weight:700; background:#E3E9E3; border-bottom:0; }}
 .band h2 {{ margin:0 0 3mm; color:#fff; }}
 .band p {{ font-size:11.5pt; line-height:1.5; }}
 .band a {{ color:#fff; }}
+.pg .band {{ padding:5mm 8mm; margin-top:5mm; }}
+.band .go {{ display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:1mm; }}
+.band .go b {{ display:block; font-family:'Funnel Display', sans-serif; font-size:13pt; margin-bottom:1mm; }}
+.band .go span {{ display:block; font-size:10pt; line-height:1.45; color:#D9E3DD; }}
+.who {{ display:flex; gap:5mm; align-items:center; margin-top:4mm; font-size:9.6pt; line-height:1.5; color:#33403D; }}
+.who img {{ width:11mm; height:auto; flex:none; }}
+.who b {{ color:#13201E; }}
+.tag {{ display:block; font-size:8.5pt; font-weight:600; color:#A8382B; margin-bottom:1mm; }}
 .foot {{ position:absolute; left:15mm; right:15mm; bottom:9mm; font-size:8.5pt; color:#55625F; display:flex; justify-content:space-between; border-top:1px solid #D3DAD3; padding-top:3mm; }}
 
 /* Rhythm: lines not boxes, beats on a path, framed panels */
@@ -89,9 +97,9 @@ tr.tot td {{ background:transparent; border-top:1.5px solid #13201E; color:#1320
 <p class="lede">Bookings, memberships and payments for independent gyms, studios and clubs, under your own name, ready to try within four weeks. Replaces the likes of Mindbody, Glofox and TeamUp, without the monthly fee.</p>
 <div class="phones">{phone('home', 'Your members\u2019 home screen')}{phone('book', 'Booking a class')}{phone('revenue', 'Your back office')}</div>
 <div class="three">
-<div class="card"><h3>Your brand</h3>Your name, logo, colours and words, on your own web address and, if you like, the App Store and Google Play.</div>
-<div class="card"><h3>Your data</h3>Kept in accounts in your own name. If you ever leave, everything goes with you.</div>
-<div class="card"><h3>No monthly fee to us</h3>Pay once, or spread it over 12 or 24 months. Running costs of about £1 a day go to your own providers.</div>
+<div class="card"><span class="tag">Your app</span><h3>Tailored to you</h3>Built to your requirements, not a template: your classes, memberships, prices, rota and pay, in your name, logo and colours.</div>
+<div class="card"><span class="tag">Your data</span><h3>For independents</h3>Made for independent businesses, not chains. Your data is kept in your own accounts, never shared with other studios, and goes with you if you leave.</div>
+<div class="card"><span class="tag">Your price</span><h3>No monthly fee to us</h3>Pay once, or spread it over 12 or 24 months. Running costs of about £1 a day go to your own providers.</div>
 </div>
 <div class="foot"><span>taal.solutions</span><span>taal means rhythm: keep your studio in sync</span></div></section>
 
@@ -130,8 +138,9 @@ tr.tot td {{ background:transparent; border-top:1.5px solid #13201E; color:#1320
 <div class="card"><h3>Care plan</h3>Optional, from your second year: £30 a month, or £40 with your own apps, for updates, fixes and help. Stop it any year with 30 days' notice.</div>
 <div class="card"><h3 class="seal">Showcase studios</h3>30% off setup for three studios, in return for being featured in a short case study.</div>
 </div>
-<div class="band"><h2>Next step</h2><p>Reply to the email this came with, and we'll send your agreement to sign online. Prefer to see it first? Build a free demo of your own app in about a minute at <a href="https://taal.solutions/demo">taal.solutions/demo</a>.</p><p style="margin-top:4mm">Tim Allan, founder &nbsp; <a href="mailto:hello@taal.solutions">hello@taal.solutions</a></p></div>
-<div class="foot"><span>taal.solutions</span><span>Prices as of November 2026</span></div></section>
+<div class="band"><h2>Next step</h2><div class="go"><p><b>Build your own demo</b><span>Your own app, in your brand, in about a minute: <a href="https://taal.solutions/demo">taal.solutions/demo</a></span></p><p><b>Or book a call</b><span>Thirty minutes on Zoom to talk it through: <a href="https://taal.solutions/#call">taal.solutions/#call</a></span></p></div></div>
+<div class="who"><img src="{F}/img/yue-float.png" alt="yue float"><p>“I ran yue float, a wellness studio in London, for seven years. The software was built for chains, cost more every year and put its name in front of mine. taal is the one I wanted.” <b>Tim, founder</b> &nbsp; <a href="mailto:hello@taal.solutions" style="color:#0F5C57">hello@taal.solutions</a></p></div>
+<div class="foot"><span>taal.solutions</span><span>Prices as of December 2026</span></div></section>
 </body></html>"""
 
 
@@ -152,9 +161,9 @@ HTML_SOLO = HTML.split('<body>')[0] + f"""<body>
 <p class="lede">For personal trainers and therapists working on their own. Clients book your free times, buy session packs and pay, in an app with your name on it, without the monthly fee.</p>
 <div class="phones">{phone('solo-home', 'Your client’s home screen')}{phone('solo-book', 'Booking a treatment')}{phone('solo-office', 'Your back office')}</div>
 <div class="three">
-<div class="card"><h3>Your name</h3>Your name, logo and colours, on your own web address and, if you like, the App Store and Google Play.</div>
-<div class="card"><h3>Your clients</h3>Kept in accounts in your own name. If you ever leave, everything goes with you.</div>
-<div class="card"><h3>No monthly fee to us</h3>Pay once, or spread it over 12 or 24 months. Running costs go to your own providers.</div>
+<div class="card"><span class="tag">Your app</span><h3>Tailored to you</h3>Built around how you work, not a template: your sessions, packs, prices and hours, in your name, logo and colours.</div>
+<div class="card"><span class="tag">Your data</span><h3>For independents</h3>Made for people who work for themselves. Your clients' details stay in your own accounts and go with you if you leave.</div>
+<div class="card"><span class="tag">Your price</span><h3>No monthly fee to us</h3>Pay once, or spread it over 12 or 24 months. Running costs go to your own providers.</div>
 </div>
 <div class="foot"><span>taal.solutions/solo</span><span>taal means rhythm: keep your week in sync</span></div></section>
 
@@ -193,7 +202,8 @@ HTML_SOLO = HTML.split('<body>')[0] + f"""<body>
 <div class="card"><h3>Care plan</h3>Optional, from your second year: £15 a month, or £20 with your own app, for updates, fixes and help. Stop it any year with 30 days' notice.</div>
 <div class="card"><h3>Your brand</h3>Brand identity from £450 and a website from £600, with photography in your space priced on a call. Quoted once we know what you need.</div>
 </div>
-<div class="band"><h2>Next step</h2><p>Reply to the email this came with, and we'll send your agreement to sign online. Prefer to see it first? Build a free demo of your own app in about a minute at <a href="https://taal.solutions/demo?type=trainer">taal.solutions/demo</a>.</p><p style="margin-top:4mm">Tim Allan, founder &nbsp; <a href="mailto:hello@taal.solutions">hello@taal.solutions</a></p></div>
+<div class="band"><h2>Next step</h2><div class="go"><p><b>Build your own demo</b><span>Your own app, in your brand, in about a minute: <a href="https://taal.solutions/demo?type=trainer">taal.solutions/demo</a></span></p><p><b>Or book a call</b><span>Thirty minutes on Zoom to talk it through: <a href="https://taal.solutions/solo#call">taal.solutions/solo#call</a></span></p></div></div>
+<div class="who"><img src="{F}/img/yue-float.png" alt="yue float"><p>“I ran yue float, a wellness studio in London, for seven years. The software was built for chains, cost more every year and put its name in front of mine. taal is the one I wanted.” <b>Tim, founder</b> &nbsp; <a href="mailto:hello@taal.solutions" style="color:#0F5C57">hello@taal.solutions</a></p></div>
 <div class="foot"><span>taal.solutions/solo</span><span>Prices as of December 2026</span></div></section>
 </body></html>"""
 

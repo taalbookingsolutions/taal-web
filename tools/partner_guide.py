@@ -2,7 +2,7 @@
 The taal partner guide: what taal is, how to sell it, and the software studios already use, with what it
 costs and what its users most often complain about. For sales partners only, not for the website.
 Prices match src/prices.js in taal-web. Competitor facts come from public pricing pages and review sites,
-listed on the last page with the date they were checked. Writes public/docs/taal-partner-guide.pdf (opened from taal 98, which search engines are told to skip) and its
+listed on the last page with the date they were checked. Writes public/docs/taal-sales-partner-info.pdf (opened from taal 98, which search engines are told to skip) and its
 pages as pictures in public/img/p98/guide-N.jpg. Run: python3 tools/partner_guide.py
 """
 import asyncio, os, subprocess, glob
@@ -10,13 +10,13 @@ from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'public'))
 PUB = f'file://{ROOT}'
-OUT = os.path.join(ROOT, 'docs', 'taal-partner-guide.pdf')
+OUT = os.path.join(ROOT, 'docs', 'taal-sales-partner-info.pdf')
 CHECKED = '2 December 2026'
 TOTAL = 12
 MARK = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>'
 
 def head(n, where):
-  return f'<header>{MARK.format(s=22)}<b>taal</b><span>Partner guide</span><i>{where}<em>{n} of {TOTAL}</em></i></header>'
+  return f'<header>{MARK.format(s=22)}<b>taal</b><span>Sales partner info</span><i>{where}<em>{n} of {TOTAL}</em></i></header>'
 
 def ul(items, cls=''):
   return f'<ul class="{cls}">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
@@ -154,7 +154,7 @@ P.append(page(1, 'taal in one minute', f'''
       <tr><td>Hosting and email</td><td>About £30 a month</td></tr><tr><td>Care plan, from year two</td><td>£30 a month, £40 with apps</td></tr></table>
       <p class="small">Paying once is half on signing and half at go-live. Showcase studio offer: 30% off setup for three studios, in return for a short case study. Trainer or therapist: £950, apps +£500.</p></div>
   </div>
-  <div class="rule push"><h3>Using this guide</h3><p>Find out which software a studio uses before you approach them (page 5 shows how), then read its page: Mindbody, Glofox, ClubRight, Momence and bsport on pages 6 to 10, everything else on page 11. Competitor prices and reviews were checked on {CHECKED}. They change, so check before quoting a figure. taal prices include VAT; most others add it.</p></div>'''))
+  <div class="rule push"><h3>Using this document</h3><p>Find out which software a studio uses before you approach them (page 5 shows how), then read its page: Mindbody, Glofox, ClubRight, Momence and bsport on pages 6 to 10, everything else on page 11. Competitor prices and reviews were checked on {CHECKED}. They change, so check before quoting a figure. taal prices include VAT; most others add it.</p></div>'''))
 
 # 2 why studios switch
 USP = [
@@ -421,7 +421,7 @@ main > .band {{ margin-top:6mm; }}
 .srcs .small {{ margin-top:2mm; font-size:7.5pt; }}
 """
 
-HTML = f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>taal partner guide</title><style>{CSS}</style></head><body>{"".join(P)}</body></html>'
+HTML = f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>taal sales partner info</title><style>{CSS}</style></head><body>{"".join(P)}</body></html>'
 assert len(P) == TOTAL, len(P)
 
 async def main():

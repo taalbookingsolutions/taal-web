@@ -64,6 +64,8 @@ async function handle(request, env) {
       return Response.redirect(home.origin + url.pathname + url.search, 301);
     }
     // One address per page, for search engines: old pages and .html addresses move for good.
+    // The partner guide is now the sales partner info.
+    if (url.pathname === '/docs/taal-partner-guide.pdf') return Response.redirect(url.origin + '/docs/taal-sales-partner-info.pdf', 301);
     if (/^\/(yoga|pilates)(\.html)?\/?$/.test(url.pathname)) return Response.redirect(url.origin + '/yoga-pilates' + url.search, 301);
     const guide = url.pathname.match(/^\/guides\/([a-z-]+)\.html$/);
     if (guide) return Response.redirect(url.origin + (guide[1] === 'index' ? '/guides/' : '/guides/' + guide[1]) + url.search, 301);

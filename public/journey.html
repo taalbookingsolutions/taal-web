@@ -101,6 +101,14 @@ dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
 .sheet .row i.y{background:#0F5C57;box-shadow:none}
 .sheet .row em{font-style:normal;color:#55625F;font-size:13px}
 .sheet .from{font-size:13px;color:#55625F;border-bottom:1px solid #E3E8E3;padding-bottom:12px;margin-bottom:18px}
+.sheet .tl{border:1px solid #E3E8E3;border-radius:10px;overflow:hidden;margin:0 0 14px}
+.sheet .tl .cv{background:linear-gradient(160deg,#6E8B74,#2C4A3D);color:#fff;padding:22px 20px 20px}
+.sheet .tl .cv small{display:block;opacity:.85;font-size:12px;margin-bottom:8px}
+.sheet .tl .cv b{display:block;font:650 26px/1.05 'Funnel Display',sans-serif;letter-spacing:-.02em}
+.sheet .tl .in{background:#F6F2EC;padding:6px 20px 2px}
+.sheet .tl table{margin:4px 0 8px}
+.sheet .tl td:first-child{white-space:nowrap;padding-right:14px;color:#55625F}
+.sheet .tl td:last-child{white-space:normal;text-align:left}
 .sheet .pg{display:block;width:100%;height:auto;border:1px solid #E3E8E3;border-radius:6px;margin:0 0 12px}
 .sample{font-size:12.5px;color:#55625F;margin-top:16px}
 .phone{width:230px;margin:6px auto 10px;border-radius:30px;background:#13201E;padding:9px}
@@ -159,8 +167,8 @@ const S = [
     docs:['demo','overview'] },
   { k:'Call', t:'A call', when:'Within the week', at:1, sum:'Thirty minutes on how they run things now and what would change.',
     studio:[['Books a call from the website'],['Talks through what they use now and what they need']],
-    taal:[['Runs the call'],['The summary email goes about an hour later',1],['Follow ups on days 5 and 12 if it goes quiet',1]],
-    docs:['summary','overview'] },
+    taal:[['Runs the call'],['Makes overview-tailored.pdf: their branding, what was discussed'],['The summary email goes about an hour later, with it attached',1],['Follow ups on days 5 and 12 if it goes quiet',1]],
+    docs:['summary','tailored'] },
   { k:'Agreement', t:'Proposal and agreement', when:'Week 1 to 2', at:2, sum:'One link with the order, the agreement and the data processing terms, ready to sign online.',
     studio:[['Chooses how to pay: once, or over 12 or 24 months'],['Chooses the care plan or not'],['Reads the agreement in their portal']],
     taal:[['Sends it from admin in one click'],['Reminders on days 5 and 12 if it isn\u2019t signed',1]],
@@ -198,8 +206,9 @@ const S = [
 const D = {
   demo:{t:'Their own demo',k:'Built in two minutes',b:`<h4>Flow Yoga, as an app</h4><p class="m">Built on the website from a name, two colours and a kind of studio. It comes with sample members, classes and bookings so every screen works.</p>
     <div class="phone"><div class="scr"><div class="ph"><small>Tomorrow at 07:00</small><b>Vinyasa flow</b><small>with Ana, studio one</small></div><div class="bk">Book a class</div><div class="ln"><span>8 classes a month</span><span>6 left</span></div><div class="ln"><span>Unlimited mat hire</span><span>Included</span></div></div></div>`},
-  overview:{t:'taal overview.pdf',k:'The real one, sent with their demo and after the call',real:1,b:`${[1,2,3].map((n)=>`<img class="pg" src="img/overview/page-${n}.jpg" width="1240" height="1754" loading="lazy" alt="taal overview, page ${n} of 3">`).join('')}<a class="go" href="taal-overview.pdf" target="_blank" rel="noopener">Open the PDF</a>`},
-  summary:{t:'Call summary',k:'Email, about an hour after the call',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Good to talk, Sam</h4><p>Here is what we covered, so it is all in one place.</p><table><tr><td>Now</td><td>Two tools for bookings and payments</td></tr><tr><td>Wants</td><td>One app, members paying in it, a calmer website</td></tr><tr><td>Order</td><td>Booking system and website</td></tr><tr><td>Timing</td><td>Live before the new year</td></tr></table><span class="go">See your demo again</span><p class="m">If you have questions, reply to this email.</p>`},
+  overview:{t:'taal overview.pdf',k:'The real one, sent with their demo',real:1,b:`${[1,2,3].map((n)=>`<img class="pg" src="img/overview/page-${n}.jpg" width="1240" height="1754" loading="lazy" alt="taal overview, page ${n} of 3">`).join('')}<a class="go" href="taal-overview.pdf" target="_blank" rel="noopener">Open the PDF</a>`},
+  tailored:{t:'overview-tailored.pdf',k:'After the call, in their own branding',b:`<p class="m">Not the taal overview from their demo email. This one is made for them after the call, in Flow Yoga’s own logo and colours, and built around what was discussed.</p><div class="tl"><div class="cv"><small>Flow Yoga, made by taal</small><b>Your own app,<br>made for Flow Yoga</b></div><div class="in"><table><tr><td>Today</td><td>Two tools for bookings and payments</td></tr><tr><td>Your app</td><td>Classes, memberships, mat hire and a calmer website</td></tr><tr><td>Your package</td><td>Booking system and website, £2,700</td></tr><tr><td>Timing</td><td>Live before the new year</td></tr></table></div></div><p class="m">Inside: their app in their brand, what we talked about, what’s included, how it works and their price.</p>`},
+  summary:{t:'Call summary',k:'Email, about an hour after the call',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Good to talk, Sam</h4><p>Here is what we covered, so it is all in one place.</p><table><tr><td>Now</td><td>Two tools for bookings and payments</td></tr><tr><td>Wants</td><td>One app, members paying in it, a calmer website</td></tr><tr><td>Order</td><td>Booking system and website</td></tr><tr><td>Timing</td><td>Live before the new year</td></tr></table><p>Attached: <b>overview-tailored.pdf</b>, your app and your price, in your own brand.</p><span class="go">See your demo again</span><p class="m">If you have questions, reply to this email.</p>`},
   agreement:{t:'Agreement and order',k:'Signed online in the portal',b:`<h4>Order form</h4><table><tr><th>Item</th><th>Price</th></tr><tr><td>Booking system: app, back office, setup, members moved, training, 12 months of updates</td><td>£1,900</td></tr><tr><td>Website</td><td>£800</td></tr><tr class="tot"><td>Paid in two parts: half on signing, half at go-live</td><td>£2,700</td></tr></table><p><b>Your accounts, your data.</b> Everything runs in accounts in your name. You own your data; taal processes it for you under the data processing terms below.</p><p><b>Payments.</b> When you sign, you set up one Direct Debit for the payments after the first. Stripe emails you before each one.</p><p class="m">Signing this page signs both sections: the agreement and the data processing terms.</p>`},
   invoice:{t:'First invoice',k:'Sent by Stripe on signing',b:`<h4>Invoice TAAL-0001</h4><p class="m">Flow Yoga Ltd &nbsp;·&nbsp; due in 14 days</p><table><tr><td>taal setup for Flow Yoga: first half, on signing</td><td>£1,350.00</td></tr><tr class="tot"><td>Total</td><td>£1,350.00</td></tr></table><span class="go">Pay online</span><p class="m">By card or bank transfer. Prices include any VAT that applies.</p>`},
   dd:{t:'Direct Debit',k:'Set up once, on signing',b:`<h4>One Direct Debit for what comes next</h4><p><b>Nothing is taken today.</b> This Direct Debit (or card) is used for the second half of your setup fee (£1,350) when you go live, and the care plan, £30 a month from a year after go-live, renewing yearly until you cancel at least 30 days before the renewal date.</p><p>Stripe emails you before every payment. You can cancel with your bank at any time.</p><span class="go">Set up Direct Debit</span>`},

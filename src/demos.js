@@ -6,6 +6,11 @@
  *                              a lead, emails them the links and tells you.
  * POST /api/call               "Arrange a call" from the pricing section: saves the studio as a lead, emails
  *                              them how to book a time (CALL_URL, or reply with times) and tells you.
+ * GET  /api/call/slots         free times for an intro call, from taal's own bookings (booking-taal, through
+ *                              the CALLS service binding). With CALL_MODE other than "taal" it answers
+ *                              {mode:'cal'} and the page shows Cal.com instead.
+ * POST /api/call/book          books one: the booking app emails them the details and the joining link; it's
+ *                              saved here as a lead and you're told.
  * POST /api/cal                Cal.com webhook (signed with CAL_WEBHOOK_SECRET): bookings, reschedules and
  *                              cancellations of the "Call with Tim" event, saved as leads.
  * GET  /api/admin/leads        everyone who has built a demo, asked for or booked a call (Bearer ADMIN_KEY),
@@ -35,6 +40,8 @@ export async function demos(request, env, url) {
   try {
     if (p === '/api/build' && request.method === 'POST') return await build(request, env, url);
     if (p === '/api/call' && request.method === 'POST') return await callRequest(request, env);
+    if (p === '/api/call/slots' && request.method === 'GET') return await callSlots(request, env, url);
+    if (p === '/api/call/book' && request.method === 'POST') return await callBook(request, env);
     if (p === '/api/cal' && request.method === 'POST') return await calWebhook(request, env);
     if (p === '/api/admin/leads' && request.method === 'GET') return await leads(request, env);
   } catch (err) {
@@ -83,7 +90,6 @@ async function build(request, env, url) {
   await limit(request, env, lead.email);
 
   const base = origin(env, url);
-  const callUrl = env.CALL_URL || '';
   let made;
   try {
     made = await env.BOOKING.create({
@@ -99,7 +105,7 @@ async function build(request, env, url) {
     gift_cards: lead.gift_cards,
     logo,
     // The demo's own Book a call button, with their details filled in.
-    cta_url: callUrl ? withDetails(callUrl, { name: lead.name, email: lead.email, studio: lead.studio, ref: lead.ref }) : `${base}/demo#call`,
+    cta_url: callLink(env, { name: lead.name, email: lead.email, studio: lead.studio, ref: lead.ref }) || `${base}/demo#call`,
     days: DEMO_DAYS,
     });
   } catch (err) {
@@ -114,7 +120,7 @@ async function build(request, env, url) {
     member_url: `${app}/?s=${made.slug}`,
     admin_url: `${app}/admin/?s=${made.slug}`,
     expires_at: made.expires_at,
-    call_url: withDetails(callUrl, { name: lead.name, email: lead.email, studio: lead.studio, ref: lead.ref }),
+    call_url: callLink(env, { name: lead.name, email: lead.email, studio: lead.studio, ref: lead.ref }),
   };
   const id = token();
   const rec = { id, ...lead, has_logo: !!logo, ...links, created_at: new Date().toISOString() };
@@ -156,7 +162,7 @@ async function callRequest(request, env) {
   if (!lead.studio) fail(400, "Add your studio's name.");
   await limit(request, env, lead.email, "You've already asked for a call today. We'll be in touch soon.", 'rc');
 
-  const callUrl = env.CALL_URL || '';
+  const callUrl = callLink(env, {});
   const id = token();
   const rec = { id, ...lead, created_at: new Date().toISOString() };
   await env.ENQUIRIES.put(`lead:${id}`, JSON.stringify(rec), {
@@ -167,7 +173,7 @@ async function callRequest(request, env) {
     to: lead.email,
     subject: `A call about ${lead.studio}`,
     replyTo: env.CONTACT_EMAIL,
-    ...callEmail({ first: lead.name.split(' ')[0], studio: lead.studio, call_url: withDetails(callUrl, lead) }),
+    ...callEmail({ first: lead.name.split(' ')[0], studio: lead.studio, call_url: callLink(env, lead) }),
   });
   await notify(env, `Call request: ${lead.studio}`, [
     ['Name', lead.name], ['Email', lead.email], ['Phone', lead.phone], ['Studio', lead.studio],
@@ -188,6 +194,108 @@ export function cleanRef(v) {
 function refFrom(request, given) {
   if (cleanRef(given)) return cleanRef(given);
   try { return cleanRef(new URL(request.headers.get('referer') || '').searchParams.get('ref')); } catch { return ''; }
+}
+
+/* ---------- Calls booked in taal ---------- */
+
+const CALL_STUDIO = 'taal';
+const CALL_SERVICE = 'svc_taal_intro';
+const CALL_DAYS = 21;
+
+// To taal's own bookings, through the service binding (never the open internet). The visitor's address goes
+// along so the booking app's limits count each visitor, not this site; only this Worker can set it there.
+function toCalls(request, env, path, init = {}) {
+  const headers = new Headers(init.headers || {});
+  headers.set('cf-connecting-ip', request.headers.get('cf-connecting-ip') || 'local');
+  return env.CALLS.fetch(new Request(`https://call.taal.solutions/api/s/${CALL_STUDIO}${path}`, { ...init, headers, signal: AbortSignal.timeout(8000) }));
+}
+
+function londonDate(d) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+async function callSlots(request, env, url) {
+  // ?try=taal shows taal's own booking before it's switched on for everyone, to check it.
+  if (!taalCalls(env) && !(url.searchParams.get('try') === 'taal' && env.CALLS)) return json({ mode: 'cal' });
+  const start = Date.now();
+  const dates = [];
+  for (let i = 0; i < CALL_DAYS; i++) {
+    const d = new Date(start + i * 86400000);
+    const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short' }).format(d);
+    if (wd !== 'Sat' && wd !== 'Sun') dates.push(londonDate(d));
+  }
+  try {
+    const days = await Promise.all(dates.map(async (date) => {
+      const res = await toCalls(request, env, `/slots?service_id=${CALL_SERVICE}&date=${date}`);
+      if (!res.ok) throw new Error(`slots ${res.status}`);
+      const b = await res.json();
+      return { date, times: (b.slots || []).map((s) => s.start).filter((s) => Date.parse(s) > Date.now()) };
+    }));
+    return new Response(JSON.stringify({ mode: 'taal', days: days.filter((d) => d.times.length) }), {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  } catch (err) {
+    console.error('call slots', err && err.message);
+    // If taal's own bookings can't answer, the page falls back to Cal.com.
+    return json({ mode: 'cal' });
+  }
+}
+
+async function callBook(request, env) {
+  if (!env.CALLS) fail(503, 'Booking calls is not switched on here yet.');
+  const b = await request.json().catch(() => fail(400, 'Please try sending that again.'));
+  const get = (k, max) => String(b[k] || '').trim().slice(0, max);
+  // A hidden field people never see; bots fill it in.
+  if (get('website', 200)) return json({ ok: true });
+  const lead = {
+    type: 'call',
+    booked: true,
+    name: get('name', 80),
+    email: email(get('email', 200)),
+    studio: get('studio', 60),
+    phone: get('phone', 30),
+    note: get('note', 1200),
+    package: get('package', 300),
+    ref: refFrom(request, get('ref', 40)),
+  };
+  const start = get('start', 40);
+  if (!lead.name) fail(400, 'Add your name.');
+  if (!lead.studio) fail(400, "Add your studio's name.");
+  if (isNaN(Date.parse(start))) fail(400, 'Pick a time.');
+  await limit(request, env, lead.email, "You've already booked a call today. Check your email for the details.", 'cb');
+
+  const message = [
+    `Studio: ${lead.studio}`,
+    lead.package && `Looking at: ${lead.package}`,
+    lead.note && `Note: ${lead.note}`,
+    lead.ref && `Partner: ${lead.ref}`,
+  ].filter(Boolean).join('\n');
+  let res;
+  try {
+    res = await toCalls(request, env, '/guest-booking', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ service_id: CALL_SERVICE, start, name: lead.name, email: lead.email, phone: lead.phone, note: message, source: 'taal.solutions' }),
+    });
+  } catch (err) {
+    console.error('call book', err && err.message);
+    fail(503, 'Booking is not answering just now. Please try again in a minute, or email hello@taal.solutions.');
+  }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) fail(res.status === 409 || res.status === 429 || res.status === 400 ? res.status : 502, out.error || 'That time could not be booked. Please pick another.');
+
+  const id = token();
+  const rec = { id, ...lead, call_at: out.starts_at || start, created_at: new Date().toISOString() };
+  await env.ENQUIRIES.put(`lead:${id}`, JSON.stringify(rec), {
+    expirationTtl: YEAR,
+    metadata: { type: 'call', booked: true, studio: lead.studio, name: lead.name, email: lead.email, phone: lead.phone, package: lead.package, ref: lead.ref, call_at: rec.call_at, created_at: rec.created_at },
+  });
+  const when = new Date(rec.call_at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+  await notify(env, `Call booked: ${lead.studio}, ${when}`, [
+    ['When', when], ['Name', lead.name], ['Email', lead.email], ['Phone', lead.phone], ['Studio', lead.studio],
+    ['Looking at', lead.package], ['Note', lead.note], ['Partner', lead.ref],
+  ]);
+  return json({ ok: true, starts_at: rec.call_at, ends_at: out.ends_at || '', google_url: out.google_url || '' });
 }
 
 /* ---------- Cal.com bookings ---------- */
@@ -270,7 +378,7 @@ export async function followUps(env, now = Date.now()) {
       ...nudgeEmail({
         first: m.name ? m.name.split(' ')[0] : 'there', studio: m.studio, member_url: m.member_url,
         until: m.expires_at ? longDate(new Date(m.expires_at)) : '', deck: overviewUrl(env, m.kind || ''),
-        call_url: withDetails(env.CALL_URL || '', { name: m.name, email: m.email, studio: m.studio, ref: m.ref }),
+        call_url: callLink(env, { name: m.name, email: m.email, studio: m.studio, ref: m.ref }),
       }),
     });
     if (sentOk) { await mark(env, k.name, m); n++; }
@@ -377,6 +485,26 @@ Want to look first? You can build a free demo of your own app in about a minute 
 Tim
 Founder, taal`;
   return { html, text };
+}
+
+/**
+ * The link people follow to book a call, with what we know filled in. Calls booked in taal: the call box on the
+ * home page (#call), which fills in the form from the address. Otherwise Cal.com (CALL_URL), which fills in its
+ * own form the same way.
+ */
+export function callLink(env, details = {}) {
+  if (taalCalls(env)) {
+    const u = new URL(`${(env.PUBLIC_URL || 'https://taal.solutions').replace(/\/$/, '')}/`);
+    for (const k of ['name', 'email', 'studio']) if (details[k]) u.searchParams.set(k, details[k]);
+    if (cleanRef(details.ref)) u.searchParams.set('ref', cleanRef(details.ref));
+    u.hash = 'call';
+    return u.toString();
+  }
+  return withDetails(env.CALL_URL || '', details);
+}
+
+function taalCalls(env) {
+  return env.CALL_MODE === 'taal' && !!env.CALLS;
 }
 
 // Cal.com fills in name, email and the studio question (identifier "studio") from the link.

@@ -22,7 +22,7 @@ Every change to this project is checked against this list before it ships. The f
 - No injected analytics: `noTracking` in `src/worker.js`
 - Email address, unsubscribe and headers on follow-ups: `src/mail.js` (`marketing: true`), route `/unsubscribe`
 - Renewal terms in Stripe checkout and the portal: `renewalTerms` in `src/clients.js`
-- Cal.com only after a click: `public/index.html` (call dialog)
+- Cal.com only after a click: `public/index.html` (call dialog). Calls booked in taal itself (CALL_MODE "taal") load nothing from anyone else: the times and the booking go through this site to taal's own booking app (`src/demos.js`), whose data stays apart from the demos.
 - IP fingerprint for rate limits: `limit` in `src/demos.js`
 - Upload rights and the copyright clause: `public/client.html`, `public/demo.html`, `src/agreement.js`
 - Business name and address: `COMPANY_NAME` and `BUSINESS_ADDRESS` in `wrangler.jsonc`

@@ -19,7 +19,11 @@
   // Visit counts: daily totals per page, source, country and device. No cookies, IPs or identifiers (src/visits.js).
   "d1_databases": [{ "binding": "VISITS", "database_name": "taal-visits", "database_id": "a6dfe432-b4c4-4bf4-9305-d28e38a0bafc" }],
   // The booking app builds the demos. This connection can't be reached from the internet.
-  "services": [{ "binding": "BOOKING", "service": "booking", "entrypoint": "DemoBuilder" }],
+  "services": [
+    { "binding": "BOOKING", "service": "booking", "entrypoint": "DemoBuilder" },
+    // taal's own bookings (intro calls), a separate Worker with its own database (src/demos.js, calls).
+    { "binding": "CALLS", "service": "booking-taal" }
+  ],
   // Hourly at :17: call summaries and their follow-ups; at 08:17 UTC the demo follow-up, at 09:17 the
   // reminders to studios about their details and reviews (src/worker.js, scheduled).
   // Every 5 minutes: the uptime check on the booking app (src/uptime.js). One schedule only (the
@@ -36,6 +40,9 @@
     "EMAIL_FROM": "Tim at taal <hello@taal.solutions>",
     // Booking link for a call (Calendly, Cal.com or Zoom Scheduler). Empty: "reply to book a call".
     "CALL_URL": "https://cal.com/tim-taal/call",
+    // "taal": calls are booked in taal's own booking app, in the call box on the site, and links in emails
+    // open that box. Anything else: Cal.com (CALL_URL). Switch once the Intro call has its joining link.
+    "CALL_MODE": "cal",
     // Who taal is in the agreement. Change to the company's registered name and number once it exists,
     // e.g. "taal Ltd (company number 12345678), of [registered office]".
     "COMPANY_NAME": "Tim Allan, trading as taal",

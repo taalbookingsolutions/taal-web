@@ -928,6 +928,44 @@ dialog.callbox { width:min(820px, calc(100% - 28px)); }
 }
 .callbox .cb-x { position:absolute; top:20px; right:20px; width:38px; height:38px; border-radius:50%; border:0; background:transparent; color:var(--ink); font-size:26px; line-height:1; cursor:pointer; }
 .callbox .cb-x:hover { background:var(--tint, #E3E9E3); }
+/* Booking a call in taal: a day, a time, your details, done */
+.callbox .tb { display:grid; gap:16px; padding:2px 10px 4px; }
+.callbox .tb-days { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 8px; margin:0 -2px; scroll-snap-type:x proximity; scrollbar-width:thin; }
+.callbox .tb-day { flex:0 0 auto; scroll-snap-align:start; display:grid; justify-items:center; gap:2px; min-width:64px; padding:10px 8px; border-radius:16px; border:1.5px solid var(--rule); background:#fff; color:var(--ink); font:inherit; cursor:pointer; }
+.callbox .tb-day small { font-size:12px; color:var(--mute); }
+.callbox .tb-day b { font-family:'Funnel Display', 'Funnel Sans', sans-serif; font-size:22px; font-weight:600; line-height:1.05; }
+.callbox .tb-day:hover { border-color:var(--green); }
+.callbox .tb-day[aria-pressed="true"] { background:var(--green); border-color:var(--green); color:var(--paper); }
+.callbox .tb-day[aria-pressed="true"] small { color:var(--sage); }
+.callbox .tb-times { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; }
+.callbox .tb-time { padding:12px 8px; border-radius:999px; border:1.5px solid var(--rule); background:#fff; color:var(--ink); font:inherit; font-weight:600; font-size:15px; cursor:pointer; }
+.callbox .tb-time:hover { border-color:var(--green); color:var(--green); }
+.callbox .tb-note { margin:0; font-size:13px; color:var(--mute); }
+.callbox .tb-form { display:grid; gap:12px; }
+.callbox .tb-when { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--tint); border-radius:14px; padding:12px 14px; font-weight:600; }
+.callbox .tb-when button { border:0; background:none; font:inherit; font-size:14px; font-weight:500; color:var(--green); text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:4px; }
+.callbox .tb-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.callbox .tb-form label { display:grid; gap:6px; font-size:14px; font-weight:600; }
+.callbox .tb-form .tb-l i { font-style:normal; font-weight:400; color:var(--mute); margin-left:4px; }
+.callbox .tb-form input, .callbox .tb-form textarea { font:inherit; font-size:16px; color:var(--ink); background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:11px 13px; width:100%; box-sizing:border-box; }
+.callbox .tb-form textarea { min-height:76px; resize:vertical; }
+.callbox .tb-form input:focus, .callbox .tb-form textarea:focus { outline:none; border-color:var(--green); }
+.callbox .tb-hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.callbox .tb-form .btn { justify-self:start; }
+.callbox .tb-form .btn[disabled] { opacity:.6; cursor:wait; }
+.callbox .tb-err { margin:0; color:var(--seal); font-size:14px; }
+.callbox .tb-err:empty { display:none; }
+.callbox .tb-done { display:grid; gap:12px; justify-items:start; padding:6px 10px 4px; }
+.callbox .tb-done h3 { margin:0; font-family:'Funnel Display', 'Funnel Sans', sans-serif; font-size:26px; letter-spacing:-0.02em; color:var(--green); }
+.callbox .tb-done p { margin:0; }
+.callbox .tb-done .tb-links { display:flex; flex-wrap:wrap; gap:10px; }
+.callbox .tb-empty { margin:0; padding:30px 10px; color:var(--mute); text-align:center; }
+.callbox .tb-empty a { color:var(--green); }
+.callbox.taal .cb-cal { min-height:0; margin:0; }
+.callbox .tb, .callbox .tb-done { padding-left:0; padding-right:0; }
+@media (max-width: 640px) {
+  .callbox .tb-row { grid-template-columns:1fr; }
+}
 .allin { margin-top:18px; font-size:14px; color:var(--mute); }
 .incl, details.incl:first-of-type { margin-top:8px; border:0; padding:0; }
 .incl summary { font-size:14px; font-weight:600; color:var(--green); justify-content:flex-start; gap:10px; }
@@ -1494,7 +1532,7 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
     <p class="cb-lede">A short video call with Tim. Ask anything and see how it would work with your timetable, prices and team. Pick a time that suits you.</p>
     <p class="cb-pick" id="cbPick" hidden></p>
     <div class="cb-cal" id="cbCal"><p class="cb-wait">Loading times…</p></div>
-    <p class="cb-alt">Calendar not showing? <a id="cbDirect" href="https://cal.com/tim-taal/call" target="_blank" rel="noopener">Open the booking page</a></p>
+    <p class="cb-alt" id="cbAlt">Calendar not showing? <a id="cbDirect" href="https://cal.com/tim-taal/call" target="_blank" rel="noopener">Open the booking page</a></p>
   </div>
 </dialog>
 <script>
@@ -2317,6 +2355,96 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     Cal.ns.call('ui', { theme: 'light', hideEventTypeDetails: true, layout: 'month_view', cssVarsPerTheme: { light: { 'cal-brand': '#0F5C57' } } });
   }
   let n = 0;
+  const CAL_ASK = '<div class="cb-ask"><p>The calendar comes from Cal.com, who run our bookings. Showing it shares your IP address and anything you type in it with them. <a href="https://cal.com/privacy" target="_blank" rel="noopener">Their privacy policy</a>.</p><button type="button" class="btn btn-seal" id="cbShow">Show available times</button><p>Rather not? Email <a href="mailto:hello@taal.solutions?subject=A%20call%20about%20taal">hello@taal.solutions</a> and we\'ll find a time.</p></div>';
+  const say = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const fmt = (iso, o) => new Date(iso).toLocaleString('en-GB', Object.assign({ timeZone: 'Europe/London' }, o));
+  const here = new URLSearchParams(location.search);
+  const partner = () => { const r = here.get('ref'); return r && /^[a-z0-9][a-z0-9-]{1,29}$/i.test(r) ? r.toLowerCase() : ''; };
+  const asked = { name: here.get('name') || '', email: here.get('email') || '', studio: here.get('studio') || '' };
+
+  /* Booked in taal itself: pick a day, a time, add your details. Falls back to Cal.com if it can't answer. */
+  function taal(days, pick) {
+    box.classList.add('taal');
+    $('cbAlt').hidden = true;
+    const cal = $('cbCal');
+    if (!days.length) {
+      cal.innerHTML = '<p class="tb-empty">No times free in the next few weeks. Email <a href="mailto:hello@taal.solutions">hello@taal.solutions</a> and we\'ll find one.</p>';
+      return;
+    }
+    let day = days[0];
+    const times = () => {
+      cal.innerHTML = '<div class="tb"><div class="tb-days" aria-label="Day">' + days.map((d, i) =>
+        '<button type="button" class="tb-day" data-i="' + i + '" aria-pressed="' + (d === day) + '"><small>' + fmt(d.date + 'T12:00:00Z', { weekday: 'short' }) + '</small><b>' + fmt(d.date + 'T12:00:00Z', { day: 'numeric' }) + '</b><small>' + fmt(d.date + 'T12:00:00Z', { month: 'short' }) + '</small></button>').join('') +
+        '</div><div class="tb-times" aria-label="Time">' + day.times.map((t) => '<button type="button" class="tb-time" data-t="' + t + '">' + fmt(t, { hour: '2-digit', minute: '2-digit' }) + '</button>').join('') +
+        '</div><p class="tb-note">30 minutes on Zoom. Times are UK time.</p></div>';
+      cal.querySelectorAll('.tb-day').forEach((b) => b.addEventListener('click', () => { day = days[+b.dataset.i]; const x = cal.querySelector('.tb-days').scrollLeft; times(); cal.querySelector('.tb-days').scrollLeft = x; cal.querySelector('.tb-day[aria-pressed="true"]').focus(); }));
+      cal.querySelectorAll('.tb-time').forEach((b) => b.addEventListener('click', () => form(b.dataset.t)));
+    };
+    const form = (start) => {
+      const studio = asked.studio || ($('studioName') && $('studioName').value.trim()) || '';
+      cal.innerHTML = '<form class="tb-form" novalidate>' +
+        '<p class="tb-when"><span>' + fmt(start, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + fmt(start, { hour: '2-digit', minute: '2-digit' }) + '</span><button type="button" class="tb-back">Change</button></p>' +
+        '<div class="tb-row"><label><span class="tb-l">Your name</span><input name="name" autocomplete="name" required value="' + say(asked.name) + '"></label>' +
+        '<label><span class="tb-l">Email</span><input name="email" type="email" autocomplete="email" required value="' + say(asked.email) + '"></label></div>' +
+        '<div class="tb-row"><label><span class="tb-l">Studio</span><input name="studio" autocomplete="organization" required value="' + say(studio) + '"></label>' +
+        '<label><span class="tb-l">Phone <i>optional</i></span><input name="phone" type="tel" autocomplete="tel"></label></div>' +
+        '<label><span class="tb-l">Anything you\'d like to cover? <i>optional</i></span><textarea name="note"></textarea></label>' +
+        '<label class="tb-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
+        '<button class="btn" type="submit">Book the call</button><p class="tb-err" role="alert"></p></form>';
+      const f = cal.querySelector('form');
+      cal.querySelector('.tb-back').addEventListener('click', times);
+      (f.name.value ? (f.email.value ? (f.studio.value ? f.querySelector('.btn') : f.studio) : f.email) : f.name).focus();
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = f.querySelector('.tb-err'), go = f.querySelector('.btn');
+        err.textContent = '';
+        if (!f.name.value.trim()) { err.textContent = 'Add your name.'; f.name.focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { err.textContent = 'Check your email address.'; f.email.focus(); return; }
+        if (!f.studio.value.trim()) { err.textContent = "Add your studio's name."; f.studio.focus(); return; }
+        go.disabled = true; go.textContent = 'Booking…';
+        try {
+          const res = await fetch('/api/call/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+            start, name: f.name.value, email: f.email.value, studio: f.studio.value, phone: f.phone.value, note: f.note.value, website: f.website.value, package: pick, ref: partner(),
+          }) });
+          const b = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(b.error || 'That time could not be booked. Please pick another.');
+          done(b.starts_at || start, b.google_url, f.email.value.trim());
+        } catch (x) {
+          err.textContent = x.message || 'Something went wrong. Please try again.';
+          go.disabled = false; go.textContent = 'Book the call';
+        }
+      });
+    };
+    const done = (start, google, to) => {
+      $('cbPick').hidden = true;
+      cal.innerHTML = '<div class="tb-done"><h3>You\'re booked in</h3><p><b>' + fmt(start, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + fmt(start, { hour: '2-digit', minute: '2-digit' }) + '</b>, 30 minutes on Zoom.</p>' +
+        '<p>The details and the link to join are on their way to ' + say(to) + '.</p><div class="tb-links">' +
+        (google ? '<a class="btn line" href="' + say(google) + '" target="_blank" rel="noopener">Add to Google Calendar</a>' : '') + '</div></div>';
+      $('cbTitle').focus({ preventScroll: true });
+    };
+    times();
+  }
+
+  function cal(config) {
+    box.classList.remove('taal');
+    $('cbAlt').hidden = false;
+    // a fresh calendar each time, so the notes match what they picked now
+    const show = () => {
+      const holder = document.createElement('div'); holder.id = 'cbCal' + (++n);
+      $('cbCal').innerHTML = '<p class="cb-wait">Loading times…</p>'; $('cbCal').append(holder);
+      loadCal();
+      Cal.ns.call('inline', { elementOrSelector: '#' + holder.id, calLink: CAL, config });
+    };
+    // The calendar is Cal.com's: nothing loads from them, and they don't see your IP address, until you say so.
+    let agreed = false;
+    try { agreed = sessionStorage.getItem('calOk') === '1'; } catch (e) { agreed = false; }
+    if (agreed) show();
+    else {
+      $('cbCal').innerHTML = CAL_ASK;
+      $('cbShow').addEventListener('click', () => { try { sessionStorage.setItem('calOk', '1'); } catch (e) { /* private mode */ } show(); });
+    }
+  }
+
   open.addEventListener('click', () => {
     const pick = picked();
     $('cbPick').innerHTML = '<b>You picked</b>';
@@ -2330,21 +2458,11 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     const direct = new URL('https://cal.com/' + CAL);
     Object.entries(config).forEach(([k, v]) => { if (k !== 'layout' && k !== 'theme') direct.searchParams.set(k, v); });
     $('cbDirect').href = direct.toString();
-    // a fresh calendar each time, so the notes match what they picked now
-    const show = () => {
-      const holder = document.createElement('div'); holder.id = 'cbCal' + (++n);
-      $('cbCal').innerHTML = '<p class="cb-wait">Loading times…</p>'; $('cbCal').append(holder);
-      loadCal();
-      Cal.ns.call('inline', { elementOrSelector: '#' + holder.id, calLink: CAL, config });
-    };
-    // The calendar is Cal.com's: nothing loads from them, and they don't see your IP address, until you say so.
-    let agreed = false;
-    try { agreed = sessionStorage.getItem('calOk') === '1'; } catch (e) { agreed = false; }
-    if (agreed) show();
-    else {
-      $('cbCal').innerHTML = '<div class="cb-ask"><p>The calendar comes from Cal.com, who run our bookings. Showing it shares your IP address and anything you type in it with them. <a href="https://cal.com/privacy" target="_blank" rel="noopener">Their privacy policy</a>.</p><button type="button" class="btn btn-seal" id="cbShow">Show available times</button><p>Rather not? Email <a href="mailto:hello@taal.solutions?subject=A%20call%20about%20taal">hello@taal.solutions</a> and we\'ll find a time.</p></div>';
-      $('cbShow').addEventListener('click', () => { try { sessionStorage.setItem('calOk', '1'); } catch (e) { /* private mode */ } show(); });
-    }
+    // taal's own times when they're switched on (or ?try=taal to check them), otherwise Cal.com
+    $('cbCal').innerHTML = '<p class="cb-wait">Loading times…</p>';
+    const q = here.get('try') === 'taal' ? '?try=taal' : '';
+    fetch('/api/call/slots' + q).then((r) => r.json()).catch(() => ({ mode: 'cal' }))
+      .then((b) => (b && b.mode === 'taal' ? taal(b.days || [], pick) : cal(config)));
     box.showModal();
     box.scrollTop = 0; $('cbTitle').focus({ preventScroll: true });
   });

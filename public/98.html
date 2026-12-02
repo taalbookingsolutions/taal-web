@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>taal 98</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Everything a taal sales partner needs, on one desktop: both websites, the working demos, the partner proposal, the partner guide and a read me.">
+<meta name="description" content="Everything a taal sales partner needs, on one desktop: both websites, the working demos, the sales partner proposal, the sales partner info and a read me.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="taal 98">
 <meta property="og:description" content="Both websites, three working demos and the partner proposal, on one desktop.">
@@ -78,6 +78,7 @@ body.w-paper .ic .n{color:var(--ink);text-shadow:none}
 .ic.sel .n{background:var(--ink);color:#fff;outline:1px dotted #fff;outline-offset:-1px;text-shadow:none}
 .ic.sel .g::after{content:"";position:absolute;inset:0;background:rgba(10,63,59,.5);mix-blend-mode:multiply}
 .ic.drag{opacity:.75;z-index:5}
+.ic.over .g{outline:2px dotted #fff;outline-offset:3px}
 
 /* ── windows ── */
 .win{position:absolute;background:var(--face);box-shadow:var(--out),4px 6px 0 rgba(0,0,0,.18);padding:3px;display:flex;flex-direction:column;min-width:220px;min-height:120px;z-index:10}
@@ -366,15 +367,16 @@ var MAX8 = '<svg class="px" viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8
 /* The read me, as data: laid out in columns on a computer, and as label then text on a phone. */
 var RM = [
   ['h','taal 98: read me'],
+  ['p','All documents are confidential.'],
   ['p','Best on a laptop or desktop. Double-click (or double-tap) anything to open it. Drag the icons about, drop one on the Recycle Bin and empty it to clear it away (everything is back next visit), and right-click the desktop for another wallpaper or the screen saver. Log off and Shut down are in the Start menu.'],
   ['s','On the desktop'],
   ['r','Studio website','taal.solutions, for gyms, studios and clubs.'],
   ['r','PT website','taal.solutions/solo, for personal trainers and therapists.'],
   ['r','Demos','A folder of working sample apps to show studios: see below.'],
   ['r','Client journey','From first hello to go-live: what the studio does, what taal does and what happens by itself, with a sample of every document. Press Play or click a step.'],
-  ['r','Partner proposal','How it works and what you earn: 20% of every sale, with no cap and no targets.'],
-  ['r','taal overview','The three-page PDF studios get after a call: what taal is, what’s included, how it works and the prices. Share it freely.'],
-  ['r','Partner guide','How to pitch taal: what it does, the money over three years, the conversation, and what each competitor costs and what its users say. For you, not for studios.'],
+  ['r','Sales partner proposal','How it works and what you earn: 20% of every sale, with no cap and no targets.'],
+  ['r','taal overview','The three-page PDF studios get with their demo: what taal is, what’s included, how it works and the prices. After a call they get their own, tailored version.'],
+  ['r','Sales partner info','How to pitch taal: what it does, the money over three years, the conversation, and what each competitor costs and what its users say. For you, not for studios.'],
   ['s','In the Demos folder'],
   ['r','Haven demo','A sample wellness studio. Use the bar at the top to be a client, a coach or the owner.'],
   ['r','SQ Fitness demo','A demo built around a real gym at Battersea Reach, not a finished product: classes, open gym, PT and recovery, with Bronze, Silver, Gold and Platinum memberships you can customise. Switch tiers in the bar at the top.'],
@@ -442,7 +444,7 @@ var APPS = {
   journey: {t:'Client journey - taal Explorer', short:'Client journey', i:'journey', k:'browser', src:site('/journey'), addr:'https://taal.solutions/journey', w:1180, h:800, view:'desktop'},
   prop:  {t:'Sales partner proposal.pdf', short:'Proposal.pdf', i:'pdf', k:'pages', label:'Sales partner proposal', earn:1, pages:['/img/p98/proposal-1.jpg','/img/p98/proposal-2.jpg'], pdf:'/docs/taal-sales-partner-proposal.pdf', w:760, h:860},
   overview: {t:'taal overview.pdf', short:'Overview.pdf', i:'pdf', k:'pages', label:'taal overview', pages:['/img/overview/page-1.jpg','/img/overview/page-2.jpg','/img/overview/page-3.jpg'], pdf:'/taal-overview.pdf', w:760, h:860},
-  guide: {t:'Partner guide.pdf', short:'Partner guide.pdf', i:'pdf', k:'pages', label:'Partner guide', pages:[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){ return '/img/p98/guide-'+n+'.jpg'; }), pdf:'/docs/taal-partner-guide.pdf', w:760, h:860},
+  guide: {t:'Sales partner info.pdf', short:'Partner info.pdf', i:'pdf', k:'pages', label:'Sales partner info', pages:[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){ return '/img/p98/guide-'+n+'.jpg'; }), pdf:'/docs/taal-sales-partner-info.pdf', w:760, h:860},
   readme:{t:'Read me.txt - Notepad', short:'Read me.txt', i:'note', k:'note', text:README, w:590, h:440},
   bin:   {t:'Recycle Bin', i:'binfull', k:'bin', w:600, h:360},
   earn:  {t:'Earnings', short:'Earnings', i:'calc', k:'calc', w:440, h:560},
@@ -450,7 +452,7 @@ var APPS = {
   logoff:{t:'Log Off taal 98', i:'key', k:'logoff', w:360, h:170},
   shut:  {t:'Shut Down taal 98', i:'shut', k:'dialog', w:360, h:220}
 };
-var DESK = [['site','Studio website'],['solo','PT website'],['demos','Demos'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
+var DESK = [['site','Studio website'],['solo','PT website'],['demos','Demos'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Sales partner info.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
 /* What a sale pays: the price in full, paid once or over 12 or 24 months. A partner earns 20% of it. */
 var EARN = {
   studio: [['Booking system', [1900, 2200, 2460]], ['With their own apps', [2900, 3420, 3760]], ['Apps and a website', [3700, 4400, 4800]]],
@@ -507,6 +509,14 @@ function layout(reset){
 function select(b){ Array.prototype.forEach.call(desk.querySelectorAll('.ic.sel'), function(x){ x.classList.remove('sel'); }); if (b) b.classList.add('sel'); }
 function dragIcon(b){
   var sx, sy, ox, oy, moved = false, down = false, lastTap = 0;
+  // Over the bin: the pointer is on it, or the icon being dragged overlaps it by a good part.
+  function overBin(e){
+    var bin = icons.bin; if (!bin || b === bin || bin.hidden) return false;
+    var r = bin.getBoundingClientRect(), m = b.getBoundingClientRect(), pad = 14;
+    if (e && e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad) return true;
+    var ox2 = Math.min(r.right, m.right) - Math.max(r.left, m.left), oy2 = Math.min(r.bottom, m.bottom) - Math.max(r.top, m.top);
+    return ox2 > r.width * .4 && oy2 > r.height * .4;
+  }
   b.addEventListener('pointerdown', function(e){
     if (e.button && e.button !== 0) return;
     down = true; moved = false; sx = e.clientX; sy = e.clientY; ox = b.offsetLeft; oy = b.offsetTop; select(b);
@@ -519,13 +529,14 @@ function dragIcon(b){
     moved = true; b.classList.add('drag');
     b.style.left = Math.max(0, Math.min(desk.clientWidth - CW, ox + dx)) + 'px';
     b.style.top = Math.max(0, Math.min(desk.clientHeight - CH, oy + dy)) + 'px';
+    if (icons.bin) icons.bin.classList.toggle('over', overBin(e));
   });
-  b.addEventListener('pointerup', function(){
+  b.addEventListener('pointerup', function(e){
     if (!down) return; down = false; b.classList.remove('drag');
+    if (icons.bin) icons.bin.classList.remove('over');
     if (moved){
       // Dropped on the bin: it goes in, like any file. Restore brings it back.
-      var bin = icons.bin;
-      if (b !== bin && b.dataset.id !== 'bin' && Math.abs(b.offsetLeft - bin.offsetLeft) < 50 && Math.abs(b.offsetTop - bin.offsetTop) < 50){ binIt(b.dataset.id); return; }
+      if (overBin(e)){ binIt(b.dataset.id); return; }
       var p = snap(b.offsetLeft, b.offsetTop);
       p = [Math.min(p[0], desk.clientWidth - CW), Math.min(p[1], desk.clientHeight - CH)];
       var clash = DESK.some(function(d){ var o = icons[d[0]]; return o !== b && !o.hidden && Math.abs(o.offsetLeft - p[0]) < 10 && Math.abs(o.offsetTop - p[1]) < 10; });
@@ -538,6 +549,7 @@ function dragIcon(b){
     // Like Windows: one click selects, a double-click (or double-tap) opens.
     if (now - lastTap < 450){ open(b.dataset.id); lastTap = 0; } else lastTap = now;
   });
+  b.addEventListener('pointercancel', function(){ down = false; b.classList.remove('drag'); if (icons.bin) icons.bin.classList.remove('over'); });
   b.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); open(b.dataset.id); } });
 }
 desk.addEventListener('pointerdown', function(e){ if (e.target === desk || e.target.closest('.wp')) { select(null); closeMenus(); } });
@@ -578,11 +590,11 @@ function frameBody(a, id){
   if (a.k === 'calc'){
     var opt = function(list){ return list.map(function(x, n){ return '<option value="'+n+'">'+esc(x[0])+'</option>'; }).join(''); };
     return '<div class="menu" aria-hidden="true"><span>Edit</span><span>View</span><span>Help</span></div><div class="body dlg calc">'
-      + '<div class="lcd" aria-live="polite"><small>A year of sales pays you</small><b data-total>£0</b><span data-each></span><div class="yr" aria-hidden="true">'+rule('<i></i>', 12)+'</div></div>'
+      + '<div class="lcd" aria-live="polite"><small data-head>A year of sales pays you</small><b data-total>£0</b><span data-each></span><div class="yr" aria-hidden="true">'+rule('<i></i>', 12)+'</div></div>'
+      + '<fieldset><legend>How they pay (studios and trainers)</legend><div class="pay">'+[['0','Once'],['1','Over 12 months'],['2','Over 24 months']].map(function(x){ return '<label><input type="radio" name="ep" value="'+x[0]+'"'+(x[0]==='0'?' checked':'')+'> '+x[1]+'</label>'; }).join('')+'</div></fieldset>'
       + '<fieldset><legend>Studios</legend><label class="ln"><span>A month</span><input type="number" min="0" max="20" value="1" data-n="studio" inputmode="numeric"></label><label class="ln"><span>They choose</span><select data-p="studio">'+opt(EARN.studio)+'</select></label></fieldset>'
       + '<fieldset><legend>Trainers and therapists</legend><label class="ln"><span>A month</span><input type="number" min="0" max="40" value="2" data-n="solo" inputmode="numeric"></label><label class="ln"><span>They choose</span><select data-p="solo">'+opt(EARN.solo)+'</select></label></fieldset>'
-      + '<fieldset><legend>How they pay</legend><div class="pay">'+[['0','Once'],['1','Over 12 months'],['2','Over 24 months']].map(function(x){ return '<label><input type="radio" name="ep" value="'+x[0]+'"'+(x[0]==='0'?' checked':'')+'> '+x[1]+'</label>'; }).join('')+'</div></fieldset>'
-      + '<p class="fine">20% of what they pay, with no cap. Paid once, it arrives in two parts, when they sign and when they go live; spread out, it arrives as they pay.</p></div>';
+      + '<p class="fine" data-fine></p></div>';
   }
   if (a.k === 'run') return '<div class="body dlg"><div class="row">'+I.run+'<p style="padding-top:4px;line-height:1.45">Type the name of a studio, and taal 98 will build a demo of its app.</p></div><label class="ln run"><span>Open:</span><input type="text" data-run maxlength="40" autocomplete="off" placeholder="Haven Yoga" aria-label="Studio name"></label><div class="acts"><button type="button" class="btn" data-ok>OK</button><button type="button" class="btn" data-cancel>Cancel</button></div></div>';
   if (a.k === 'logoff') return '<div class="body dlg"><div class="row">'+I.key+'<p style="padding-top:8px">Are you sure you want to log off?</p></div><div class="acts"><button type="button" class="btn" data-yes>Yes</button><button type="button" class="btn" data-cancel>No</button></div></div>';
@@ -729,7 +741,12 @@ function wire(id, w){
         sum += n * 12 * EARN[k][+w.querySelector('[data-p='+k+']').value][1][how] * 0.2; sales += n * 12;
       });
       w.querySelector('[data-total]').textContent = gbp(sum);
-      w.querySelector('[data-each]').textContent = sales ? sales + ' sales: ' + gbp(sum / 12) + ' a month on average' : 'Add a sale or two';
+      var months = [0, 12, 24][how];
+      w.querySelector('[data-head]').textContent = how ? 'A year of sales earns you, in total' : 'A year of sales pays you';
+      w.querySelector('[data-each]').textContent = !sales ? 'Add a sale or two' : how ? sales + ' sales, paid to you over ' + months + ' months as they pay' : sales + ' sales: ' + gbp(sum / 12) + ' a month on average';
+      w.querySelector('[data-fine]').textContent = how
+        ? '20% of what they pay, with no cap. Over ' + months + ' months they pay a first payment when they sign, then monthly; you get 20% of each payment as it comes in, so each sale pays you for ' + (how === 1 ? 'a year' : 'two years') + '.'
+        : '20% of what they pay, with no cap. Paying once, they pay half when they sign and half when they go live, and your 20% arrives the same way, in two parts.';
       // the year builds a beat at a time, one bar a month
       Array.prototype.forEach.call(w.querySelectorAll('.yr i'), function(x, m){ x.style.height = sales ? (14 + 86 * (m + 1) / 12) + '%' : '8%'; });
     };
@@ -766,7 +783,7 @@ window.addEventListener('blur', function(){ setTimeout(function(){ var f = docum
 var SM = [
   ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness demo'],['sqr','SQ Recovery demo'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
   ['folder','Accessories',[['earn','Earnings'],['saver','taal beats screen saver']]],
-  ['docs','Documents',[['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt']]],
+  ['docs','Documents',[['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Sales partner info.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt']]],
   null,
   ['run','Run...'],
   null,

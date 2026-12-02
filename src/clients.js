@@ -37,6 +37,7 @@
  *   client:<id>   the record      token:<token>   its id      file:<id>:<fid>   an upload
  *   signed:<id>   the exact agreement they signed, as HTML
  */
+import { callLink } from './demos.js';
 import { agreementHtml, AGREEMENT_CSS, VERSION } from './agreement.js';
 import { quote, gbp, payLine, PLANS, cleanOrder } from './prices.js';
 import { esc, frame, button, p, small, heading, sign, steps, rows, sendEmail, notify, overviewUrl } from './mail.js';
@@ -152,7 +153,7 @@ function view(c, env) {
     accounts: c.accounts || {}, needs: accountsFor(c),
     demo: c.review_sent ? c.demo : null, review_sent: c.review_sent || null, approved: c.approved || null,
     requests: c.requests || [], live_at: c.live_at || null, go_live: c.go_live || '',
-    contact: env.CONTACT_EMAIL || '', call_url: env.CALL_URL || '',
+    contact: env.CONTACT_EMAIL || '', call_url: callLink(env, {}),
   };
 }
 
@@ -867,7 +868,7 @@ async function callSummaries(env, now) {
     const since = now - Date.parse(m.call_at);
     if (offered.has(m.email.toLowerCase())) continue;
     const first = (m.name || '').split(' ')[0] || 'there';
-    const ctx = { first, studio: m.studio, note: m.summary_note || '', call_url: env.CALL_URL || '', deck: deckUrl(env, m.kind || ''), demo: env.PUBLIC_URL ? `${origin(env)}/demo` : '' };
+    const ctx = { first, studio: m.studio, note: m.summary_note || '', call_url: callLink(env, { name: m.name, email: m.email, studio: m.studio, ref: m.ref }), deck: deckUrl(env, m.kind || ''), demo: env.PUBLIC_URL ? `${origin(env)}/demo` : '' };
     let send = null;
     if (!m.summary_at && !m.summary_hold && since >= 60 * 60 * 1000 && since < 3 * DAY) send = ['summary_at', `Following up on our call: ${m.studio}`, summaryEmail(env, ctx)];
     else if (m.summary_at && !m.follow1_at && now - Date.parse(m.summary_at) >= 5 * DAY && now - Date.parse(m.summary_at) < 11 * DAY) send = ['follow1_at', `Any questions about taal for ${m.studio}?`, followEmail(env, ctx, 1)];

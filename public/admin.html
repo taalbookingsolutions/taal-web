@@ -72,6 +72,12 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
 .offs div { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--paper); border-radius:10px; padding:8px 12px; font-size:15px; }
 .calls-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
 .lead-x td { background:#FAFBF8; }
+.use { display:inline-block; margin-top:4px; font-size:13px; color:var(--green); background:#EEF3F0; border-radius:8px; padding:2px 8px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0; border-top:2px solid var(--ink); margin:4px 0 16px; }
+.stats div { padding:12px 14px 6px 0; }
+.stats div + div { border-left:1px solid var(--rule); padding-left:14px; }
+.stats b { display:block; font-family:'Funnel Display', sans-serif; font-size:30px; letter-spacing:-0.02em; line-height:1.1; }
+.stats span { font-size:13.5px; color:var(--mute); }
 .vbars { display:flex; align-items:flex-end; gap:2px; height:160px; padding:8px 0 0; border-bottom:1px solid var(--rule); }
 .vbars span { flex:1; background:var(--green); border-radius:4px 4px 0 0; min-height:2px; position:relative; }
 .vbars span:hover { background:var(--ink); }
@@ -109,6 +115,15 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
   const SOLO = ['trainer', 'therapist'];
   const STAGE = { offered: 'Agreement sent', signed: 'Signed', building: 'Building', review: 'In review', approved: 'Approved', live: 'Live' };
 
+  /** One line on how a demo was used, from DemoBuilder.insight. */
+  function useLine(d) {
+    if (!d.opened && !d.asks && !d.changes) return 'Not opened yet';
+    const roles = { member: 'member app', owner: 'back office', coach: 'coach view', therapist: 'therapist view' };
+    const views = Object.entries(d.views || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${roles[k] || k} ${n}`).join(', ');
+    return [d.opened ? `Opened ${d.opened} time${d.opened === 1 ? '' : 's'} (${views})` : '', d.asks ? `${d.asks} question${d.asks === 1 ? '' : 's'} to Ask` : '',
+      d.changes ? `${d.changes} change${d.changes === 1 ? '' : 's'} in the back office` : '', d.last_at ? `last ${date(d.last_at)}` : ''].filter(Boolean).join(', ');
+  }
+
   function tab(t) {
     ['tLeads', 'tCalls', 'tClients', 'tPartners', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
   }
@@ -121,8 +136,8 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     const offered = new Set(clients.map(c => (c.email || '').toLowerCase()));
     const what = x => {
       if (x.type === 'call' && x.booked) {
-        const sum = x.summary_at ? `Summary sent ${date(x.summary_at)}${x.follow2_at ? ', both follow-ups sent' : x.follow1_at ? ', follow-up sent' : ''}` : x.summary_hold ? 'Summary on hold' : 'Summary goes an hour after the call';
-        return `<b class="${x.cancelled ? 'off' : ''}">Call booked</b>${x.cancelled ? ' <span class="mute">cancelled</span>' : ''}<br><span class="mute">${esc(when(x.call_at))}</span><br><span class="mute">${esc(sum)}</span>`;
+        const sum = x.cancelled ? '' : x.summary_at ? `Summary sent ${date(x.summary_at)}${x.follow2_at ? ', both follow-ups sent' : x.follow1_at ? ', follow-up sent' : ''}` : x.summary_hold ? 'Summary on hold' : 'Summary goes an hour after the call';
+        return `<b class="${x.cancelled ? 'off' : ''}">Call booked</b>${x.cancelled ? ' <span class="mute">cancelled</span>' : ''}<br><span class="mute">${esc(when(x.call_at))}</span>${sum ? `<br><span class="mute">${esc(sum)}</span>` : ''}`;
       }
       if (x.type === 'call') return `<b>Wants a call</b>${x.package ? `<br><span class="mute">${esc(x.package)}</span>` : ''}`;
       return (live(x) ? `<a href="${esc(x.member_url)}" target="_blank" rel="noopener">App</a>&nbsp;&nbsp; <a href="${esc(x.admin_url)}" target="_blank" rel="noopener">Back office</a><br><span class="mute">until ${date(x.expires_at)}</span>` : '<span class="mute">Demo deleted</span>') + (x.nudged ? '<br><span class="mute">Follow-up sent</span>' : '');
@@ -134,6 +149,18 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
       (leads.length ? `<table><thead><tr><th>Date</th><th>Studio</th><th class="hide-sm">Type</th><th class="hide-sm">Name</th><th>Email</th><th>Demo or call</th><th>Partner</th></tr></thead><tbody>${
       leads.map((x, i) => `<tr class="click" data-i="${i}"><td>${date(x.created_at)}</td><td><b class="${x.closed ? 'off' : ''}">${esc(x.studio)}</b>${offered.has((x.email || '').toLowerCase()) ? '<br><span class="tag">Agreement sent</span>' : ''}</td><td class="hide-sm">${esc(kinds[x.kind] || '')}</td><td class="hide-sm">${esc(x.name)}</td><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.phone ? `<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>` : ''}</td><td>${what(x)}</td><td>${x.ref ? `<span class="ref">${esc(x.ref)}</span>` : ''}</td></tr>`).join('')
     }</tbody></table>` : '<p>Nobody has built a demo or booked a call yet.</p>');
+    // What they did in their demo: views opened, questions asked, changes made (counts from the demo app).
+    const slugOf = x => { try { return new URL(x.member_url).searchParams.get('s') || ''; } catch { return ''; } };
+    const slugs = [...new Set(leads.filter(x => x.type !== 'call' && live(x)).map(slugOf).filter(Boolean))];
+    if (slugs.length) req('insight?slugs=' + slugs.slice(0, 100).join(',')).then(({ demos }) => {
+      const by = Object.fromEntries(demos.map(d => [d.slug, d]));
+      leads.forEach((x, i) => {
+        const d = by[slugOf(x)];
+        const cell = document.querySelector(`tr[data-i="${i}"] td:nth-child(6)`);
+        if (!d || !cell) return;
+        cell.insertAdjacentHTML('beforeend', `<br><span class="use">${esc(useLine(d))}</span>`);
+      });
+    }).catch(() => {});
     document.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('a')) return; openLead(tr, leads[+tr.dataset.i]); }));
   }
 
@@ -165,6 +192,38 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     threadPanel(tp, { email: x.email, name: x.name });
   }
 
+  /** Calls from the leads the website keeps: booked, held, cancelled, and what came of them. */
+  function callStats(all, cls) {
+    const now = Date.now(), since = now - 90 * 864e5;
+    const calls = all.filter(x => x.type === 'call' && x.booked && x.call_at);
+    const offered = new Set(cls.map(c => (c.email || '').toLowerCase()));
+    const signed = new Set(cls.filter(c => c.stage && c.stage !== 'offered').map(c => (c.email || '').toLowerCase()));
+    const demoAt = {};
+    all.filter(x => x.type !== 'call' && x.email).forEach(x => { const e = x.email.toLowerCase(); if (!demoAt[e] || x.created_at < demoAt[e]) demoAt[e] = x.created_at; });
+    const tally = (list) => {
+      const r = { n: list.length, held: 0, cancelled: 0, upcoming: 0, offered: 0, signed: 0, fromDemo: 0, partner: 0 };
+      list.forEach(x => {
+        const e = (x.email || '').toLowerCase(), t = Date.parse(x.call_at);
+        if (x.cancelled) r.cancelled++; else if (t > now) r.upcoming++; else r.held++;
+        if (offered.has(e)) r.offered++;
+        if (signed.has(e)) r.signed++;
+        if (demoAt[e] && demoAt[e] <= x.created_at) r.fromDemo++;
+        if (x.ref) r.partner++;
+      });
+      return r;
+    };
+    const recent = tally(calls.filter(x => Date.parse(x.call_at) >= since));
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+      const key = d.toISOString().slice(0, 7);
+      months.push({ label: d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }), ...tally(calls.filter(x => x.call_at.slice(0, 7) === key)) });
+    }
+    months.reverse();
+    while (months.length && !months[months.length - 1].n) months.pop();
+    return { booked: recent.n, ...recent, months };
+  }
+
   /* ---------- Calls: your diary, hours and days off (taal's own booking app) ---------- */
   const DAYS = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']];
   const uk = (iso, o) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/London', ...o });
@@ -172,7 +231,8 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
   async function showCalls() {
     tab('tCalls'); history.replaceState(null, '', '#calls');
     $('view').innerHTML = '<p class="mute">Loading your calls…</p>';
-    const d = await req('calls');
+    const [d, L, C] = await Promise.all([req('calls'), req('leads').catch(() => ({ leads: [] })), req('clients').catch(() => ({ clients: [] }))]);
+    const stats = callStats(L.leads, C.clients);
     const now = new Date().toISOString();
     const live = d.calls.filter(c => c.ends_at >= now && ['booked', 'held'].includes(c.status));
     const past = d.calls.filter(c => !live.includes(c)).reverse();
@@ -183,6 +243,11 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     const byDay = {};
     d.hours.forEach(h => { byDay[h.weekday] = h; });
     $('view').innerHTML = `
+      <div class="panel"><div class="calls-head"><h2>How calls are going</h2><span class="mute">Last 90 days, from the website's records</span></div>
+        <div class="stats"><div><b>${stats.booked}</b><span>Booked</span></div><div><b>${stats.held}</b><span>Held</span></div><div><b>${stats.upcoming}</b><span>Coming up</span></div><div><b>${stats.cancelled}</b><span>Cancelled</span></div><div><b>${stats.offered}</b><span>Led to an agreement</span></div><div><b>${stats.signed}</b><span>Signed</span></div></div>
+        <p class="mute" style="margin:0">${stats.booked ? `${stats.fromDemo} of ${stats.booked} built a demo first. ${stats.partner} came through a sales partner.${stats.held ? ` ${Math.round(100 * stats.offered / stats.held)}% of calls held led to an agreement.` : ''}` : 'No calls booked in the last 90 days.'}</p>
+        ${stats.months.some(m => m.n) ? `<table style="margin-top:14px"><thead><tr><th>Month</th><th>Booked</th><th>Held</th><th>Cancelled</th><th>Led to an agreement</th></tr></thead><tbody>${stats.months.map(m => `<tr><td>${esc(m.label)}</td><td>${m.n}</td><td>${m.held}</td><td>${m.cancelled}</td><td>${m.offered}</td></tr>`).join('')}</tbody></table>` : ''}
+      </div>
       <div class="panel"><div class="calls-head"><h2>Coming up</h2><span class="mute">${esc(d.service.name)}${d.service.join_url ? ` &nbsp;·&nbsp; <a href="${esc(d.service.join_url)}" target="_blank" rel="noopener">Your Zoom room</a>` : ''}</span></div>
         ${live.length ? `<table><thead><tr><th>When</th><th>Who</th><th class="hide-sm">What they said</th><th></th></tr></thead><tbody>${live.map(c => row(c, true)).join('')}</tbody></table>`
           : '<p class="mute">No calls booked yet.</p>'}

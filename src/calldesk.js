@@ -8,13 +8,19 @@
  * POST   /api/admin/calls/off          { from, to, note }                     dates YYYY-MM-DD, both included
  * DELETE /api/admin/calls/off/<id>
  * POST   /api/admin/calls/<id>/cancel  the person is emailed
+ * GET    /api/admin/insight?slugs=a,b  how people used the demos they built, as counts (the BOOKING binding's DemoBuilder)
  */
 const SLUG = 'taal';
 
 export async function callDesk(request, env, url) {
   const p = url.pathname;
-  if (!p.startsWith('/api/admin/calls')) return null;
+  if (!p.startsWith('/api/admin/calls') && p !== '/api/admin/insight') return null;
   if (!admin(request, env)) return json({ error: 'Not signed in' }, 401);
+  if (p === '/api/admin/insight') {
+    const slugs = (url.searchParams.get('slugs') || '').split(',').map((x) => x.trim()).filter((x) => /^[a-z0-9-]{3,60}$/.test(x)).slice(0, 100);
+    if (!slugs.length || !env.BOOKING || typeof env.BOOKING.insight !== 'function') return json({ demos: [] });
+    try { return json({ demos: await env.BOOKING.insight(slugs) }); } catch { return json({ demos: [] }); }
+  }
   if (!env.CALL_DESK) return json({ error: 'The call diary is not connected here.' }, 503);
   const body = async () => request.json().catch(() => ({}));
   try {

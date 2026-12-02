@@ -310,3 +310,28 @@ test('upload reminders three days after the build document opens', async () => {
   assert.match(sent[0].subject, /what we need to build Flow Yoga/);
   assert.equal(await clientJobs(env, nine.getTime() + 3600000 * 24), 0, 'not again the next day');
 });
+
+test('reminders to sign after five and twelve days, then nothing', async () => {
+  await offered();
+  sent = [];
+  // The first 09:17 UTC at least n days after it was sent (the reminders run once a day then).
+  const t0 = Date.now();
+  const day = (n) => { const d = new Date(t0 + n * 86400000); if (d.getUTCHours() * 60 + d.getUTCMinutes() > 9 * 60 + 17) d.setUTCDate(d.getUTCDate() + 1); d.setUTCHours(9, 17, 0, 0); return d.getTime(); };
+  assert.equal(await clientJobs(env, day(3)), 0, 'not yet');
+  assert.equal(await clientJobs(env, day(5)), 1);
+  assert.match(sent[0].subject, /Flow Yoga agreement is ready when you are/);
+  assert.match(sent[0].text, /Read and sign: https:\/\/taal.test\/client\//);
+  assert.equal(await clientJobs(env, day(6)), 0, 'once');
+  assert.equal(await clientJobs(env, day(12)), 1);
+  assert.match(sent[1].subject, /Last note from me/);
+  assert.equal(await clientJobs(env, day(14)), 0);
+});
+
+test('no reminder to sign once signed', async () => {
+  const c = await offered();
+  await jpost(`/api/client/${c.portal_url.split('/').pop()}/sign`, signBody);
+  sent = [];
+  const d = new Date(Date.now() + 6 * 86400000); d.setUTCHours(9, 17, 0, 0);
+  await clientJobs(env, d.getTime());
+  assert.ok(!sent.some((m) => /ready when you are/.test(m.subject)));
+});

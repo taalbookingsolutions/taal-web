@@ -22,7 +22,7 @@
  * without a key nothing is sent and the page shows the links on screen.
  */
 
-import { C, layout, button, esc, sendEmail, notify } from './mail.js';
+import { C, layout, button, esc, sendEmail, notify, overviewUrl } from './mail.js';
 
 const YEAR = 365 * 86400;
 const DEMO_DAYS = 30;
@@ -128,7 +128,7 @@ async function build(request, env, url) {
     to: lead.email,
     subject: `Your ${made.name} demo is ready`,
     replyTo: env.CONTACT_EMAIL,
-    ...readyEmail({ first: lead.name ? lead.name.split(' ')[0] : 'there', studio: made.name, ...links, until, contact: env.CONTACT_EMAIL }),
+    ...readyEmail({ first: lead.name ? lead.name.split(' ')[0] : 'there', studio: made.name, ...links, until, contact: env.CONTACT_EMAIL, deck: overviewUrl(env, lead.kind) }),
   });
   await notify(env, `New demo: ${made.name}`, [
     ['Name', lead.name], ['Email', lead.email], ['Studio', made.name], ['Type', KINDS[lead.kind]],
@@ -269,7 +269,7 @@ export async function followUps(env, now = Date.now()) {
       marketing: true,
       ...nudgeEmail({
         first: m.name ? m.name.split(' ')[0] : 'there', studio: m.studio, member_url: m.member_url,
-        until: m.expires_at ? longDate(new Date(m.expires_at)) : '',
+        until: m.expires_at ? longDate(new Date(m.expires_at)) : '', deck: overviewUrl(env, m.kind || ''),
         call_url: withDetails(env.CALL_URL || '', { name: m.name, email: m.email, studio: m.studio, ref: m.ref }),
       }),
     });
@@ -301,14 +301,15 @@ async function leads(request, env) {
 
 /* ---------- Emails ---------- */
 
-export function readyEmail({ first, studio, member_url, admin_url, call_url, until }) {
+export function readyEmail({ first, studio, member_url, admin_url, call_url, until, deck }) {
   const call = call_url
     ? `<p style="margin:0 0 14px">When you've had a look, book a short call. We'll show you how it would work with your real timetable, prices and team.</p><p style="margin:0 0 28px">${button(call_url, 'Book a call', false)}</p>`
     : `<p style="margin:0 0 28px">When you've had a look, reply to this email with a few times that suit you and we'll set up a short call. We'll show you how it would work with your real timetable, prices and team.</p>`;
   const html = layout(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 20px">Your demo of ${esc(studio)} is ready. It has sample classes, members and bookings, so you can try everything: book as a member, then switch to a coach or the owner with the bar at the top.</p>
 <p style="margin:0 0 12px">${button(member_url, 'Open your app')}</p>
-<p style="margin:0 0 28px"><a href="${esc(admin_url)}" style="color:${C.green};font-weight:600">Open the back office</a></p>
+<p style="margin:0 0 ${deck ? 12 : 28}px"><a href="${esc(admin_url)}" style="color:${C.green};font-weight:600">Open the back office</a></p>
+${deck ? `<p style="margin:0 0 28px"><a href="${esc(deck)}" style="color:${C.green};font-weight:600">The overview (PDF)</a><br><span style="color:${C.mute};font-size:14px">What it costs and how it works, to keep or share with your team.</span></p>` : ''}
 <p style="margin:0 0 6px"><b>Next: a quick call</b></p>
 ${call}
 <p style="margin:0;color:${C.mute};font-size:14px">Your demo is private to you and stays up until ${esc(until)}.</p>
@@ -318,7 +319,7 @@ ${call}
 Your demo of ${studio} is ready. It has sample classes, members and bookings, so you can try everything: book as a member, then switch to a coach or the owner with the bar at the top.
 
 Your app: ${member_url}
-The back office: ${admin_url}
+The back office: ${admin_url}${deck ? `\nThe overview (PDF), what it costs and how it works: ${deck}` : ''}
 
 Next: a quick call
 ${call_url ? `When you've had a look, book a short call: ${call_url}` : `When you've had a look, reply to this email with a few times that suit you and we'll set up a short call.`}
@@ -331,7 +332,7 @@ Founder, taal`;
   return { html, text };
 }
 
-export function nudgeEmail({ first, studio, member_url, call_url, until }) {
+export function nudgeEmail({ first, studio, member_url, call_url, until, deck }) {
   const book = call_url
     ? `<p style="margin:0 0 28px">${button(call_url, 'Book a 20 minute call')}</p>`
     : `<p style="margin:0 0 28px">Just reply with a few times that suit you.</p>`;
@@ -339,6 +340,7 @@ export function nudgeEmail({ first, studio, member_url, call_url, until }) {
 <p style="margin:0 0 16px">Did you get a chance to try your ${esc(studio)} demo? If you'd like to see it with your real timetable, prices and team, or just ask a few questions, I'm happy to show you on a short video call.</p>
 ${book}
 <p style="margin:0 0 6px"><a href="${esc(member_url)}" style="color:${C.green};font-weight:600">Open your demo again</a></p>
+${deck ? `<p style="margin:0 0 6px"><a href="${esc(deck)}" style="color:${C.green};font-weight:600">The overview (PDF): what it costs and how it works</a></p>` : ''}
 ${until ? `<p style="margin:0;color:${C.mute};font-size:14px">It stays up until ${esc(until)}.</p>` : ''}
 <p style="margin:16px 0 0">Tim<br><span style="color:${C.mute}">Founder, taal</span></p>`);
   const text = `Hi ${first},
@@ -347,7 +349,7 @@ Did you get a chance to try your ${studio} demo? If you'd like to see it with yo
 
 ${call_url ? `Book a 20 minute call: ${call_url}` : 'Just reply with a few times that suit you.'}
 
-Your demo: ${member_url}${until ? `\nIt stays up until ${until}.` : ''}
+Your demo: ${member_url}${until ? `\nIt stays up until ${until}.` : ''}${deck ? `\nThe overview (PDF), what it costs and how it works: ${deck}` : ''}
 
 Tim
 Founder, taal`;

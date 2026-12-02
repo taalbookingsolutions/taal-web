@@ -154,6 +154,9 @@ summary .st.done { color:var(--green); }
 .acc { display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; padding:14px 0; border-bottom:1px solid var(--rule); }
 .acc:first-child { border-top:1px solid var(--rule); }
 .acc input { width:22px; height:22px; accent-color:var(--green); }
+.together { margin-top:16px; color:var(--mute); }
+.together a { color:var(--green); font-weight:600; }
+.mail { white-space:pre-wrap; font:inherit; background:var(--tint); border-radius:12px; padding:18px 20px; margin:0 0 14px; max-width:640px; }
 .acc b { display:block; }
 .acc small { color:var(--mute); font-size:13.5px; }
 .acc.first b::after { content:'Start first'; font-family:'Funnel Sans', sans-serif; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--amber); color:#6B4B12; margin-left:8px; vertical-align:2px; }
@@ -241,6 +244,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       ${detailsCard()}
       ${accountsCard()}
       ${reviewCard()}
+      ${membersCard()}
       ${stage === 'live' ? `<section class="card" id="live"><h2>You're live</h2><p class="lede">Since ${esc(date(c.live_at))}. Your 12 months of updates and support run until ${esc(date(new Date(new Date(c.live_at).setFullYear(new Date(c.live_at).getFullYear() + 1))))}.</p></section>` : ''}`;
     wire();
   }
@@ -441,7 +445,33 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
     const done = order.filter(a => c.accounts[a]).length;
     return `<section class="card ${c.signed ? '' : 'locked'}" id="accounts"><h2>Your accounts <span class="chip ${done === order.length ? '' : 'off'}">${done} of ${order.length}</span></h2>
       <p class="lede">${c.signed ? 'Everything runs in accounts in your name, so you own it all. Each guide takes you through it step by step and shows you how to give us access. Tick each one when it\'s done.' : 'After signing, you\'ll set these up with our step by step guides.'}</p>
-      <div class="body">${order.map(a => `<label class="acc ${(a === 'apple' || a === 'google') && !c.accounts[a] ? 'first' : ''}"><input type="checkbox" data-acc="${a}" ${c.accounts[a] ? 'checked' : ''}><span><b>${esc(ACC[a][0])}</b><small>${esc(ACC[a][1])}</small></span><a class="btn small ghost" href="/setup/${a}" target="_blank" rel="noopener">Guide</a></label>`).join('')}</div></section>`;
+      <div class="body">${order.map(a => `<label class="acc ${(a === 'apple' || a === 'google') && !c.accounts[a] ? 'first' : ''}"><input type="checkbox" data-acc="${a}" ${c.accounts[a] ? 'checked' : ''}><span><b>${esc(ACC[a][0])}</b><small>${esc(ACC[a][1])}</small></span><a class="btn small ghost" href="/setup/${a}" target="_blank" rel="noopener">Guide</a></label>`).join('')}</div>
+      ${c.signed && c.call_url && done < order.length ? `<p class="together">Rather do them together? <a href="${esc(c.call_url)}" target="_blank" rel="noopener">Book a call</a> and we'll set them up with you on a video call, sharing your screen. It takes about 30 minutes.</p>` : ''}</section>`;
+  }
+
+  /* ---------- Telling members ---------- */
+  function membersMail() {
+    const c = C, when = c.go_live ? date(c.go_live) : '[your go-live date]';
+    return `Subject: Our own app is coming
+
+Hi [first name],
+
+From ${when}, you'll book, manage your membership and pay in our own ${c.studio} app.
+
+That day you'll get an email from us with a link to set up your account. Your membership and any credits you have left come across with you, so there's nothing to redo.
+
+Any questions, just reply to this email.
+
+[Your name]
+${c.studio}`;
+  }
+  function membersCard() {
+    const c = C;
+    if (!c.approved || c.stage === 'live') return '';
+    return `<section class="card" id="members"><h2>Tell your members</h2>
+      <p class="lede">A week or so before you go live, let your members know it's coming. Here's an email you can send as it is or change. We send their invitations on the day.</p>
+      <pre class="mail" id="mailText">${esc(membersMail())}</pre>
+      <button class="btn small" type="button" id="copyMail">Copy the email</button></section>`;
   }
 
   /* ---------- Review ---------- */
@@ -460,6 +490,12 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
   /* ---------- Behaviour ---------- */
   function wire() {
     const c = C;
+    // the members email
+    const cm = $('#copyMail');
+    if (cm) cm.onclick = async () => {
+      try { await navigator.clipboard.writeText(membersMail()); cm.textContent = 'Copied'; }
+      catch { const r = document.createRange(); r.selectNodeContents($('#mailText')); getSelection().removeAllRanges(); getSelection().addRange(r); cm.textContent = 'Selected: copy it'; }
+    };
     // agreement
     if (!c.signed) {
       api('agreement').then(r => { $('#doc').innerHTML = r.html; }).catch(e => { $('#doc').textContent = e.message; });

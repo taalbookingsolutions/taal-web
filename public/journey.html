@@ -127,7 +127,7 @@ dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
 
   <section class="intro">
     <h1>From first hello to live, one beat at a time</h1>
-    <p>About two weeks to decide and four weeks to build. Here is what the studio does, what taal does, and what happens by itself, with a sample of every document along the way.</p>
+    <p>About two weeks to decide and four weeks to build, then live on the day they choose, usually when their old system's notice runs out. Here is what the studio does, what taal does, and what happens by itself, with a sample of every document along the way.</p>
   </section>
 
   <section class="line" aria-label="The journey">
@@ -153,50 +153,50 @@ dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
 const S = [
   { k:'Hello', t:'First hello', when:'Day 1', at:0, sum:'A studio finds the website or meets a sales partner, and builds a demo of its own app in two minutes.',
     studio:[['Sees the website, or meets a sales partner'],['Builds its own demo: name, colours, kind of studio',1],['Tries it as a member and as the owner']],
-    taal:[['The demo builds itself, with sample members and bookings',1],['The lead lands in admin with what they built',1],['A sales partner says hello, or taal does']],
-    docs:['demo'] },
+    taal:[['The demo builds itself, with sample members and bookings',1],['Their demo email brings the overview PDF',1],['A nudge three days later to book a call',1]],
+    docs:['demo','overview'] },
   { k:'Call', t:'A call', when:'Within the week', at:1, sum:'Thirty minutes on how they run things now and what would change.',
     studio:[['Books a call from the website'],['Talks through what they use now and what they need']],
     taal:[['Runs the call'],['The summary email goes about an hour later',1],['Follow ups on days 5 and 12 if it goes quiet',1]],
     docs:['summary','overview'] },
   { k:'Agreement', t:'Proposal and agreement', when:'Week 1 to 2', at:2, sum:'One link with the order, the agreement and the data processing terms, ready to sign online.',
     studio:[['Chooses how to pay: once, or over 12 or 24 months'],['Chooses the care plan or not'],['Reads the agreement in their portal']],
-    taal:[['Sends it from admin in one click'],['Follows up if it goes quiet']],
+    taal:[['Sends it from admin in one click'],['Reminders on days 5 and 12 if it isn\u2019t signed',1]],
     docs:['agreement'] },
   { k:'Sign', t:'Sign and first payment', when:'Day 1 of the build', at:3, sum:'They sign online. The first invoice and the Direct Debit for later payments follow on their own.',
     studio:[['Signs online'],['Pays the first invoice'],['Sets up one Direct Debit for everything after it']],
     taal:[['First invoice sent by Stripe',1],['Countersigns'],['Payment lands: the build document opens and they are emailed',1]],
     docs:['invoice','dd'] },
   { k:'Details', t:'Build document and accounts', when:'Week 1', at:4, sum:'Everything for the build in one place, saved as they go. Accounts are in their name, with a guide for each.',
-    studio:[['Adds brand: logo, colours, fonts, photos'],['Adds the business: classes, timetable, prices, team, member export'],['Sets up accounts with the guides, and invites taal to each']],
-    taal:[['Reminders on day 3 and 8 if it stalls',1],['Answers questions']],
+    studio:[['Adds brand: logo, colours, fonts, photos'],['Adds the business: classes, timetable, prices, team, member export'],['Sets up accounts with the guides, or on a call with taal']],
+    taal:[['Reminders on day 3 and 8 if it stalls',1],['A 30 minute call to set up the accounts together, if they\u2019d like one'],['Answers questions']],
     docs:['brief','accounts'] },
   { k:'Build', t:'The build', when:'Week 2', at:5, sum:'Sending the document builds their app from it. taal checks and finishes it.',
     studio:[['Nothing to do']],
-    taal:[['Their app builds itself from the document',1],['Checks it, adds the finishing touches'],['Connects payments, email and the domain']],
+    taal:[['Their app builds itself from the document',1],['Checks it, adds the finishing touches'],['Sends it for review']],
     docs:['built'] },
   { k:'Review', t:'Review', when:'Week 2 to 3', at:6, sum:'They try it as a member, a coach and the owner, then ask for changes or approve it.',
     studio:[['Tries it on their phone'],['Sends one round of changes, included'],['Approves it']],
     taal:[['Makes the changes and sends it back'],['A nudge after five days if it is waiting',1]],
     docs:['review'] },
-  { k:'Move', t:'Move members and train', when:'Week 3 to 4', at:7, sum:'Their members, memberships, credits and history come across from the old system, checked before anything is written.',
-    studio:[['Exports from their old system'],['An hour of staff training'],['Tells members the switch is coming']],
-    taal:[['A dry run first: a report of what will come across'],['Imports it, then checks the totals'],['Members are invited to set a password']],
-    docs:['import'] },
-  { k:'Live', t:'Go live', when:'Week 4', at:8, sum:'The switch. Members sign in, book and pay in the new app.',
+  { k:'Move', t:'Connect, move and train', when:'Week 3 to 4', at:7, sum:'Their own accounts are connected and proven, and their members come across with their plans and credits, previewed before anything changes.',
+    studio:[['Exports members from their old system'],['An hour of staff training'],['Sends members the ready-made \u201cit\u2019s coming\u201d email']],
+    taal:[['Connects payments, email and the domain'],['A \u00a31 test payment, then a refund'],['A preview of the import, then imports it']],
+    docs:['import','switch'] },
+  { k:'Live', t:'Go live', when:'Week 4, or when their contract ends', at:8, sum:'The switch, on the day they chose. Members sign in, book and pay in the new app.',
     studio:[['Opens the doors on the new system'],['Members sign in and book']],
-    taal:[['Switches the domain and turns payments on'],['The rest of the fee is taken from the Direct Debit',1],['Watches the first day closely']],
+    taal:[['Switches over and sends members their invitations'],['The rest of the fee is taken from the Direct Debit',1],['Watches the first day closely']],
     docs:['live'] },
   { k:'After', t:'Aftercare', when:'Week 5 onwards', at:9, sum:'A check-in after a week, then twelve months of updates and support, and the care plan from year two if chosen.',
     studio:[['Runs the studio'],['Asks for help any time']],
-    taal:[['One week check-in'],['Updates and fixes, 12 months included'],['Care plan from year two, on the same Direct Debit',1]],
+    taal:[['One week check-in'],['Their App Store and Google Play apps, usually within weeks'],['Updates and fixes, 12 months included'],['Care plan from year two, on the same Direct Debit',1]],
     docs:['check'] },
 ];
 
 const D = {
   demo:{t:'Their own demo',k:'Built in two minutes',b:`<h4>Flow Yoga, as an app</h4><p class="m">Built on the website from a name, two colours and a kind of studio. It comes with sample members, classes and bookings so every screen works.</p>
     <div class="phone"><div class="scr"><div class="ph"><small>Tomorrow at 07:00</small><b>Vinyasa flow</b><small>with Ana, studio one</small></div><div class="bk">Book a class</div><div class="ln"><span>8 classes a month</span><span>6 left</span></div><div class="ln"><span>Unlimited mat hire</span><span>Included</span></div></div></div>`},
-  overview:{t:'taal overview.pdf',k:'The real one, sent with the call summary',real:1,b:`${[1,2,3].map((n)=>`<img class="pg" src="img/overview/page-${n}.jpg" width="1240" height="1754" loading="lazy" alt="taal overview, page ${n} of 3">`).join('')}<a class="go" href="taal-overview.pdf" target="_blank" rel="noopener">Open the PDF</a>`},
+  overview:{t:'taal overview.pdf',k:'The real one, sent with their demo and after the call',real:1,b:`${[1,2,3].map((n)=>`<img class="pg" src="img/overview/page-${n}.jpg" width="1240" height="1754" loading="lazy" alt="taal overview, page ${n} of 3">`).join('')}<a class="go" href="taal-overview.pdf" target="_blank" rel="noopener">Open the PDF</a>`},
   summary:{t:'Call summary',k:'Email, about an hour after the call',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Good to talk, Sam</h4><p>Here is what we covered, so it is all in one place.</p><table><tr><td>Now</td><td>Two tools for bookings and payments</td></tr><tr><td>Wants</td><td>One app, members paying in it, a calmer website</td></tr><tr><td>Order</td><td>Booking system and website</td></tr><tr><td>Timing</td><td>Live before the new year</td></tr></table><span class="go">See your demo again</span><p class="m">If you have questions, reply to this email.</p>`},
   agreement:{t:'Agreement and order',k:'Signed online in the portal',b:`<h4>Order form</h4><table><tr><th>Item</th><th>Price</th></tr><tr><td>Booking system: app, back office, setup, members moved, training, 12 months of updates</td><td>£1,900</td></tr><tr><td>Website</td><td>£800</td></tr><tr class="tot"><td>Paid in two parts: half on signing, half at go-live</td><td>£2,700</td></tr></table><p><b>Your accounts, your data.</b> Everything runs in accounts in your name. You own your data; taal processes it for you under the data processing terms below.</p><p><b>Payments.</b> When you sign, you set up one Direct Debit for the payments after the first. Stripe emails you before each one.</p><p class="m">Signing this page signs both sections: the agreement and the data processing terms.</p>`},
   invoice:{t:'First invoice',k:'Sent by Stripe on signing',b:`<h4>Invoice TAAL-0001</h4><p class="m">Flow Yoga Ltd &nbsp;·&nbsp; due in 14 days</p><table><tr><td>taal setup for Flow Yoga: first half, on signing</td><td>£1,350.00</td></tr><tr class="tot"><td>Total</td><td>£1,350.00</td></tr></table><span class="go">Pay online</span><p class="m">By card or bank transfer. Prices include any VAT that applies.</p>`},
@@ -204,10 +204,11 @@ const D = {
   brief:{t:'Build document',k:'In the portal, saved as they go',b:`<h4>Your build document</h4><p class="m">Rough is fine: we will tidy it.</p>
     ${[['Studio details','Done',1],['Logo','Done',1],['Colours and fonts','Done',1],['Photos','5 added',1],['Classes','4 added',1],['Timetable','12 added',1],['Prices','To add',0],['Team','3 added',1],['Member export','To add',0]].map(([a,b,y])=>`<div class="row"><i class="${y?'y':''}"></i><span>${a}</span><em>${b}</em></div>`).join('')}<span class="go" style="margin-top:16px">Send it</span>`},
   accounts:{t:'Accounts checklist',k:'Each with a step by step guide',b:`<h4>Your accounts</h4><p class="m">In your name, so you own everything. Each guide ends by inviting taal, so nobody shares a password.</p>
-    ${[['Cloudflare','Where your app and site run',1],['Stripe','Takes members’ payments',1],['Resend','Sends booking emails from your address',0],['Your web address','Pointed at the new app and site',0],['ICO fee','£52 a year for most studios',1]].map(([a,b,y])=>`<div class="row"><i class="${y?'y':''}"></i><span>${a}<br><em>${b}</em></span><em>${y?'Done':'Guide'}</em></div>`).join('')}`},
+    ${[['Cloudflare','Where your app and site run',1],['Stripe','Takes members’ payments',1],['Resend','Sends booking emails from your address',0],['Your web address','Pointed at the new app and site',0],['ICO fee','£52 a year for most studios',1]].map(([a,b,y])=>`<div class="row"><i class="${y?'y':''}"></i><span>${a}<br><em>${b}</em></span><em>${y?'Done':'Guide'}</em></div>`).join('')}<p class="m" style="margin-top:14px">Rather do them together? <b>Book a call</b> and we'll set them up with you on a video call, sharing your screen. It takes about 30 minutes.</p>`},
   built:{t:'Built and ready to check',k:'Email to taal',b:`<p class="from">To taal &nbsp;·&nbsp; sent when Flow Yoga sent its build document</p><h4>Flow Yoga sent everything</h4><table><tr><td>What came in</td><td>4 classes, 12 times, 3 team</td></tr><tr><td>Still missing</td><td>Member export</td></tr><tr><td>Their app</td><td>Built</td></tr></table><span class="go">Check and send for review</span>`},
   review:{t:'Ready to review',k:'Email to the studio',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Your Flow Yoga app is ready to review</h4><p>Try it as a member, then switch to a coach and the owner with the bar at the top. It has sample members and bookings so everything works.</p><span class="go">Open your app</span><p>Ask for changes in your portal, or approve it. Your first round of changes is included.</p>`},
-  import:{t:'Import report',k:'Dry run, before anything is written',b:`<h4>What will come across</h4><table><tr><td>Members</td><td>214</td></tr><tr><td>Active memberships</td><td>131</td></tr><tr><td>Class credits</td><td>486</td></tr><tr><td>Bookings in the next four weeks</td><td>392</td></tr><tr><td>Past visits, for history</td><td>6,120</td></tr><tr><td>Needs a look: no email address</td><td>3</td></tr></table><p class="m">Once it looks right, it is imported and the totals are checked against the old system.</p>`},
+  import:{t:'Import preview',k:'In their back office, before anything changes',b:`<h4>Bring your members across</h4><p><b>Nothing has been changed yet.</b> This is what importing would do.</p><table><tr><td>New members</td><td>208</td></tr><tr><td>Already here</td><td>6</td></tr><tr><td>Memberships, each on their own plan</td><td>131</td></tr><tr><td class="m" style="padding-left:14px">Gold 54, Silver 41, Bronze 36</td><td></td></tr><tr><td>Class credits they have left</td><td>486</td></tr><tr><td>Needs a look: no email address</td><td>3</td></tr></table><p class="m">Running the same file again doesn't add anyone or anything twice. Members aren't emailed until the studio sends their invitations.</p>`},
+  switch:{t:'\u201cIt\u2019s coming\u201d email',k:'Ready made in their portal, to send to members',b:`<p class="from">Subject: Our own app is coming</p><p>Hi Jess,</p><p>From 12 January, you'll book, manage your membership and pay in our own Flow Yoga app.</p><p>That day you'll get an email from us with a link to set up your account. Your membership and any credits you have left come across with you, so there's nothing to redo.</p><p>Any questions, just reply to this email.</p><p>Sam<br>Flow Yoga</p>`},
   live:{t:'You are live',k:'Email to the studio',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>Flow Yoga is live</h4><p>Members are signing in, booking and paying in your app. Your second payment comes from your Direct Debit, and Stripe emails you before it does.</p><p>I am keeping a close eye on today. If anything looks wrong, reply here.</p>`},
   check:{t:'One week check-in',k:'Email, a week after go-live',b:`<p class="from">From Tim at taal &nbsp;·&nbsp; To Sam at Flow Yoga</p><h4>A week in: how is it going?</h4><p>Anything members found confusing, anything your team would change, anything you wish it did? Reply and we will sort it. Updates and fixes are included for your first twelve months.</p>`},
 };
@@ -217,7 +218,7 @@ const $ = (id) => document.getElementById(id);
 const track = $('track'), stage = $('stage'), docs = $('docs'), dlg = $('dlg');
 const pos = (i) => `calc(${(i / (S.length - 1)) * 100}% * .96 + 2%)`;
 track.insertAdjacentHTML('beforeend', S.map((s, i) => `<button class="beat" type="button" data-i="${i}" style="left:${pos(i)}" aria-label="${s.t}, ${s.when}"><i></i><span>${s.k}</span></button>`).join(''));
-$('phases').innerHTML = `<div class="phase" style="left:2%;width:calc(${(2.5 / 9) * 96}% )"><b>Deciding</b><span>, about two weeks</span></div><div class="phase" style="left:calc(${(2.5 / 9) * 96}% + 2%);right:2%"><b>Building</b><span>, about four weeks, then aftercare</span></div>`;
+$('phases').innerHTML = `<div class="phase" style="left:2%;width:calc(${(2.5 / 9) * 96}% )"><b>Deciding</b><span>, about two weeks</span></div><div class="phase" style="left:calc(${(2.5 / 9) * 96}% + 2%);right:2%"><b>Building</b><span>, about four weeks, then live when they're ready</span></div>`;
 
 let cur = 0, timer = null, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const list = (arr) => `<ul>${arr.map(([t, a]) => `<li class="${a ? 'auto' : ''}"><span>${t}${a ? '<small>Automatic</small>' : ''}</span></li>`).join('')}</ul>`;

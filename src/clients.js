@@ -37,7 +37,7 @@
  */
 import { agreementHtml, AGREEMENT_CSS, VERSION } from './agreement.js';
 import { quote, gbp, payLine, PLANS, cleanOrder } from './prices.js';
-import { esc, frame, button, p, small, heading, sign, steps, rows, sendEmail, notify } from './mail.js';
+import { esc, frame, button, p, small, heading, sign, steps, rows, sendEmail, notify, overviewUrl } from './mail.js';
 
 const DAY = 86400 * 1000;
 const MAX_FILE = 15 * 1024 * 1024;
@@ -147,7 +147,7 @@ function view(c, env) {
     accounts: c.accounts || {}, needs: accountsFor(c),
     demo: c.review_sent ? c.demo : null, review_sent: c.review_sent || null, approved: c.approved || null,
     requests: c.requests || [], live_at: c.live_at || null, go_live: c.go_live || '',
-    contact: env.CONTACT_EMAIL || '',
+    contact: env.CONTACT_EMAIL || '', call_url: env.CALL_URL || '',
   };
 }
 
@@ -807,7 +807,8 @@ export async function stripeSigned(secret, raw, header, now = Date.now()) {
 
 /**
  * Run hourly by the cron. Call summaries go out about an hour after a booked call; follow-ups five and
- * twelve days later unless they've been offered an agreement. Upload and review reminders go once a day.
+ * twelve days later unless they've been offered an agreement. Once a day: reminders to sign (five and twelve
+ * days after the agreement was sent), to send the build details, and to review.
  */
 export async function clientJobs(env, now = Date.now()) {
   let sent = 0;
@@ -852,6 +853,12 @@ async function reminders(env, now) {
     if (!c) continue;
     const link = portalUrl(env, c);
     let send = null;
+    // Agreement: five days after it was sent, then twelve, if it isn't signed.
+    if (c.stage === 'offered' && !c.signed && c.agreement_sent) {
+      const age = now - Date.parse(c.agreement_sent);
+      if (age >= 5 * DAY && age < 11 * DAY && !c.sign_nudge1) send = ['sign_nudge1', `Your ${c.studio} agreement is ready when you are`, agreementEmail(env, c, link, 1)];
+      else if (age >= 12 * DAY && age < 20 * DAY && !c.sign_nudge2) send = ['sign_nudge2', `Last note from me: ${c.studio}`, agreementEmail(env, c, link, 2)];
+    }
     // Details: three days after signing, then a week, if nothing's been sent over.
     if ((c.stage === 'signed' || c.stage === 'building') && c.signed && buildOpen(c) && !c.brief_submitted && !c.demo) {
       const age = now - Date.parse(c.build_open_at || c.signed.at);
@@ -864,7 +871,8 @@ async function reminders(env, now) {
       if (!lastAsk && now - Date.parse(c.review_sent) >= 5 * DAY) send = [`review_nudge_${c.review_round}`, `Have you had a look at ${c.studio}?`, reviewEmail(env, c, true)];
     }
     if (!send) continue;
-    if (await sendEmail(env, { to: c.email, replyTo: env.CONTACT_EMAIL, subject: send[1], ...send[2] })) {
+    // The reminders to sign are sales follow-ups: they carry the unsubscribe link and headers.
+    if (await sendEmail(env, { to: c.email, replyTo: env.CONTACT_EMAIL, subject: send[1], ...send[2], marketing: send[0].startsWith('sign_nudge') })) {
       c[send[0]] = new Date(now).toISOString();
       await save(env, c);
       n++;
@@ -875,7 +883,7 @@ async function reminders(env, now) {
 
 /* ---------- Emails to studios ---------- */
 
-const deckUrl = (env, kind = '') => (['trainer', 'therapist'].includes(kind) ? `${origin(env)}/taal-overview-solo.pdf` : env.DECK_URL || `${origin(env)}/taal-overview.pdf`);
+const deckUrl = overviewUrl;
 const portalUrl = (env, c) => `${origin(env)}/client/${c.token}`;
 const firstName = (c) => (c.name || '').split(' ')[0] || 'there';
 
@@ -918,15 +926,21 @@ ${call_url && n === 1 ? p(`Or <a href="${esc(call_url)}" style="color:#0F5C57;fo
   return { html, text: `Hi ${first},\n\n${body}\n\nThe overview: ${deck}${call_url && n === 1 ? `\nBook another short call: ${call_url}` : ''}\n\nTim\nFounder, taal` };
 }
 
-function agreementEmail(env, c, link) {
+function agreementEmail(env, c, link, nudge = 0) {
   const q = quote(c.order);
+  // The reminders: a nudge after five days, and a last note after twelve.
+  const intro = nudge === 2
+    ? `I won't keep emailing, so this is my last note. Your agreement for ${c.studio} is still there whenever you're ready, and if anything in it isn't right for you, reply and we'll change it.`
+    : nudge === 1
+      ? `Just checking you got your agreement for ${c.studio}. If you have any questions about it, or want something changed, reply here and I'll sort it. Otherwise it takes a couple of minutes to sign online.`
+      : `Here's your agreement for ${c.studio}. Read it, add your studio's details and sign online in a couple of minutes. You'll get a copy by email.`;
   const html = frame(env, `${p(`Hi ${esc(firstName(c))},`)}
-${p(`Here's your agreement for ${esc(c.studio)}. Read it, add your studio's details and sign online in a couple of minutes. You'll get a copy by email.`)}
+${p(esc(intro))}
 ${rows([['What you chose', q.lines.map((l) => l.label).join(', ')], ['How you pay', payLine(q)], ['Founding offer', q.founding ? '30% off setup' : '']])}
 <p style="margin:0 0 24px">${button(link, 'Read and sign')}</p>
 ${small(`After you sign, the same page is where you upload your logo, photos, timetable and prices, see your invoices and review your app. Keep this email: the link is private to you.`)}
 ${sign}`, `Your agreement for ${c.studio}, ready to sign`);
-  return { html, text: `Hi ${firstName(c)},\n\nHere's your agreement for ${c.studio}. Read it, add your studio's details and sign online in a couple of minutes.\n\nWhat you chose: ${q.lines.map((l) => l.label).join(', ')}\nHow you pay: ${payLine(q)}\n\nRead and sign: ${link}\n\nAfter you sign, the same page is where you upload your details, see your invoices and review your app. Keep this email: the link is private to you.\n\nTim\nFounder, taal` };
+  return { html, text: `Hi ${firstName(c)},\n\n${intro}\n\nWhat you chose: ${q.lines.map((l) => l.label).join(', ')}\nHow you pay: ${payLine(q)}\n\nRead and sign: ${link}\n\nAfter you sign, the same page is where you upload your details, see your invoices and review your app. Keep this email: the link is private to you.\n\nTim\nFounder, taal` };
 }
 
 function welcomeEmail(env, c, link) {

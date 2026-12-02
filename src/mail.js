@@ -154,3 +154,9 @@ export async function notify(env, subject, list, link) {
     text: shown.map(([k, v]) => `${k}: ${v}`).join('\n') + (link ? `\n\n${link[1]}: ${link[0]}` : ''),
   });
 }
+
+/** The overview PDF for this kind of business: the trainer and therapist one, or the studio one. */
+export function overviewUrl(env, kind = '') {
+  const site = (env.PUBLIC_URL || 'https://taal.solutions').replace(/\/$/, '');
+  return ['trainer', 'therapist'].includes(kind) ? `${site}/taal-overview-solo.pdf` : env.DECK_URL || `${site}/taal-overview.pdf`;
+}

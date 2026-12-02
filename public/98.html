@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>taal 98</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Everything a taal sales partner needs, on one desktop: both websites, three working demos, the partner proposal and a read me.">
+<meta name="description" content="Everything a taal sales partner needs, on one desktop: both websites, the working demos, the partner proposal, the partner guide and a read me.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="taal 98">
 <meta property="og:description" content="Both websites, three working demos and the partner proposal, on one desktop.">
@@ -360,7 +360,7 @@ var MAX8 = '<svg class="px" viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8
 /* The read me, as data: laid out in columns on a computer, and as label then text on a phone. */
 var RM = [
   ['h','taal 98: read me'],
-  ['p','Best on a laptop or desktop. Double-click (or double-tap) anything to open it. Drag the icons about, drop one on the Recycle Bin and empty it to clear it away, and right-click the desktop for another wallpaper or the screen saver. Log off and Shut down are in the Start menu.'],
+  ['p','Best on a laptop or desktop. Double-click (or double-tap) anything to open it. Drag the icons about, drop one on the Recycle Bin and empty it to clear it away (everything is back next visit), and right-click the desktop for another wallpaper or the screen saver. Log off and Shut down are in the Start menu.'],
   ['s','On the desktop'],
   ['r','Studio website','taal.solutions, for gyms, studios and clubs.'],
   ['r','PT website','taal.solutions/solo, for personal trainers and therapists.'],
@@ -371,6 +371,7 @@ var RM = [
   ['r','Therapist demo','Ana Rose Massage, a sample massage therapist.'],
   ['r','Client journey','From first hello to go-live: what the studio does, what taal does and what happens by itself, with a sample of every document. Press Play or click a step.'],
   ['r','Partner proposal','How it works and what you earn: 20% of every sale, with no cap and no targets.'],
+  ['r','Partner guide','How to pitch taal: what it does, the money over three years, the conversation, and what each competitor costs and what its users say. For you, not for studios.'],
   ['p','Every website and demo opens in its own window. "Phone" and "Desktop" switch the view; "Open" puts it in a new tab to share.'],
   ['s','In the Start menu'],
   ['r','Earnings','Work out what a year of sales would pay you.'],
@@ -429,7 +430,8 @@ var APPS = {
   build: {t:'Build a demo - taal Explorer', short:'Build a demo', i:'build', k:'browser', src:site('/demo'), addr:'https://taal.solutions/demo', w:1180, h:760, view:'desktop'},
   compare: {t:'Compare costs - taal Explorer', short:'Compare costs', i:'compare', k:'browser', src:site('/compare'), addr:'https://taal.solutions/compare', w:1180, h:760, view:'desktop'},
   journey: {t:'Client journey - taal Explorer', short:'Client journey', i:'journey', k:'browser', src:site('/journey'), addr:'https://taal.solutions/journey', w:1180, h:800, view:'desktop'},
-  prop:  {t:'Sales partner proposal.pdf', short:'Proposal.pdf', i:'pdf', k:'pages', pages:['/img/p98/proposal-1.jpg','/img/p98/proposal-2.jpg'], pdf:'/docs/taal-sales-partner-proposal.pdf', w:760, h:860},
+  prop:  {t:'Sales partner proposal.pdf', short:'Proposal.pdf', i:'pdf', k:'pages', label:'Sales partner proposal', earn:1, pages:['/img/p98/proposal-1.jpg','/img/p98/proposal-2.jpg'], pdf:'/docs/taal-sales-partner-proposal.pdf', w:760, h:860},
+  guide: {t:'Partner guide.pdf', short:'Partner guide.pdf', i:'pdf', k:'pages', label:'Partner guide', pages:[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){ return '/img/p98/guide-'+n+'.jpg'; }), pdf:'/docs/taal-partner-guide.pdf', w:760, h:860},
   readme:{t:'Read me.txt - Notepad', short:'Read me.txt', i:'note', k:'note', text:README, w:590, h:440},
   bin:   {t:'Recycle Bin', i:'binfull', k:'bin', w:600, h:360},
   earn:  {t:'Earnings', short:'Earnings', i:'calc', k:'calc', w:440, h:560},
@@ -437,7 +439,7 @@ var APPS = {
   logoff:{t:'Log Off taal 98', i:'key', k:'logoff', w:360, h:170},
   shut:  {t:'Shut Down taal 98', i:'shut', k:'dialog', w:360, h:220}
 };
-var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
+var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
 /* What a sale pays: the price in full, paid once or over 12 or 24 months. A partner earns 20% of it. */
 var EARN = {
   studio: [['Booking system', [1900, 2200, 2460]], ['With their own apps', [2900, 3420, 3760]], ['Apps and a website', [3700, 4400, 4800]]],
@@ -450,6 +452,8 @@ var BIN = [['file','Monthly software fee (forever).inv','Recurring. No end date.
 var desk = document.getElementById('desk'), tasks = document.getElementById('tasks'), store = {};
 try { store = JSON.parse(localStorage.getItem('taal98') || '{}'); } catch(e){}
 function save(){ try { localStorage.setItem('taal98', JSON.stringify(store)); } catch(e){} }
+// The Recycle Bin starts over on every visit: anything dragged in is back on the desktop and the junk is there to empty again.
+delete store.binned; delete store.gone; delete store.binEmpty; save();
 var small = function(){ return window.innerWidth <= 700; };
 document.getElementById('startI').innerHTML = I.start;
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -555,7 +559,7 @@ function frameBody(a, id){
     h += '<div class="status"><div data-st>Opening '+esc(a.addr.replace('https://',''))+'...</div><div>'+esc(a.note || 'taal.solutions')+'</div></div>';
     return h;
   }
-  if (a.k === 'pages') return '<div class="menu" aria-hidden="true"><span>File</span><span>View</span><span>Help</span></div><div class="tool"><a class="btn" href="'+a.pdf+'" download>Download PDF</a><button type="button" class="btn" data-earn>'+I.calc+'Your earnings</button><a class="btn" href="'+a.pdf+'" target="_blank" rel="noopener">'+I.open+'Open</a></div><div class="body"><div class="pages" tabindex="0" aria-label="Proposal pages">'+a.pages.map(function(p, n){ return '<img src="'+p+'" alt="Page '+(n+1)+' of the sales partner proposal" loading="lazy">'; }).join('')+'</div></div><div class="status"><div>'+a.pages.length+' pages</div><div>Sales partner proposal</div></div>';
+  if (a.k === 'pages') return '<div class="menu" aria-hidden="true"><span>File</span><span>View</span><span>Help</span></div><div class="tool"><a class="btn" href="'+a.pdf+'" download>Download PDF</a>'+(a.earn ? '<button type="button" class="btn" data-earn>'+I.calc+'Your earnings</button>' : '')+'<a class="btn" href="'+a.pdf+'" target="_blank" rel="noopener">'+I.open+'Open</a></div><div class="body"><div class="pages" tabindex="0" aria-label="'+esc(a.label)+' pages">'+a.pages.map(function(p, n){ return '<img src="'+p+'" alt="Page '+(n+1)+' of the '+esc(a.label.toLowerCase())+'" loading="lazy">'; }).join('')+'</div></div><div class="status"><div>'+a.pages.length+' pages</div><div>'+esc(a.label)+'</div></div>';
   if (a.k === 'note') return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><div class="body"><textarea class="note" spellcheck="false" readonly aria-label="'+esc(a.t)+'">'+esc(a.text)+'</textarea></div>';
   if (a.k === 'bin'){ var bi = binItems(); return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div><div class="tool"><button type="button" class="btn" data-empty>Empty Recycle Bin</button></div><div class="body"><div class="fold" data-binlist>'+bi.html+'</div></div><div class="status"><div data-bincount>'+bi.n+' object(s)</div><div>What studios leave behind</div></div>'; }
   if (a.k === 'dialog') return '<div class="body dlg"><div class="row">'+I.shut+'<div><p style="margin-bottom:6px">What do you want taal 98 to do?</p><label><input type="radio" name="sd" value="off" checked> Shut down</label><label><input type="radio" name="sd" value="re"> Restart</label></div></div><div class="acts"><button type="button" class="btn" data-ok>OK</button><button type="button" class="btn" data-cancel>Cancel</button></div></div>';
@@ -696,7 +700,7 @@ function wire(id, w){
   if (em) em.onclick = function(){
     var list = w.querySelector('[data-binlist]'), its = list.querySelectorAll('.it');
     Array.prototype.forEach.call(its, function(x, n){ setTimeout(function(){ x.classList.add('gone'); }, n * 90); });
-    // What you dragged in is deleted for good: it leaves the desktop (the Start menu still has it).
+    // What you dragged in leaves the desktop until the next visit (the Start menu still has it).
     setTimeout(function(){ store.binEmpty = true; store.gone = store.gone.concat(store.binned.filter(function(id){ return store.gone.indexOf(id) < 0; })); store.binned = []; save(); refillBin(); setBin(); }, its.length * 90 + 520);
   };
   var ea = w.querySelector('[data-earn]');
@@ -746,7 +750,7 @@ window.addEventListener('blur', function(){ setTimeout(function(){ var f = docum
 var SM = [
   ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
   ['folder','Accessories',[['earn','Earnings'],['saver','taal beats screen saver']]],
-  ['docs','Documents',[['journey','Client journey'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt']]],
+  ['docs','Documents',[['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['readme','Read me.txt']]],
   null,
   ['run','Run...'],
   null,

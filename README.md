@@ -42,6 +42,12 @@ link on the page, so it follows the studio around the site without cookies or st
 saved with any demo they build and passed to Cal.com as `metadata[ref]`, so calls they book carry it too.
 The admin page shows each lead's partner and a count of demos and calls per partner.
 
+Partners have their own desktop at `taal.solutions/98` (kept out of search engines in `robots.txt`): the
+websites, the demos, the partner proposal and the partner guide. The guide (`public/docs/taal-partner-guide.pdf`,
+with its pages in `public/img/p98/guide-N.jpg`) comes from `tools/partner_guide.py`: what taal is, the money over
+one to three years, the conversation, and each competitor's plans, prices and reviews, with the date they were
+checked. Check the competitor prices every few months and rebuild it.
+
 ## Cal.com bookings
 
 Bookings of the "Call with Tim" event reach `POST /api/cal` through a Cal.com webhook (Booking created,

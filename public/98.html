@@ -324,6 +324,8 @@ var I = {
   site: monitor(beats(8,8,A,A)+r(8,18,16,1,'#2C3B38')),
   solo: monitor(r(8,11,2,6,B)+r(10,12,2,4,P)+r(12,13,8,2,P)+r(20,12,2,4,P)+r(22,11,2,6,B)+r(8,18,16,1,'#2C3B38')),
   haven: phone('#2B4A41', r(14,8,4,1,GOLD)+r(13,9,1,1,GOLD)+r(18,9,1,1,GOLD)+r(12,10,1,9,GOLD)+r(19,10,1,9,GOLD)+r(14,12,4,7,'#3E6157')+r(15,6,2,1,GOLD)),
+  sqf: phone('#314467', r(12,9,8,1,'#D3BEA5')+r(12,16,8,1,'#D3BEA5')+r(12,9,1,8,'#D3BEA5')+r(19,9,1,8,'#D3BEA5')+r(15,12,2,2,W)+r(13,18,6,1,'#D3BEA5')),
+  sqr: phone('#314467', r(12,10,2,6,'#D3BEA5')+r(15,8,2,8,'#E06A4E')+r(18,10,2,6,'#D3BEA5')+r(11,17,10,1,'#E06A4E')+r(12,19,8,1,'#D3BEA5')),
   pt: phone('#24365C', r(11,11,2,6,B)+r(13,12,1,4,P)+r(14,13,4,2,P)+r(18,12,1,4,P)+r(19,11,2,6,B)),
   ther: phone('#5E2C4E', r(15,8,2,7,B)+r(13,10,2,5,B)+r(17,10,2,5,B)+r(11,12,2,3,'#C9768F')+r(19,12,2,3,'#C9768F')+r(12,15,8,1,B)+r(13,16,6,1,'#C9768F')+r(15,18,2,3,A)),
   pdf: px(32,32, r(6,2,16,28,W)+r(22,8,4,22,W)+r(22,2,1,6,K)+r(22,7,5,1,K)+r(23,3,1,1,K)+r(24,4,1,1,K)+r(25,5,1,1,K)+r(26,6,1,1,K)+r(5,2,1,28,K)+r(6,1,16,1,K)+r(26,8,1,22,K)+r(6,30,20,1,K)+r(9,6,2,5,S)+r(12,8,2,3,G)+r(15,9,3,1,G)+r(15,8,1,3,G)+r(17,8,1,3,G)+r(19,8,2,3,G)+r(3,18,19,8,S)+r(5,20,2,4,W)+r(7,20,2,2,W)+r(10,20,2,4,W)+r(12,20,1,1,W)+r(12,23,1,1,W)+r(13,21,1,2,W)+r(15,20,2,4,W)+r(17,20,3,1,W)+r(17,22,2,1,W)),
@@ -362,6 +364,8 @@ var RM = [
   ['r','Studio website','taal.solutions, for gyms, studios and clubs.'],
   ['r','PT website','taal.solutions/solo, for personal trainers and therapists.'],
   ['r','Haven demo','A sample wellness studio. Use the bar at the top to be a client, a coach or the owner.'],
+  ['r','SQ Fitness','A real gym at Battersea Reach: classes, open gym, PT and recovery, with Bronze, Silver, Gold and Platinum memberships you can customise. Switch tiers in the bar at the top.'],
+  ['r','SQ Recovery','The same gym\'s recovery on its own: sauna, massage and the chair, priced by membership tier.'],
   ['r','PT demo','Sam Lee PT, a sample personal trainer.'],
   ['r','Therapist demo','Ana Rose Massage, a sample massage therapist.'],
   ['r','Partner proposal','How it works and what you earn: 20% of every sale, with no cap and no targets.'],
@@ -416,6 +420,8 @@ var APPS = {
   site:  {t:'Studio website - taal Explorer', short:'Studio website', i:'site', k:'browser', src:site('/'), addr:'https://taal.solutions', w:1180, h:760, view:'desktop'},
   solo:  {t:'PT website - taal Explorer', short:'PT website', i:'solo', k:'browser', src:site('/solo'), addr:'https://taal.solutions/solo', w:1180, h:760, view:'desktop'},
   haven: {t:'Haven demo - taal Explorer', short:'Haven demo', i:'haven', k:'browser', src:APP+'/?s=haven', addr:'https://app.taal.solutions/?s=haven', w:900, h:800, view:'phone', note:'Haven, a sample wellness studio'},
+  sqf:   {t:'SQ Fitness - taal Explorer', short:'SQ Fitness', i:'sqf', k:'browser', src:APP+'/?s=sq-fitness', addr:'https://app.taal.solutions/?s=sq-fitness', w:900, h:800, view:'phone', note:'SQ Fitness, Battersea Reach: classes, open gym, PT and recovery'},
+  sqr:   {t:'SQ Recovery - taal Explorer', short:'SQ Recovery', i:'sqr', k:'browser', src:APP+'/?s=sq-recovery', addr:'https://app.taal.solutions/?s=sq-recovery', w:900, h:800, view:'phone', note:'SQ Recovery: sauna, massage and the massage chair'},
   pt:    {t:'PT demo - taal Explorer', short:'PT demo', i:'pt', k:'browser', src:APP+'/?s=sam-lee-pt', addr:'https://app.taal.solutions/?s=sam-lee-pt', w:900, h:800, view:'phone', note:'Sam Lee PT, a sample personal trainer'},
   ther:  {t:'Therapist demo - taal Explorer', short:'Therapist demo', i:'ther', k:'browser', src:APP+'/?s=ana-rose', addr:'https://app.taal.solutions/?s=ana-rose', w:900, h:800, view:'phone', note:'Ana Rose Massage, a sample therapist'},
   build: {t:'Build a demo - taal Explorer', short:'Build a demo', i:'build', k:'browser', src:site('/demo'), addr:'https://taal.solutions/demo', w:1180, h:760, view:'desktop'},
@@ -428,7 +434,7 @@ var APPS = {
   logoff:{t:'Log Off taal 98', i:'key', k:'logoff', w:360, h:170},
   shut:  {t:'Shut Down taal 98', i:'shut', k:'dialog', w:360, h:220}
 };
-var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['pt','PT demo'],['ther','Therapist demo'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
+var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
 /* What a sale pays: the price in full, paid once or over 12 or 24 months. A partner earns 20% of it. */
 var EARN = {
   studio: [['Booking system', [1900, 2200, 2460]], ['With their own apps', [2900, 3420, 3760]], ['Apps and a website', [3700, 4400, 4800]]],
@@ -735,7 +741,7 @@ window.addEventListener('blur', function(){ setTimeout(function(){ var f = docum
 
 /* ── Start menu ── */
 var SM = [
-  ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
+  ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness'],['sqr','SQ Recovery'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
   ['folder','Accessories',[['earn','Earnings'],['saver','taal beats screen saver']]],
   ['docs','Documents',[['prop','Sales partner proposal.pdf'],['readme','Read me.txt']]],
   null,

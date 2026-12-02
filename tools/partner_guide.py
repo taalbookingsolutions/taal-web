@@ -33,7 +33,7 @@ BIG = [
   dict(
     name='Mindbody', who='The biggest name in studio software, with a consumer app where people find classes near them. Common with yoga, Pilates, barre, wellness studios and spas.',
     tiers=[('Starter', '£89 a month per location', 'Not available; a listing in the Mindbody app'), ('Accelerate', 'By quote (US reports $259 to $289)', 'Add-on (reported $199 to $299)'), ('Ultimate', 'By quote (US reports about $499)', 'Add-on (reported $199 to $299)'), ('Ultimate Plus', 'By quote (US reports $699 and up)', 'Included')],
-    notes=['12 to 24 month contracts that renew unless notice is given 30 days before the end. Only Starter has a UK price; US figures are user reports.', 'On top: 20% of a new client’s first purchase via the Mindbody app (capped at £30), card fees near 3.5% and a reported $499 to export data on leaving.'],
+    notes=['12 to 24 month contracts that renew unless notice is given 30 days before the end. Only Starter has a UK price.', 'On top: 20% of a new client’s first purchase via the Mindbody app (capped at £30), card fees near 3.5% and a reported $499 to export data on leaving.'],
     pains=['Locked in: terms renew automatically; one owner who cancelled after a year was signed up for another. (Trustpilot)',
            'Prices that jump at renewal: one package more than doubled. (Capterra)',
            'Outages: a full outage on 2 June 2026 and a payments fault that ran almost three days in October 2026. (Mindbody status page, StatusGator)',

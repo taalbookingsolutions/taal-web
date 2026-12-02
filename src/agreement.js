@@ -7,7 +7,7 @@
 import { esc } from './mail.js';
 import { ITEMS, SOLO_ITEMS, SOLO_CARE, quote, gbp, payLine, CARE } from './prices.js';
 
-export const VERSION = 'December 2026';
+export const VERSION = '2 December 2026';
 
 const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 
@@ -90,7 +90,7 @@ ${buying}
 <li>Fixing anything that stops working as described.</li>
 <li>Email help on weekdays, normally answered within one working day.</li>
 <li>Keeping your store apps up to date when Apple or Google require it.</li>
-<li>Small changes when your studio changes: new class types, prices, booking rules, wording and settings, up to two hours of work a month.</li>
+<li>Small changes when your studio changes: new class types, prices, booking rules, wording and settings, up to two hours of work a month. Unused time doesn't carry over to later months.</li>
 </ul>
 <p>Bigger changes, such as new features, design changes, extra integrations or work on your own accounts beyond the above, get a fixed quote before we start, and you only pay if you agree. If we ever can't look after it, you get the source code so any developer can (see The software).</p>
 

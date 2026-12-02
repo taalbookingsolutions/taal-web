@@ -157,12 +157,23 @@ body.branded section.card > h2::before { background:var(--green); }
 footer .sig { display:inline-flex; align-items:center; gap:8px; }
 footer .sig svg { width:16px; height:16px; }
 @media (prefers-reduced-motion: reduce) { .beat *, .tala-loop *, .track li.now::before, section.card > h2::before { animation:none !important; } }
+
+/* taal's own colours: the opening as a green band, as on the website's closing section */
+.logo > span { display:grid; line-height:1.05; }
+.logo .role { font:600 12px 'Funnel Sans', sans-serif; letter-spacing:.01em; color:var(--mute); }
+.hello { background:var(--green); color:var(--paper); border-radius:24px; padding:34px 30px 28px; margin-top:4px; position:relative; overflow:hidden; }
+.hello .next { color:#D3E3DA; }
+.hello .link code { background:rgb(242 243 238 / .14); color:var(--paper); }
+.hello .btn.ghost { color:var(--paper); box-shadow:inset 0 0 0 1.5px rgb(242 243 238 / .7); }
+.hello .btn.ghost:hover { background:rgb(242 243 238 / .12); }
+.hello .hint { color:#D3E3DA; }
+@media (max-width:760px) { .hello { padding:26px 20px 22px; border-radius:20px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="/" aria-label="taal"><svg class="beat" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>taal</a>
+    <a class="logo" href="/" aria-label="taal"><svg class="beat" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><span>taal<small class="role">Sales partner</small></span></a>
     <p class="help" id="help"></p>
   </header>
   <main id="app"><div class="loading" role="status"><svg class="tala-loop" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><span>Loading your page…</span></div></main>

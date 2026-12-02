@@ -13,7 +13,16 @@
 * { box-sizing:border-box; }
 body { margin:0; background:var(--paper); color:var(--ink); font-family:'Funnel Sans', system-ui, sans-serif; font-size:16px; line-height:1.5; }
 main { max-width:1140px; margin:0 auto; padding:28px 20px 80px; }
-h1 { font-family:'Funnel Display', sans-serif; font-size:34px; letter-spacing:-0.02em; margin:0; }
+h1 { font-family:'Funnel Display', sans-serif; font-size:34px; letter-spacing:-0.02em; margin:0; display:flex; align-items:center; gap:12px; }
+h1 .brand { display:inline-flex; align-items:center; gap:9px; color:var(--ink); text-decoration:none; letter-spacing:-0.04em; }
+h1 .who { font:600 13px 'Funnel Sans', sans-serif; letter-spacing:.02em; color:var(--paper); background:var(--green); border-radius:999px; padding:5px 11px; }
+.signin { background:#fff; border-radius:22px; padding:40px 28px; max-width:460px; margin:40px auto; display:grid; justify-items:center; text-align:center; gap:8px; }
+.signin h2 { margin:10px 0 0; }
+.signin .actions { width:100%; justify-content:center; margin-top:8px; }
+.signin input { flex:1 1 200px; }
+/* each panel's heading on a short red sam line, as on the website */
+.panel > h2:first-child::before, .panel > .calls-head:first-child > h2::before { content:''; display:block; width:26px; height:3px; border-radius:2px; background:var(--seal); margin:0 0 10px; }
+.branded .panel > h2:first-child::before, .branded .panel > .calls-head:first-child > h2::before { background:var(--green); }
 h2 { font-family:'Funnel Display', sans-serif; font-size:24px; letter-spacing:-0.02em; margin:0 0 12px; }
 h3 { font-family:'Funnel Display', sans-serif; font-size:17px; margin:20px 0 8px; }
 a { color:var(--green); }
@@ -168,7 +177,7 @@ label.rq { cursor:pointer; }
 /* Phones: every tab in view in two rows, tables as stacked cards with their column names, tighter margins */
 @media (max-width:700px) {
   main { padding:16px 12px 64px; }
-  h1 { font-size:26px; }
+  h1 { font-size:26px; } h1 .brand svg { width:24px; height:24px; }
   .bar { margin-bottom:12px; }
   .tabs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; width:100%; }
   .tabs button { padding:9px 4px; font-size:14px; line-height:1.2; text-align:center; white-space:normal; min-height:40px; }
@@ -194,12 +203,29 @@ label.rq { cursor:pointer; }
   .feed > div .tag { grid-column:2; grid-row:1; justify-self:end; }
   .needs { grid-template-columns:1fr 1fr; }
 }
+
+/* ---------- taal brand: the mark keeps time (teentaal, X 2 0 3) ---------- */
+svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:center; }
+@keyframes tClap { 0%,100% { transform:scaleY(1); } 35% { transform:scaleY(1.32); } }
+@keyframes tSam { 0%,100% { transform:scaleY(1); } 35% { transform:scaleY(1.16); } }
+@keyframes tWave { 0%,100% { transform:scale(1); opacity:1; } 35% { transform:scale(1.45); opacity:.3; } }
+@keyframes lClap { 0%,100% { transform:scaleY(1); } 6% { transform:scaleY(1.32); } 16% { transform:scaleY(1); } }
+@keyframes lSam { 0%,100% { transform:scaleY(1); } 6% { transform:scaleY(1.16); } 16% { transform:scaleY(1); } }
+@keyframes lWave { 0%,100% { transform:scale(1); opacity:1; } 6% { transform:scale(1.45); opacity:.3; } 18% { transform:scale(1); opacity:1; } }
+.beat .ts { animation:tSam .45s ease-out .35s both; } .beat .t2 { animation:tClap .45s ease-out .7s both; }
+.beat .tk { animation:tWave .5s ease-out 1.05s both; } .beat .t3 { animation:tClap .45s ease-out 1.4s both; }
+.brand:hover .ts { animation:lSam 1.8s ease-out both; } .brand:hover .t2 { animation:lClap 1.8s ease-out .35s both; }
+.brand:hover .tk { animation:lWave 1.8s ease-out .7s both; } .brand:hover .t3 { animation:lClap 1.8s ease-out 1.05s both; }
+.tala-loop { --cycle:2.4s; }
+.tala-loop .ts { animation:lSam var(--cycle) ease-out infinite; } .tala-loop .t2 { animation:lClap var(--cycle) ease-out calc(var(--cycle) / 4) infinite; }
+.tala-loop .tk { animation:lWave var(--cycle) ease-out calc(var(--cycle) / 2) infinite; } .tala-loop .t3 { animation:lClap var(--cycle) ease-out calc(var(--cycle) * .75) infinite; }
+@media (prefers-reduced-motion: reduce) { .beat *, .tala-loop *, .brand:hover * { animation:none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="bar"><h1>taal admin</h1><div class="tabs" id="tabs" hidden><button id="tActivity" aria-pressed="false">Activity</button><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tCal" aria-pressed="false">Calendar</button><button id="tClients" aria-pressed="false">Clients</button><button id="tPartners" aria-pressed="false">Partners</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
-  <form id="login"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"> <button>Sign in</button><p class="msg" id="msg"></p></form>
+  <div class="bar"><h1><a class="brand" href="/" aria-label="taal, the website"><svg class="beat" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><span>taal</span></a><span class="who">admin</span></h1><div class="tabs" id="tabs" hidden><button id="tActivity" aria-pressed="false">Activity</button><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tCal" aria-pressed="false">Calendar</button><button id="tClients" aria-pressed="false">Clients</button><button id="tPartners" aria-pressed="false">Partners</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
+  <form id="login"><div class="signin"><svg class="tala-loop" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><h2>Sign in to taal admin</h2><p class="mute">Your leads, calls, clients and partners, in one place.</p><div class="actions"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"> <button class="green">Sign in</button></div><p class="msg" id="msg"></p></div></form>
   <div id="view"></div>
 </main>
 <script src="/js/brand-theme.js"></script>

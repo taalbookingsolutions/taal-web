@@ -15,6 +15,8 @@ export function esc(s) {
 }
 
 /** The shared frame. `site` is the public address, for the logo; `preheader` is the line inboxes show. */
+import { logEmail } from './messages.js';
+
 export function layout(inner, { site = 'https://taal.solutions', preheader = '', company = '', address = '' } = {}) {
   const logo = `${site.replace(/\/$/, '')}/img/email-logo.png`;
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>taal</title></head>
@@ -136,6 +138,8 @@ export async function sendEmail(env, { to, subject, html, text, replyTo, attachm
       }),
     });
     if (!res.ok) console.error('resend', res.status, await res.text());
+    // Every email to a studio goes in its history in admin (src/messages.js).
+    if (res.ok) await logEmail(env, to, subject).catch(() => {});
     return res.ok;
   } catch (err) {
     console.error('resend', err);

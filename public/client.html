@@ -53,6 +53,10 @@ header.top { display:flex; justify-content:space-between; align-items:center; ga
 .path li.done span { color:var(--mute); }
 .path li small { color:var(--mute); font-size:13px; white-space:nowrap; }
 .app-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+.thread { display:grid; gap:8px; max-height:360px; overflow:auto; margin:0 0 14px; }
+.thread .m { padding:10px 14px; border-radius:14px; background:var(--paper); max-width:85%; white-space:pre-wrap; }
+.thread .m.you { background:var(--tint); justify-self:end; }
+.thread .m small { display:block; color:var(--mute); font-size:12.5px; margin-bottom:2px; }
 @media (max-width:760px) { .track.j { grid-template-columns:repeat(3, 1fr); row-gap:14px; } .where { grid-template-columns:1fr; } }
 
 /* sections */
@@ -300,6 +304,28 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
     if (!o) return '';
     return `<section class="card" id="overview"><h2>Your overview <span class="chip">From your call</span></h2><p class="lede">Made for ${esc(c.studio || 'you')} after your call: what we talked about, how your app would work and what it costs. Save it as a PDF from the page.</p><a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Open your overview</a></section>`;
   }
+  // Messages with taal: theirs on the right, ours on the left. We're emailed when they write.
+  function messagesHtml() {
+    return `<section class="card" id="messages"><h2>Messages</h2><p class="lede">Anything to ask or tell us. We reply here and by email.</p>
+      <div class="thread" id="thread"><p class="hint">Loading…</p></div>
+      <textarea id="msgText" placeholder="Write to us" aria-label="Your message"></textarea>
+      <p style="margin-top:10px"><button class="btn small" type="button" id="msgSend">Send</button></p><p class="msg" id="msgMsg" role="status"></p></section>`;
+  }
+  async function wireMessages() {
+    const box = $('#thread'); if (!box) return;
+    const draw = (list) => {
+      box.innerHTML = list.length ? list.map(m => `<div class="m ${m.from === 'them' ? 'you' : ''}"><small>${m.from === 'them' ? 'You' : 'taal'}, ${esc(new Date(m.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small>${esc(m.text)}</div>`).join('') : '<p class="hint">No messages yet.</p>';
+      box.scrollTop = box.scrollHeight;
+    };
+    try { draw((await api('messages')).messages); } catch (e) { box.innerHTML = ''; }
+    $('#msgSend').onclick = async () => {
+      const text = $('#msgText').value.trim(); if (!text) return;
+      $('#msgSend').disabled = true;
+      try { const r = await api('messages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); $('#msgText').value = ''; draw(r.messages); $('#msgMsg').textContent = 'Sent. We\u2019ll reply soon.'; }
+      catch (e) { $('#msgMsg').textContent = e.message; }
+      $('#msgSend').disabled = false;
+    };
+  }
   function renderLead() {
     const c = C;
     const first = (c.name || '').split(' ')[0];
@@ -308,7 +334,8 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       : c.demo && c.demo.live ? 'Try your demo, then book a short call when you’re ready.' : 'Build a demo of your own app, then book a short call.';
     $('#app').innerHTML = `<div class="hello"><h1>${first ? 'Hi ' + esc(first) : esc(c.studio || 'Welcome')}</h1>
         <p class="next">${c.studio ? `<b>${esc(c.studio)}.</b> ` : ''}${esc(next)}</p>${trackHtml(c)}</div>
-      ${whereHtml(c)}${overviewHtml(c)}${appHtml(c)}${callHtml(c)}`;
+      ${whereHtml(c)}${overviewHtml(c)}${appHtml(c)}${callHtml(c)}${messagesHtml()}`;
+    wireMessages();
   }
 
   function render() {
@@ -345,8 +372,10 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       ${accountsCard()}
       ${reviewCard()}
       ${membersCard()}
-      ${stage === 'live' ? `<section class="card" id="live"><h2>You're live</h2><p class="lede">Since ${esc(date(c.live_at))}. Your 12 months of updates and support run until ${esc(date(new Date(new Date(c.live_at).setFullYear(new Date(c.live_at).getFullYear() + 1))))}.</p></section>` : ''}`;
+      ${stage === 'live' ? `<section class="card" id="live"><h2>You're live</h2><p class="lede">Since ${esc(date(c.live_at))}. Your 12 months of updates and support run until ${esc(date(new Date(new Date(c.live_at).setFullYear(new Date(c.live_at).getFullYear() + 1))))}.</p></section>` : ''}
+      ${messagesHtml()}`;
     wire();
+    wireMessages();
   }
 
   /* ---------- Agreement ---------- */

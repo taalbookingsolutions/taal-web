@@ -22,6 +22,7 @@ import { count, pruneVisits, visitsApi } from './visits.js';
 import { checkUptime } from './uptime.js';
 import { callDesk } from './calldesk.js';
 import { overviewRoutes } from './overview.js';
+import { threadRoutes } from './messages.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -96,7 +97,7 @@ async function handle(request, env) {
     // The overview made for one studio after a call: taal.solutions/overview/<token>.
     if (url.pathname.startsWith('/overview/')) { const ov = await overviewRoutes(request, env, url); if (ov) return ov; }
     if (url.pathname.startsWith('/api/')) {
-      const res = (await callDesk(request, env, url)) || (await overviewRoutes(request, env, url)) || (await clients(request, env, url)) || (await demos(request, env, url));
+      const res = (await callDesk(request, env, url)) || (await overviewRoutes(request, env, url)) || (await threadRoutes(request, env, url)) || (await clients(request, env, url)) || (await demos(request, env, url));
       if (res) return res;
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);

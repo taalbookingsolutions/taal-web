@@ -39,6 +39,7 @@
  */
 import { callLink } from './demos.js';
 import { journeyByToken, journeyToken, journeyView } from './journey.js';
+import { messagesFor, addMessage, underLimit } from './messages.js';
 import { agreementHtml, AGREEMENT_CSS, VERSION } from './agreement.js';
 import { quote, gbp, payLine, PLANS, cleanOrder } from './prices.js';
 import { esc, frame, button, p, small, heading, sign, steps, rows, sendEmail, notify, overviewUrl } from './mail.js';
@@ -118,6 +119,12 @@ ${AGREEMENT_CSS}
 async function portal(request, env, url, token, rest) {
   const c = await byToken(env, token);
   const method = request.method;
+  if (rest === 'messages') {
+    // Their messages with you, before and after an agreement alike.
+    const who = c || (await journeyByToken(env, token));
+    if (!who) return json({ error: 'Not found' }, 404);
+    return thread(request, env, who, c ? portalUrl(env, c) : `${origin(env)}/client/${token}`);
+  }
   if (!c) {
     // Before an agreement: their demo, their call and what comes next.
     const j = rest === '' && method === 'GET' ? await journeyByToken(env, token) : null;
@@ -146,6 +153,20 @@ async function portal(request, env, url, token, rest) {
   if (rest === 'approve' && method === 'POST') return approve(env, c);
   if (rest === 'request' && method === 'POST') return changeRequest(request, env, c);
   return json({ error: 'Not found' }, 404);
+}
+
+/** Their side of the messages: read them, or write one (you're emailed). */
+async function thread(request, env, who, pageUrl) {
+  if (request.method === 'GET') return json({ messages: await messagesFor(env, who.email) });
+  if (request.method !== 'POST') return json({ error: 'Not found' }, 404);
+  const b = await request.json().catch(() => ({}));
+  const text = String(b.text || '').trim();
+  if (!text) fail(400, 'Write your message first.');
+  if (!(await underLimit(env, who.email))) fail(429, "That's a lot of messages today. Email us instead and we'll reply.");
+  const messages = await addMessage(env, who.email, 'them', text);
+  await notify(env, `Message from ${who.studio || who.name || who.email}`, [['From', `${who.name || ''} <${who.email}>`], ['Studio', who.studio], ['Message', text.slice(0, 1500)]],
+    [`${origin(env)}/admin${who.id ? `#client=${who.id}` : '#leads'}`, 'Reply in admin']);
+  return json({ ok: true, messages });
 }
 
 /** What the studio sees: everything except your notes and the audit details. */

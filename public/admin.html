@@ -58,6 +58,11 @@ dl.kv dd { margin:0; white-space:pre-wrap; word-break:break-word; }
 pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5px; max-height:360px; overflow:auto; white-space:pre-wrap; }
 .msg { color:#9B2C1F; margin-top:10px; min-height:1em; }
 .msg.ok { color:var(--green); }
+.thread { display:grid; gap:8px; max-height:340px; overflow:auto; margin:0 0 10px; }
+.thread .m { padding:9px 12px; border-radius:12px; background:var(--paper); max-width:88%; white-space:pre-wrap; font-size:15px; }
+.thread .m.taal { background:#E3EFEC; justify-self:end; }
+.thread .m small { display:block; color:var(--mute); font-size:12px; margin-bottom:2px; }
+.thread .e { font-size:13px; color:var(--mute); padding-left:4px; }
 .hours { display:grid; gap:8px; max-width:520px; }
 .hours .h { display:grid; grid-template-columns:130px 1fr 1fr; gap:10px; align-items:center; }
 .hours .h input[type=time] { width:100%; min-width:0; }
@@ -154,6 +159,9 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     $('lClosed').onchange = () => upd({ closed: $('lClosed').checked });
     $('lOffer').onclick = () => showNew(x);
     $('lTail').onclick = () => tailored(row, x);
+    const tp = document.createElement('div'); tp.className = 'panel'; tp.style.marginTop = '14px';
+    row.querySelector('td').append(tp);
+    threadPanel(tp, { email: x.email, name: x.name });
   }
 
   /* ---------- Calls: your diary, hours and days off (taal's own booking app) ---------- */
@@ -209,6 +217,28 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
       if (!confirm('Cancel this call? They’re emailed to say it’s cancelled.')) return;
       try { await post('calls/' + encodeURIComponent(b.dataset.cancel) + '/cancel', {}); showCalls(); } catch (e) { say('cMsg', e.message); }
     });
+  }
+
+  /* ---------- Messages with them, and every email they've been sent ---------- */
+  async function threadPanel(el, who) {
+    if (!el || !who.email) return;
+    el.innerHTML = '<h3 style="margin-top:0">Messages and emails</h3><p class="mute">Loading…</p>';
+    const draw = (d) => {
+      const items = [...d.messages.map(m => ({ ...m, k: 'm' })), ...d.emails.map(e => ({ ...e, k: 'e' }))].sort((a, b) => a.at.localeCompare(b.at));
+      el.innerHTML = `<h3 style="margin-top:0">Messages and emails</h3>
+        <div class="thread">${items.length ? items.map(i => i.k === 'm'
+          ? `<div class="m ${i.from === 'taal' ? 'taal' : ''}"><small>${i.from === 'taal' ? 'You' : esc(who.name || 'Them')}, ${esc(when(i.at))}</small>${esc(i.text)}</div>`
+          : `<div class="e">Email sent ${esc(when(i.at))}: ${esc(i.subject)}</div>`).join('') : '<p class="mute">Nothing yet.</p>'}</div>
+        <textarea class="tw" placeholder="Write to ${esc((who.name || '').split(' ')[0] || 'them')}. They're emailed, and it shows on their taal page."></textarea>
+        <div class="actions"><button class="green tsend">Send</button></div><p class="msg tm"></p>`;
+      const t = el.querySelector('.thread'); t.scrollTop = t.scrollHeight;
+      el.querySelector('.tsend').onclick = async () => {
+        const text = el.querySelector('.tw').value.trim();
+        if (!text) return;
+        try { draw(await post('thread', { email: who.email, name: who.name, page: who.page, text })); } catch (e) { el.querySelector('.tm').textContent = e.message; }
+      };
+    };
+    try { draw(await req('thread?email=' + encodeURIComponent(who.email))); } catch (e) { el.innerHTML = `<p class="msg">${esc(e.message)}</p>`; }
   }
 
   /* ---------- The overview made for them after a call ---------- */
@@ -386,10 +416,12 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
         ${c.demo ? `<div class="panel"><h3 style="margin-top:0">Demo</h3><p style="margin:0 0 8px"><a href="${esc(c.demo.member_url)}" target="_blank" rel="noopener">App</a> &nbsp; <a href="${esc(c.demo.admin_url)}" target="_blank" rel="noopener">Back office</a> <span class="mute">${esc(c.demo.slug)}</span></p>${c.review_sent ? `<p class="mute" style="margin:0">Review sent ${when(c.review_sent)}${c.approved ? `; approved ${when(c.approved.at)}` : ''}</p>` : ''}</div>` : ''}
         <div class="panel"><h3 style="margin-top:0">Use a different demo</h3><p class="mute" style="margin:0 0 8px">If you've changed one by hand, paste its address ending to review that one.</p><div class="actions"><input id="slug" placeholder="flow-yoga-k3x9p"><button class="ghost" id="aSlug">Use it</button></div></div>
         ${(c.requests || []).length ? `<div class="panel"><h3 style="margin-top:0">Change requests</h3>${c.requests.slice().reverse().map(r => `<p style="margin:0 0 10px;white-space:pre-wrap"><span class="mute">${when(r.at)}</span><br>${esc(r.text)}</p>`).join('')}</div>` : ''}
+        <div class="panel" id="thr"></div>
         <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
         <div class="panel"><h3 style="margin-top:0">History</h3><div class="log">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
       </div></div>`;
       const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+      threadPanel($('thr'), { email: c.email, name: c.name, page: c.portal_url });
       on('back', e => { e.preventDefault(); showClients(); });
       on('copy', () => navigator.clipboard.writeText(c.portal_url).then(() => { $('cMsg').textContent = 'Portal link copied.'; }));
       on('aResend', () => act({ do: 'resend' }, 'Agreement emailed again.'));

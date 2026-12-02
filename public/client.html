@@ -83,6 +83,18 @@ body.branded .where { margin-top:18px; }
 .path.pay li span small { color:var(--mute); font-size:13.5px; }
 h3.sub { font-size:17px; margin:4px 0 0; }
 
+.mcheck { background:var(--paper); border-radius:14px; padding:14px 16px; margin-top:8px; font-size:15px; color:var(--ink); }
+.mcheck p { margin:0 0 6px; }
+.mcheck .warn { color:#8A2A1E; }
+.mcols { width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; background:#fff; border-radius:10px; overflow:hidden; }
+.mcols th, .mcols td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--rule); }
+.mcols th { font-size:12.5px; color:var(--mute); font-weight:600; }
+.mcols tr.off td { color:var(--mute); }
+.mcols input { width:18px; height:18px; accent-color:var(--green); }
+.mcheck .missing-list { margin:6px 0 0; padding-left:18px; font-size:14px; }
+.mcheck .row-btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+@media (max-width:600px) { .mcols .hide-sm { display:none; } }
+
 /* sections */
 section.card { background:#fff; border-radius:22px; padding:28px 28px 26px; margin:18px 0; }
 .card > h2 { font-size:26px; margin-bottom:6px; }
@@ -241,6 +253,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
   <footer>This page is private to you: don't share the link. taal, studio software made in London.</footer>
 </div>
 <script src="/js/brand-theme.js"></script>
+<script src="/js/member-check.js"></script>
 <script>
   // A trainer or therapist signs for their business, not a studio.
   const biz = () => (typeof C !== 'undefined' && C && C.order && C.order.tier === 'solo' ? 'business' : 'studio');
@@ -575,7 +588,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       ? `<div class="file"><img src="/api/client/${token}/files/${f.id}" alt="" loading="lazy"><span>${esc(f.name)}</span><button type="button" class="x" data-rm="${f.id}" aria-label="Remove ${esc(f.name)}">×</button></div>`
       : `<div class="file doc-file"><span>${esc(f.name)}</span><button type="button" class="x" data-rm="${f.id}" aria-label="Remove ${esc(f.name)}">×</button></div>`).join('');
     const accept = section === 'members' ? '.csv,.xlsx,.xls,.txt' : section === 'fonts' ? '.otf,.ttf,.woff,.woff2,.zip' : section === 'other' ? '' : 'image/*,.heic,.svg';
-    return `${tiles ? `<div class="files">${tiles}</div>` : ''}<label class="drop" data-drop="${section}"><input type="file" ${many || section === 'other' || section === 'fonts' ? 'multiple' : ''} ${accept ? `accept="${accept}"` : ''} data-file="${section}"><b>Choose ${many ? 'files' : 'a file'}</b> or drop ${many ? 'them' : 'it'} here<br><small>${esc(hint)}</small></label><p class="up" data-up="${section}"></p>`;
+    return `${tiles ? `<div class="files">${tiles}</div>` : ''}<label class="drop" data-drop="${section}"><input type="file" ${many || section === 'other' || section === 'fonts' ? 'multiple' : ''} ${accept ? `accept="${accept}"` : ''} data-file="${section}"><b>Choose ${many ? 'files' : 'a file'}</b> or drop ${many ? 'them' : 'it'} here<br><small>${esc(hint)}</small></label><div class="up" data-up="${section}" role="status"></div>`;
   }
 
   function rowHtml(k, r, i) {
@@ -728,11 +741,11 @@ ${c.studio}`;
       });
     }
     // uploads
-    $$('[data-file]').forEach(inp => inp.addEventListener('change', () => uploadFiles(inp.dataset.file, [...inp.files])));
+    $$('[data-file]').forEach(inp => inp.addEventListener('change', () => (inp.dataset.file === 'members' && inp.files[0] ? checkMembers(inp.files[0]) : uploadFiles(inp.dataset.file, [...inp.files]))));
     $$('[data-drop]').forEach(z => {
       z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
       z.addEventListener('dragleave', () => z.classList.remove('over'));
-      z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); uploadFiles(z.dataset.drop, [...e.dataTransfer.files]); });
+      z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); const f = [...e.dataTransfer.files]; if (z.dataset.drop === 'members' && f[0]) checkMembers(f[0]); else uploadFiles(z.dataset.drop, f); });
     });
     showMissing();
     $('#submitBrief').addEventListener('click', async () => {
@@ -821,6 +834,40 @@ ${c.studio}`;
       const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
       return blob ? new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + '.jpg', { type: 'image/jpeg' }) : file;
     } catch { return file; }
+  }
+
+
+  /* ---------- Their member export, checked on their own device before it's sent ---------- */
+  async function checkMembers(file) {
+    const box = $('[data-up="members"]');
+    if (!window.memberCheck) return uploadFiles('members', [file]);
+    box.innerHTML = 'Checking it on your device…';
+    let rows, a;
+    try { rows = await window.memberCheck.read(file); a = window.memberCheck.analyse(rows); }
+    catch (e) { box.textContent = e.message || "We couldn't read that file. Save it as CSV or Excel and try again."; return; }
+    if (a.error) { box.textContent = a.error; return; }
+    const draw = () => {
+      const kept = a.cols.filter(c => c.keep).length;
+      const why = c => c.secret ? 'Left out: looks like card, bank or login details, which never move' : c.health ? 'Left out: health details. Members tell you these themselves in the new app' : c.empty ? 'Empty' : c.label ? `Read as ${c.label.toLowerCase()}` : 'Kept as it is';
+      box.innerHTML = `<div class="mcheck">
+        <p><b>Checked on your device. Nothing has been sent yet.</b></p>
+        <p>${a.members} member${a.members === 1 ? '' : 's'}, ${a.withEmail} with their own email address. ${kept} of ${a.cols.length} columns will be sent.</p>
+        ${a.warnings.map(w => `<p class="warn">${esc(w)}</p>`).join('')}
+        <table class="mcols"><thead><tr><th scope="col">Send</th><th scope="col">Column</th><th scope="col">What it is</th><th scope="col" class="hide-sm">Example</th></tr></thead><tbody>
+        ${a.cols.map(c => `<tr class="${c.keep ? '' : 'off'}"><td><input type="checkbox" data-col="${c.i}" ${c.keep ? 'checked' : ''} ${c.secret || c.health || c.empty ? 'disabled' : ''} aria-label="Send ${esc(c.header)}"></td><td>${esc(c.header)}</td><td>${esc(why(c))}</td><td class="hide-sm">${c.secret || c.health ? '' : esc(c.sample[0] || '')}</td></tr>`).join('')}
+        </tbody></table>
+        ${a.issues.length ? `<p style="margin-top:12px"><b>${a.issues.length} row${a.issues.length === 1 ? '' : 's'} to look at.</b> They don't stop the move: fix them in your old system and export again, or send it as it is and we'll sort them out with you.</p>
+          <ul class="missing-list">${a.issues.slice(0, 15).map(x => `<li>Row ${x.line}, ${esc(x.who)}: ${esc(x.what)}</li>`).join('')}${a.issues.length > 15 ? `<li>and ${a.issues.length - 15} more</li>` : ''}</ul>` : '<p class="ok" style="margin-top:12px">Every row looks right.</p>'}
+        <div class="row-btns"><button type="button" class="btn small" id="mSend">Send the checked list</button><button type="button" class="btn small ghost" id="mAgain">Choose another file</button></div></div>`;
+      $$('[data-col]', box).forEach(cb => cb.onchange = () => { a.cols[+cb.dataset.col].keep = cb.checked; draw(); });
+      $('#mAgain').onclick = () => { box.innerHTML = ''; const inp = $('[data-file="members"]'); inp.value = ''; inp.click(); };
+      $('#mSend').onclick = () => {
+        const csv = window.memberCheck.toCsv(rows, a.cols);
+        const name = file.name.replace(/\.[a-z0-9]+$/i, '') + '-checked.csv';
+        uploadFiles('members', [new File([csv], name, { type: 'text/csv' })]);
+      };
+    };
+    draw();
   }
 
   async function uploadFiles(section, list) {

@@ -27,3 +27,4 @@ Every change to this project is checked against this list before it ships. The f
 - Upload rights and the copyright clause: `public/client.html`, `public/demo.html`, `src/agreement.js`
 - Business name and address: `COMPANY_NAME` and `BUSINESS_ADDRESS` in `wrangler.jsonc`
 - Sales partners see only the studios that came through their own link, and nothing a studio asked to keep from them (`partner_hidden`): `src/partners.js`, explained under Sales partners in `public/privacy.html`. Prospect lists ask the partner to confirm the details are theirs to share.
+- Member exports are checked in the studio's own browser before upload (`public/js/member-check.js`): health columns and anything like card, bank or login details are left out and never sent; the studio can leave out other columns too.

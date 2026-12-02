@@ -285,10 +285,11 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
   function paymentsCard() {
     const c = C;
     if (!c.signed) return '';
-    const label = { paid: 'Paid', open: 'Due', to_set_up: 'To set up', active: 'Set up', manual: 'Invoice to follow' };
-    const action = i => i.status === 'paid' || i.status === 'active' ? '' : i.url ? `<a class="btn small" href="${esc(i.url)}" target="_blank" rel="noopener">${i.kind === 'monthly' ? 'Set up' : 'Pay'}</a>` : '';
-    const list = c.invoices.length ? c.invoices.map(i => `<div class="inv"><div><b>${esc(i.label)}</b><br><small class="hint">${i.terms ? esc(i.terms) : i.kind === 'monthly' ? 'Direct Debit or card' : 'By bank transfer or card, due within 14 days'}</small></div><span class="amt">${gbp(i.amount)}${i.kind === 'monthly' ? '<small class="hint" style="display:inline"> a month</small>' : ''}</span><span>${action(i) || `<span class="chip ${i.status === 'paid' || i.status === 'active' ? '' : 'wait'}">${esc(label[i.status] || i.status)}</span>`}</span></div>`).join('') : '<p class="hint">Nothing to pay yet.</p>';
-    const later = c.stage === 'live' ? (c.quote.months ? 'Your monthly payments started when you went live.' : 'The second half was due when you went live.') : c.quote.months ? 'Your monthly payments start when you go live.' : 'The second half is due when you go live.';
+    const label = { paid: 'Paid', open: 'Due', to_set_up: 'To set up', active: 'Set up', manual: i => i.kind === 'mandate' ? 'Link to follow' : 'Invoice to follow' };
+    const action = i => i.status === 'paid' || i.status === 'active' ? '' : i.url ? `<a class="btn small" href="${esc(i.url)}" target="_blank" rel="noopener">${i.kind === 'monthly' || i.kind === 'mandate' ? 'Set up' : 'Pay'}</a>` : '';
+    const list = c.invoices.length ? c.invoices.map(i => `<div class="inv"><div><b>${esc(i.label)}</b><br><small class="hint">${i.terms ? esc(i.terms) : i.kind === 'monthly' ? 'Direct Debit or card' : 'By bank transfer or card, due within 14 days'}</small></div><span class="amt">${i.kind === 'mandate' ? '' : gbp(i.amount)}${i.kind === 'monthly' ? '<small class="hint" style="display:inline"> a month</small>' : ''}</span><span>${action(i) || `<span class="chip ${i.status === 'paid' || i.status === 'active' ? '' : 'wait'}">${esc((typeof label[i.status] === 'function' ? label[i.status](i) : label[i.status]) || i.status)}</span>`}</span></div>`).join('') : '<p class="hint">Nothing to pay yet.</p>';
+    const dd = c.invoices.find(i => i.kind === 'mandate');
+    const later = dd && dd.status === 'active' ? 'Your later payments come from your Direct Debit automatically, and Stripe emails you before each one.' : c.stage === 'live' ? (c.quote.months ? 'Your monthly payments started when you went live.' : 'The second half was due when you went live.') : c.quote.months ? 'Your monthly payments start when you go live.' : 'The second half is due when you go live.';
     return `<section class="card" id="payments"><h2>Payments</h2><p class="lede">${esc(later)}</p>${list}</section>`;
   }
 
@@ -307,12 +308,12 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
 
   function detailsCard() {
     const c = C, b = c.brief, st = b.studio || {}, br = b.brand || {}, web = b.website || {}, mem = b.members || {}, notes = b.notes || {};
-    const locked = !c.signed;
+    const locked = !c.signed || !c.build_open;
     const status = (done, text) => `<span class="st ${done ? 'done' : ''}">${done ? '✓ ' : ''}${esc(text)}</span>`;
     const listPart = (k, extra = '') => `<details class="part" data-part="${k}"><summary>${esc(PARTS[k].title)}${status(count(k) > 0, count(k) ? count(k) + ' added' : 'To add')}</summary><div class="partbody"><p class="hint">${esc(PARTS[k].hint)}</p><div class="rows" data-list="${k}"></div><button type="button" class="add" data-add="${k}">+ Add ${k === 'timetable' ? 'a class time' : k === 'team' ? 'a person' : k === 'classes' ? 'a class' : 'one'}</button>${extra}</div></details>`;
     const font = br.font || 'modern';
-    return `<section class="card ${locked ? 'locked' : ''}" id="details"><h2>Your details${c.brief_submitted ? ' <span class="chip">Sent</span>' : ''}</h2>
-      <p class="lede">${locked ? 'Once you\'ve signed, this is where you send us everything for your build.' : 'Everything we need to build your app' + (c.order.site ? ' and website' : '') + '. It saves as you type, so come back any time. Rough is fine: we\'ll tidy it.'}</p>
+    return `<section class="card ${locked ? 'locked' : ''}" id="details"><h2>Your build document${c.brief_submitted ? ' <span class="chip">Sent</span>' : ''}</h2>
+      <p class="lede">${!c.signed ? 'Once you\'ve signed and made your first payment, this is where you send us everything for your build.' : locked ? 'This opens as soon as your first payment arrives, and we\'ll email you. Your accounts checklist below is ready now.' : 'Everything we need to build your app' + (c.order.site ? ' and website' : '') + '. It saves as you type, so come back any time. Rough is fine: we\'ll tidy it.'}</p>
       <div class="body">
       <details class="part" data-part="studio" open><summary>Your ${biz()}${status(st.about && st.address, st.about && st.address ? 'Done' : 'To add')}</summary><div class="partbody" data-obj="studio">
         <label class="f"><span>One line about you</span><input type="text" data-k="tagline" value="${esc(st.tagline)}" placeholder="e.g. Reformer and yoga in the heart of Balham"></label>

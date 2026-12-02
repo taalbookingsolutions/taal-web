@@ -7,7 +7,7 @@
 import { esc } from './mail.js';
 import { ITEMS, SOLO_ITEMS, SOLO_CARE, quote, gbp, payLine, CARE } from './prices.js';
 
-export const VERSION = 'November 2026';
+export const VERSION = 'December 2026';
 
 const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 
@@ -72,6 +72,7 @@ ${buying}
 <ul>
 <li>We invoice the setup fee in two parts: half when you sign and half when you go live. Or, if the order form says so, you pay over 12 or 24 months. ${solo ? `${spread(12)} ${spread(24)}` : 'Over 12 months: £400 when you sign then £150 a month for the booking system (£2,200 in total). Your own apps add £200 when you sign then £85 a month (£1,220), and the website adds £200 then £65 a month (£980), so all three together are £800 then £300 a month (£4,400 in total). Over 24 months: £300 when you sign then £90 a month for the booking system (£2,460 in total); your own apps add £100 then £50 a month (£1,300), and the website adds £200 then £35 a month (£1,040), so all three together are £600 then £175 a month (£4,800 in total).'} Monthly payments start on your go-live date and are collected by Direct Debit or card.${extras.length ? ' Quoted extras in the order form are paid once: with the setup fee when paying once, or in full with the first payment when paying monthly.' : ''}</li>
 <li>If you choose the care plan, it starts 12 months after your go-live date and is billed monthly by Direct Debit: £${CA.base} a month, or £${CA.apps} a month if you have your own app${solo ? '' : 's'}.${solo ? '' : ' A website makes no difference to the price.'}</li>
+<li>When you sign, you set up a Direct Debit (or card) through Stripe for the payments after the first. We use it for the second half of the setup fee at go-live, any monthly payments and the care plan, on the dates above, and Stripe emails you before each payment. You can cancel the Direct Debit with your bank at any time; any amount still due is then invoiced instead.</li>
 <li>Invoices are due within 14 days.</li>
 </ul>
 

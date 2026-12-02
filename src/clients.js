@@ -142,13 +142,28 @@ function view(c, env) {
     countersigned: c.countersigned ? { name: c.countersigned.name, at: c.countersigned.at } : null,
     party: c.party || null,
     invoices: (c.invoices || []).map(({ kind, label, amount, url: link, status, at, terms }) => ({ kind, label, amount, url: link, status, at, terms })),
-    brief: c.brief || {}, brief_submitted: c.brief_submitted || null,
+    brief: c.brief || {}, brief_submitted: c.brief_submitted || null, build_open: buildOpen(c),
     files: (c.files || []).map(({ id, section, name, type, size }) => ({ id, section, name, type, size })),
     accounts: c.accounts || {}, needs: accountsFor(c),
     demo: c.review_sent ? c.demo : null, review_sent: c.review_sent || null, approved: c.approved || null,
     requests: c.requests || [], live_at: c.live_at || null, go_live: c.go_live || '',
     contact: env.CONTACT_EMAIL || '',
   };
+}
+
+/** The build document opens once the first payment is in (or there was nothing to pay). */
+export function buildOpen(c) {
+  if (!c.signed) return false;
+  const first = (c.invoices || []).find((i) => i.ref === 'first');
+  return !first || !(first.amount > 0) || first.status === 'paid';
+}
+
+/** The moment the first payment lands: open the build document and tell them, once. */
+async function openBuild(env, c) {
+  if (c.build_open_at || !buildOpen(c)) return;
+  c.build_open_at = new Date().toISOString();
+  log(c, 'Build document opened');
+  await sendEmail(env, { to: c.email, replyTo: env.CONTACT_EMAIL, subject: `Your build document is open: ${c.studio}`, ...buildOpenEmail(env, c, portalUrl(env, c)) });
 }
 
 /** Which accounts this studio needs: store apps add Apple and Google. */
@@ -187,6 +202,8 @@ async function signIt(request, env, c) {
   c.stage = 'signed';
   log(c, `Signed by ${s.name}`);
   await invoiceAtSigning(env, c);
+  await mandateAtSigning(env, c);
+  await openBuild(env, c);
   await save(env, c);
 
   const link = portalUrl(env, c);
@@ -218,8 +235,11 @@ const BRIEF_PARTS = {
   memberships: 'list', packs: 'list', team: 'list', website: 'object', members: 'object', notes: 'object',
 };
 
+const CLOSED = 'Your build document opens as soon as your first payment arrives.';
+
 async function saveBrief(request, env, c) {
   if (!c.signed) fail(400, 'Sign the agreement first.');
+  if (!buildOpen(c)) fail(400, CLOSED);
   const b = await request.json().catch(() => fail(400, 'Please try that again.'));
   const part = String(b.part || '');
   if (!BRIEF_PARTS[part]) fail(400, 'Unknown section.');
@@ -247,6 +267,7 @@ function clean(v, depth) {
 
 async function upload(request, env, c) {
   if (!c.signed) fail(400, 'Sign the agreement first.');
+  if (!buildOpen(c)) fail(400, CLOSED);
   const form = await request.formData().catch(() => fail(400, 'Please try that again.'));
   const section = SECTIONS.includes(String(form.get('section'))) ? String(form.get('section')) : 'other';
   const file = form.get('file');
@@ -327,14 +348,19 @@ function briefSummary(c) {
 
 async function submitBrief(env, c) {
   if (!c.signed) fail(400, 'Sign the agreement first.');
+  if (!buildOpen(c)) fail(400, CLOSED);
   const gaps = missing(c);
   c.brief_submitted = new Date().toISOString();
   if (c.stage === 'signed') c.stage = 'building';
   log(c, gaps.length ? `Sent their details, still missing: ${gaps.join(', ')}` : 'Sent all their details');
+  // Their app builds itself from what they sent; you check it, then send it for review.
+  let built = '';
+  try { const made = await buildDemo(env, c); built = made.slug; log(c, `Demo built automatically: ${made.slug}`); } catch (e) { built = ''; log(c, `Automatic build failed: ${String(e.message || e).slice(0, 120)}`); }
   await save(env, c);
-  await notify(env, gaps.length ? `${c.studio} sent their details (some missing)` : `${c.studio} sent everything: ready to build`, [
+  await notify(env, gaps.length ? `${c.studio} sent their details (some missing)` : `${c.studio} sent everything`, [
     ['Studio', c.studio], ['What came in', briefSummary(c)], ['Still missing', gaps.join(', ')],
-  ], [`${origin(env)}/admin#client=${c.id}`, 'Build their demo']);
+    ['Their app', built && c.demo ? `Built: ${c.demo.member_url} (back office ${c.demo.admin_url}). Check it, then send it for review.` : 'Not built automatically: build it from admin.'],
+  ], [`${origin(env)}/admin#client=${c.id}`, built ? 'Check and send for review' : 'Build their demo']);
   return json({ ok: true, missing: gaps, client: view(c, env) });
 }
 
@@ -426,14 +452,7 @@ async function act(request, env, c) {
   if (what === 'note') { c.notes = String(b.notes || '').slice(0, 5000); return done(); }
   if (what === 'go_live') { c.go_live = String(b.date || '').slice(0, 10); return done(c.go_live ? `Go-live date set: ${c.go_live}` : ''); }
   if (what === 'demo') {
-    if (!env.BOOKING || typeof env.BOOKING.createFromBrief !== 'function') fail(503, 'The booking app is not connected here.');
-    const brief = await demoBrief(env, c);
-    let made;
-    try { made = await env.BOOKING.createFromBrief(brief); } catch (e) { console.error('brief demo', e); made = null; }
-    if (!made || !made.ok) fail(400, (made && made.error) || 'The demo could not be built. Try again in a minute.');
-    const app = (env.BOOKING_URL || '').replace(/\/$/, '');
-    c.demo = { slug: made.slug, member_url: `${app}/?s=${made.slug}`, admin_url: `${app}/admin/?s=${made.slug}`, at: new Date().toISOString(), expires_at: made.expires_at };
-    if (c.stage === 'signed' || c.stage === 'offered') c.stage = 'building';
+    const made = await buildDemo(env, c);
     return done(`Demo built from their details: ${made.slug}`);
   }
   if (what === 'demo_link') {
@@ -466,6 +485,7 @@ async function act(request, env, c) {
     const inv = (c.invoices || []).find((i) => i.ref === b.ref);
     if (!inv) fail(404, 'No such invoice');
     inv.status = 'paid'; inv.paid_at = new Date().toISOString();
+    await openBuild(env, c);
     return done(`${inv.label} marked paid`);
   }
   if (what === 'care_link') {
@@ -474,6 +494,19 @@ async function act(request, env, c) {
     return done('Care plan Direct Debit link made');
   }
   fail(400, 'Unknown action');
+}
+
+/** Build their app from everything in the build document. Run when they send it, and again from admin after changes. */
+async function buildDemo(env, c) {
+  if (!env.BOOKING || typeof env.BOOKING.createFromBrief !== 'function') fail(503, 'The booking app is not connected here.');
+  const brief = await demoBrief(env, c);
+  let made;
+  try { made = await env.BOOKING.createFromBrief(brief); } catch (e) { console.error('brief demo', e); made = null; }
+  if (!made || !made.ok) fail(400, (made && made.error) || 'The demo could not be built. Try again in a minute.');
+  const app = (env.BOOKING_URL || '').replace(/\/$/, '');
+  c.demo = { slug: made.slug, member_url: `${app}/?s=${made.slug}`, admin_url: `${app}/admin/?s=${made.slug}`, at: new Date().toISOString(), expires_at: made.expires_at };
+  if (c.stage === 'signed' || c.stage === 'offered') c.stage = 'building';
+  return made;
 }
 
 /** Their details as the booking app's demo maker wants them, with the pictures attached. */
@@ -526,12 +559,83 @@ async function invoiceAtSigning(env, c) {
 
 async function invoiceAtLive(env, c) {
   const q = quote(c.order);
-  if (q.months) await planLink(env, c, q);
-  else await addInvoice(env, c, { ref: 'last', label: 'Setup, second half (at go-live)', amount: q.last, description: `taal setup for ${c.studio}: second half, at go-live` });
-  if (c.order.care) await careLink(env, c);
+  const pm = mandateMethod(c);
+  if (q.months) { if (!(pm && (await planOnMandate(env, c, q, pm)))) await planLink(env, c, q); }
+  else await addInvoice(env, c, { ref: 'last', label: 'Setup, second half (at go-live)', amount: q.last, description: `taal setup for ${c.studio}: second half, at go-live`, pm });
+  if (c.order.care && !(pm && (await careOnMandate(env, c, q, pm)))) await careLink(env, c);
 }
 
-async function addInvoice(env, c, { ref, label, amount, description }) {
+/** What the Direct Debit set up at signing will collect, in plain words, for Stripe's page and the portal. */
+export function scheduleTerms(q, care) {
+  const parts = [q.months ? `${gbp(q.monthly)} a month for ${q.months} months from your go-live date, then it stops` : `the second half of your setup fee (${gbp(q.last)}) when you go live`];
+  if (care) parts.push(`the care plan, ${gbp(q.care)} a month from a year after go-live, renewing yearly until you cancel (at least 30 days before the renewal date)`);
+  return `Nothing is taken today. This Direct Debit (or card) is used for ${parts.join(', and ')}. Stripe emails you before every payment.`;
+}
+
+/** At signing: one link to set up the Direct Debit for everything after the first payment. */
+async function mandateAtSigning(env, c) {
+  const q = quote(c.order);
+  if (!(q.months || q.last > 0 || c.order.care) || (c.invoices || []).some((i) => i.ref === 'mandate')) return;
+  const inv = { ref: 'mandate', kind: 'mandate', label: 'Direct Debit for your later payments', amount: 0, status: 'manual', at: new Date().toISOString(), terms: scheduleTerms(q, c.order.care) };
+  c.invoices = [...(c.invoices || []), inv];
+  if (!env.STRIPE_SECRET_KEY) return;
+  try {
+    const customer = await stripeCustomer(env, c);
+    const back = portalUrl(env, c);
+    const s = await stripe(env, 'checkout/sessions', {
+      mode: 'setup', customer, currency: 'gbp',
+      'payment_method_types[0]': 'bacs_debit', 'payment_method_types[1]': 'card',
+      success_url: `${back}?mandate=1#payments`, cancel_url: `${back}#payments`,
+      'metadata[client_id]': c.id, 'metadata[ref]': 'mandate', 'setup_intent_data[metadata][client_id]': c.id,
+      'custom_text[submit][message]': inv.terms.slice(0, 1200),
+    });
+    if (s.url) Object.assign(inv, { status: 'to_set_up', url: s.url });
+  } catch (e) { console.error('stripe mandate', e); inv.error = String(e.message || e).slice(0, 200); }
+}
+
+const mandateMethod = (c) => (c.invoices || []).find((i) => i.ref === 'mandate' && i.status === 'active')?.payment_method || '';
+
+/** The monthly plan on the Direct Debit they already set up: starts at go-live, stops after the agreed payments. */
+async function planOnMandate(env, c, q, pm) {
+  if ((c.invoices || []).some((i) => i.ref === 'plan')) return true;
+  try {
+    const end = new Date(); end.setUTCMonth(end.getUTCMonth() + q.months); end.setUTCDate(end.getUTCDate() - 3);
+    const sub = await stripe(env, 'subscriptions', {
+      customer: await stripeCustomer(env, c), default_payment_method: pm, cancel_at: Math.floor(end.getTime() / 1000),
+      'items[0][price_data][currency]': 'gbp', 'items[0][price_data][unit_amount]': Math.round(q.monthly * 100),
+      'items[0][price_data][recurring][interval]': 'month', 'items[0][price_data][product]': await productFor(env, `taal setup for ${c.studio}, ${q.months} monthly payments`),
+      'metadata[client_id]': c.id, 'metadata[ref]': 'plan', 'metadata[months]': q.months,
+    });
+    c.invoices = [...(c.invoices || []), { ref: 'plan', kind: 'monthly', label: `${gbp(q.monthly)} a month for ${q.months} months`, amount: q.monthly, months: q.months, status: 'active', subscription: sub.id, terms: renewalTerms({ amount: q.monthly, months: q.months }), at: new Date().toISOString() }];
+    log(c, 'Monthly plan started on their Direct Debit');
+    return true;
+  } catch (e) { console.error('plan on mandate', e); return false; }
+}
+
+/** The care plan on the same Direct Debit: first payment a year after go-live. */
+async function careOnMandate(env, c, q, pm) {
+  if ((c.invoices || []).some((i) => i.ref === 'care')) return true;
+  const start = new Date(c.live_at || Date.now()); start.setUTCFullYear(start.getUTCFullYear() + 1);
+  const at = Math.floor(start.getTime() / 1000);
+  try {
+    const sub = await stripe(env, 'subscriptions', {
+      customer: await stripeCustomer(env, c), default_payment_method: pm, trial_end: at,
+      'items[0][price_data][currency]': 'gbp', 'items[0][price_data][unit_amount]': Math.round(q.care * 100),
+      'items[0][price_data][recurring][interval]': 'month', 'items[0][price_data][product]': await productFor(env, `taal care plan for ${c.studio}`),
+      'metadata[client_id]': c.id, 'metadata[ref]': 'care',
+    });
+    c.invoices = [...(c.invoices || []), { ref: 'care', kind: 'monthly', label: `Care plan, ${gbp(q.care)} a month from your second year`, amount: q.care, status: 'active', subscription: sub.id, terms: renewalTerms({ amount: q.care, startsAt: at }), at: new Date().toISOString() }];
+    log(c, 'Care plan scheduled on their Direct Debit');
+    return true;
+  } catch (e) { console.error('care on mandate', e); return false; }
+}
+
+/** Subscriptions made directly need a product id, not a name. */
+async function productFor(env, name) {
+  return (await stripe(env, 'products', { name })).id;
+}
+
+async function addInvoice(env, c, { ref, label, amount, description, pm = '' }) {
   if ((c.invoices || []).some((i) => i.ref === ref)) return;
   const inv = { ref, kind: 'invoice', label, amount, status: 'manual', at: new Date().toISOString() };
   c.invoices = [...(c.invoices || []), inv];
@@ -539,13 +643,15 @@ async function addInvoice(env, c, { ref, label, amount, description }) {
   try {
     const customer = await stripeCustomer(env, c);
     await stripe(env, 'invoiceitems', { customer, amount: Math.round(amount * 100), currency: 'gbp', description });
+    // On their Direct Debit it's collected automatically (Stripe gives notice first); otherwise it's sent to pay within 14 days.
+    const how = pm ? { collection_method: 'charge_automatically', default_payment_method: pm, auto_advance: 'true' } : { collection_method: 'send_invoice', days_until_due: 14 };
     const made = await stripe(env, 'invoices', {
-      customer, collection_method: 'send_invoice', days_until_due: 14, pending_invoice_items_behavior: 'include',
+      customer, ...how, pending_invoice_items_behavior: 'include',
       description: `Thank you for choosing taal. Prices include any VAT that applies.`,
       'metadata[client_id]': c.id, 'metadata[ref]': ref,
     });
     const fin = await stripe(env, `invoices/${made.id}/finalize`, {});
-    await stripe(env, `invoices/${made.id}/send`, {});
+    if (!pm) await stripe(env, `invoices/${made.id}/send`, {});
     Object.assign(inv, { status: 'open', stripe_id: made.id, url: fin.hosted_invoice_url || '', number: fin.number || '' });
   } catch (e) {
     console.error('stripe invoice', e);
@@ -654,7 +760,15 @@ async function stripeWebhook(request, env) {
   const ref = meta.ref;
   const inv = (c.invoices || []).find((i) => i.ref === ref);
 
-  if (ev.type === 'checkout.session.completed' && o.subscription) {
+  if (ev.type === 'checkout.session.completed' && o.mode === 'setup' && o.setup_intent) {
+    const si = await stripe(env, `setup_intents/${o.setup_intent}`, {}, 'GET').catch(() => null);
+    const pm = si?.payment_method || '';
+    if (inv && pm) Object.assign(inv, { status: 'active', payment_method: pm });
+    if (pm) await stripe(env, `customers/${c.stripe_customer || o.customer}`, { 'invoice_settings[default_payment_method]': pm }).catch((e) => console.error('default pm', e));
+    log(c, 'Direct Debit set up for later payments');
+    await save(env, c);
+    await notify(env, `Direct Debit set up: ${c.studio}`, [['Studio', c.studio], ['For', 'Everything after the first payment']]);
+  } else if (ev.type === 'checkout.session.completed' && o.subscription) {
     if (inv) Object.assign(inv, { status: 'active', subscription: o.subscription });
     // A plan stops itself after the agreed number of payments: the first now, the last a few days before cancel_at.
     const months = Number(meta.months) || Number(inv?.months) || 0;
@@ -669,6 +783,7 @@ async function stripeWebhook(request, env) {
     if (inv && inv.kind === 'invoice') Object.assign(inv, { status: 'paid', paid_at: new Date().toISOString() });
     else if (inv) inv.payments = (inv.payments || 0) + 1;
     log(c, `Paid: ${gbp((o.amount_paid || 0) / 100)} (${inv?.label || ref || 'payment'})`);
+    await openBuild(env, c);
     await save(env, c);
     if ((o.amount_paid || 0) > 0) await notify(env, `Paid: ${c.studio}, ${gbp(o.amount_paid / 100)}`, [['Studio', c.studio], ['For', inv?.label || ref], ['Partner', c.ref]]);
   } else if (ev.type === 'invoice.payment_failed') {
@@ -738,8 +853,8 @@ async function reminders(env, now) {
     const link = portalUrl(env, c);
     let send = null;
     // Details: three days after signing, then a week, if nothing's been sent over.
-    if ((c.stage === 'signed' || c.stage === 'building') && c.signed && !c.brief_submitted && !c.demo) {
-      const age = now - Date.parse(c.signed.at);
+    if ((c.stage === 'signed' || c.stage === 'building') && c.signed && buildOpen(c) && !c.brief_submitted && !c.demo) {
+      const age = now - Date.parse(c.build_open_at || c.signed.at);
       if (age >= 3 * DAY && !c.remind1) send = ['remind1', `A reminder: what we need to build ${c.studio}`, uploadReminderEmail(env, c, link)];
       else if (age >= 8 * DAY && !c.remind2) send = ['remind2', `Still need a hand with your ${c.studio} details?`, uploadReminderEmail(env, c, link, true)];
     }
@@ -820,15 +935,30 @@ function welcomeEmail(env, c, link) {
   const html = frame(env, `${heading(`Welcome, ${c.studio}`)}
 ${p(`Hi ${esc(firstName(c))}, thank you for signing. Here's what happens next. It all lives on one page, your portal.`)}
 ${steps([
-    ['Send us your details', 'Logo, photos, colours, classes, timetable, treatments, prices and team. It saves as you go, so do it in a few sittings if you like.'],
+    ['Pay your first invoice', 'Your build document opens as soon as it arrives, and we email you. Set up the Direct Debit for your later payments in the portal too.'],
+    ['Fill in your build document', 'Logo, photos, colours, fonts, business details, classes, timetable, treatments, prices and team. It saves as you go.'],
     ['Set up your accounts', `${c.order.apps ? 'Start with Apple and Google: they take a couple of weeks to approve. ' : ''}Each has a step by step guide, and they're in your name, so you own everything.`],
-    ['Review your app', "We build it from what you send and email you a link to try it. Ask for changes or approve it."],
+    ['Review your app', "It builds itself from what you send; we check it and email you a link to try it. Ask for changes or approve it."],
     ['Go live', 'We connect payments and email, move your members across and train your team.'],
   ])}
 <p style="margin:0 0 22px">${button(link, 'Open your portal')}</p>
 ${pay ? small(esc(pay)) : ''}${small(`Your signed agreement is in the portal under Agreement. Once I've countersigned, you'll get the final copy too.`)}
 ${sign}`, 'What happens next');
-  return { html, text: `Hi ${firstName(c)}, thank you for signing. Here's what happens next. It all lives on one page, your portal: ${link}\n\n1. Send us your details: logo, photos, colours, classes, timetable, treatments, prices and team. It saves as you go.\n2. Set up your accounts: each has a step by step guide${c.order.apps ? '. Start with Apple and Google, which take a couple of weeks.' : '.'}\n3. Review your app: we build it from what you send and email you a link to try it.\n4. Go live: we connect payments and email, move your members across and train your team.\n\n${pay}\n\nTim\nFounder, taal` };
+  return { html, text: `Hi ${firstName(c)}, thank you for signing. Here's what happens next. It all lives on one page, your portal: ${link}\n\n1. Pay your first invoice: your build document opens as soon as it arrives. Set up the Direct Debit for your later payments in the portal too.\n2. Fill in your build document: logo, photos, colours, fonts, business details, classes, timetable, treatments, prices and team. It saves as you go.\n3. Set up your accounts: each has a step by step guide${c.order.apps ? '. Start with Apple and Google, which take a couple of weeks.' : '.'}\n4. Review your app: it builds itself from what you send; we check it and email you a link to try it.\n5. Go live: we connect payments and email, move your members across and train your team.\n\n${pay}\n\nTim\nFounder, taal` };
+}
+
+function buildOpenEmail(env, c, link) {
+  const html = frame(env, `${heading('Your build document is open')}
+${p(`Hi ${esc(firstName(c))}, thank you: your first payment has arrived. Your build document is ready in your portal.`)}
+${steps([
+    ['Add your brand', 'Logo, colours, fonts and photos.'],
+    ['Add your business', 'Your details, classes or treatments, timetable, prices and team.'],
+    ['Send it', 'Your app builds itself from what you send, and we check it before you see it.'],
+  ])}
+<p style="margin:0 0 22px">${button(`${link}#details`, 'Open your build document')}</p>
+${small(esc('It saves as you go, so do it in a few sittings if you like. Your accounts checklist is in the portal too, with a step by step guide for each.'))}
+${sign}`, 'Your build document is open');
+  return { html, text: `Hi ${firstName(c)}, thank you: your first payment has arrived. Your build document is ready in your portal: ${link}#details\n\nAdd your brand (logo, colours, fonts and photos) and your business (details, classes or treatments, timetable, prices and team), then send it. Your app builds itself from what you send, and we check it before you see it.` };
 }
 
 function countersignedEmail(env, c) {

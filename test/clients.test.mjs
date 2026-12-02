@@ -133,7 +133,9 @@ test('with Stripe, signing sends a real invoice', async () => {
   const c = await offered({ plan: '24', site: true });
   const token = c.portal_url.split('/').pop();
   const v = (await (await jpost(`/api/client/${token}/sign`, signBody)).json()).client;
-  assert.deepEqual(stripeCalls.map((s) => s.path), ['customers', 'invoiceitems', 'invoices', 'invoices/in_1/finalize', 'invoices/in_1/send']);
+  assert.deepEqual(stripeCalls.map((s) => s.path), ['customers', 'invoiceitems', 'invoices', 'invoices/in_1/finalize', 'invoices/in_1/send', 'checkout/sessions']);
+  assert.equal(stripeCalls[5].body.mode, 'setup', 'one Direct Debit for everything after the first payment');
+  assert.match(v.invoices.find((i) => i.kind === 'mandate').terms, /Nothing is taken today/);
   assert.equal(stripeCalls[1].body.amount, '50000');
   assert.equal(stripeCalls[2].body['metadata[ref]'], 'first');
   assert.equal(v.invoices[0].url, 'https://pay.stripe.test/in_1');
@@ -145,6 +147,10 @@ test('details save as they go, files upload, and what is missing is listed', asy
   const token = c.portal_url.split('/').pop();
   assert.equal((await jpost(`/api/client/${token}/brief`, { part: 'classes', data: [] }, 'PUT')).status, 400, 'not before signing');
   await jpost(`/api/client/${token}/sign`, signBody);
+  assert.equal((await jpost(`/api/client/${token}/brief`, { part: 'classes', data: [] }, 'PUT')).status, 400, 'not before the first payment');
+  sent = [];
+  await adminPost('clients/' + c.id, { do: 'paid', ref: 'first' });
+  assert.ok(sent.some((e) => /build document is open/.test(e.subject)), 'paying opens the build document');
   let res = await jpost(`/api/client/${token}/brief`, { part: 'classes', data: [{ name: 'Vinyasa', minutes: 60 }] }, 'PUT');
   assert.equal(res.status, 200);
   assert.equal((await jpost(`/api/client/${token}/brief`, { part: 'nonsense', data: {} }, 'PUT')).status, 400);
@@ -166,14 +172,18 @@ test('details save as they go, files upload, and what is missing is listed', asy
   assert.ok(!gaps.includes('Your logo'));
   sent = [];
   res = await call(`/api/client/${token}/submit`, { method: 'POST' });
-  assert.ok((await res.json()).missing.includes('Your team'));
+  const out = await res.json();
+  assert.ok(out.missing.includes('Your team'));
   assert.ok(sent.some((e) => /sent their details/.test(e.subject)));
+  assert.equal(briefs.length, 1, 'sending it builds their app straight away');
+  assert.equal(out.client.stage, 'building');
 });
 
 test('demo, review, changes, approval and go-live', async () => {
   const c = await offered({ plan: 'once' });
   const token = c.portal_url.split('/').pop();
   await jpost(`/api/client/${token}/sign`, signBody);
+  await adminPost('clients/' + c.id, { do: 'paid', ref: 'first' });
   await jpost(`/api/client/${token}/brief`, { part: 'brand', data: { colour: '#5E2C4E', accent: '#D8BF8C', font: 'elegant' } }, 'PUT');
   await jpost(`/api/client/${token}/brief`, { part: 'timetable', data: [{ day: 'Monday', time: '07:00', class: 'Vinyasa', teacher: 'Ana' }] }, 'PUT');
   assert.equal((await jpost(`/api/client/${token}/approve`, {})).status, 400, 'nothing to approve yet');
@@ -229,6 +239,34 @@ test('monthly plans become a Direct Debit link at go-live, and stop after the ag
   assert.equal(res.status, 401);
 });
 
+test('with the Direct Debit set up at signing, go-live takes everything on schedule with no new links', async () => {
+  env.STRIPE_SECRET_KEY = 'sk_test_1';
+  env.STRIPE_WEBHOOK_SECRET = 'whsec_1';
+  const c = await offered({ plan: '12', apps: true });
+  const token = c.portal_url.split('/').pop();
+  await jpost(`/api/client/${token}/sign`, { ...signBody, care: true });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url).includes('setup_intents/seti_1') ? Response.json({ id: 'seti_1', payment_method: 'pm_bacs_1' }) : realFetch(url, init));
+  const payload = JSON.stringify({ type: 'checkout.session.completed', data: { object: { mode: 'setup', setup_intent: 'seti_1', customer: 'cus_1', metadata: { client_id: c.id, ref: 'mandate' } } } });
+  const t = Math.floor(Date.now() / 1000);
+  const sig = createHmac('sha256', 'whsec_1').update(`${t}.${payload}`).digest('hex');
+  stripeCalls = [];
+  assert.equal((await call('/api/stripe', { method: 'POST', headers: { 'stripe-signature': `t=${t},v1=${sig}` }, body: payload })).status, 200);
+  assert.ok(stripeCalls.some((s) => s.path === 'customers/cus_1' && s.body['invoice_settings[default_payment_method]'] === 'pm_bacs_1'));
+  await adminPost('clients/' + c.id, { do: 'demo' });
+  await adminPost('clients/' + c.id, { do: 'review' });
+  await jpost(`/api/client/${token}/approve`, {});
+  stripeCalls = [];
+  const r = await (await adminPost('clients/' + c.id, { do: 'live' })).json();
+  const subs = stripeCalls.filter((s) => s.path === 'subscriptions');
+  assert.equal(subs.length, 2, 'the monthly plan and the care plan, both on the Direct Debit');
+  assert.ok(subs.every((s) => s.body.default_payment_method === 'pm_bacs_1'));
+  assert.ok(subs.some((s) => s.body.trial_end), 'care starts a year on');
+  assert.ok(!stripeCalls.some((s) => s.path === 'checkout/sessions'), 'no new links to click');
+  assert.equal(r.client.invoices.find((i) => i.ref === 'plan').status, 'active');
+  globalThis.fetch = realFetch;
+});
+
 test('stripe signatures: right secret, recent time', async () => {
   const body = '{"a":1}', t = Math.floor(Date.now() / 1000);
   const v1 = createHmac('sha256', 's').update(`${t}.${body}`).digest('hex');
@@ -261,10 +299,11 @@ test('leads can carry a note, be held or closed', async () => {
   assert.equal(await clientJobs(env, Date.parse('2026-12-01T12:00:00Z')), 0);
 });
 
-test('upload reminders three days after signing', async () => {
+test('upload reminders three days after the build document opens', async () => {
   const c = await offered();
   const token = c.portal_url.split('/').pop();
   await jpost(`/api/client/${token}/sign`, signBody);
+  await adminPost('clients/' + c.id, { do: 'paid', ref: 'first' });
   sent = [];
   const nine = new Date(); nine.setUTCDate(nine.getUTCDate() + 4); nine.setUTCHours(9, 17, 0, 0);
   assert.equal(await clientJobs(env, nine.getTime()), 1);

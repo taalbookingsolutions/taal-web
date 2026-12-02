@@ -96,6 +96,27 @@ h3.sub { font-size:17px; margin:4px 0 0; }
 .mcheck .row-btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
 @media (max-width:600px) { .mcols .hide-sm { display:none; } }
 
+
+/* stages folded: what's next and what's done, each a card that opens on a ring */
+details.fold-card { background:#fff; border-radius:22px; margin:18px 0; }
+details.fold-card > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px; padding:22px 28px; }
+details.fold-card > summary::-webkit-details-marker { display:none; }
+details.fold-card > summary .ft { font-family:var(--head, 'Funnel Display'), sans-serif; font-weight:var(--headw, 650); font-size:21px; letter-spacing:-0.02em; }
+details.fold-card > summary .chip { margin-left:0; }
+details.fold-card > summary::after { content:''; margin-left:auto; flex:none; width:28px; height:28px; border-radius:50%;
+  background:linear-gradient(var(--green), var(--green)) center / 11px 1.8px no-repeat, linear-gradient(var(--green), var(--green)) center / 1.8px 11px no-repeat;
+  box-shadow:inset 0 0 0 1.6px var(--green); transition:transform .35s var(--curve); }
+details.fold-card[open] > summary::after { background:linear-gradient(#fff, #fff) center / 11px 1.8px no-repeat, var(--green); box-shadow:none; }
+@media (hover:hover) { details.fold-card:not([open]) > summary:hover::after { transform:rotate(90deg); } }
+details.fold-card > section.card { margin:0; padding-top:0; background:transparent; }
+details.fold-card > section.card > h2 { display:none; }
+details.fold-card > section.card.locked { opacity:1; }
+details.fold-card.done > summary .ft { color:var(--mute); }
+.done-h { display:flex; align-items:center; gap:12px; font-size:15px; font-family:'Funnel Sans', sans-serif; font-weight:600; color:var(--mute); margin:40px 4px 0; letter-spacing:0; }
+.done-h .dots { display:inline-flex; gap:5px; }
+.done-h .dots i { width:8px; height:8px; border-radius:50%; background:var(--green); }
+@media (max-width:640px) { details.fold-card > summary { padding:18px 16px; } details.fold-card > summary .ft { font-size:19px; } details.fold-card { border-radius:18px; } }
+
 /* sections */
 section.card { background:#fff; border-radius:22px; padding:28px 28px 26px; margin:18px 0; }
 .card > h2 { font-size:26px; margin-bottom:6px; }
@@ -461,6 +482,40 @@ footer .sig svg { width:16px; height:16px; }
     document.querySelector('meta[name=theme-color]').setAttribute('content', t.band);
   }
 
+
+  /* ---------- One stage open at a time: what's in hand first and open, what's next folded, what's done folded at the bottom ---------- */
+  const userOpen = new Set(), userShut = new Set();
+  function arrange(cards) {
+    const by = (st) => cards.filter(x => x.html && x.state === st);
+    const fold = (x, chip) => {
+      const m = x.html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
+      const title = (m ? m[1] : '').replace(/<span class="chip[^"]*">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '').trim();
+      const open = userOpen.has(x.id) || (x.state === 'active' && !userShut.has(x.id));
+      return `<details class="fold-card ${x.state}" data-fold="${x.id}" ${open ? 'open' : ''}><summary><span class="ft">${title}</span><span class="chip ${chip[1]}">${chip[0]}</span></summary>${x.html}</details>`;
+    };
+    const done = by('done');
+    return by('active').map(x => x.html).join('')
+      + by('always').map(x => x.html).join('')
+      + by('upcoming').map(x => fold(x, ['Later', 'off'])).join('')
+      + by('messages').map(x => x.html).join('')
+      + (done.length ? `<h2 class="done-h"><span class="dots" aria-hidden="true">${done.map(() => '<i></i>').join('')}</span>Done so far</h2>${done.map(x => fold(x, ['Done', ''])).join('')}` : '');
+  }
+  // A link to a folded stage opens it; and what someone opens or closes stays that way while they're here.
+  function openTarget() {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    const f = el.closest('details.fold-card');
+    if (f && !f.open) f.open = true;
+    el.scrollIntoView();
+  }
+  addEventListener('hashchange', openTarget);
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.matches || !d.matches('details.fold-card')) return;
+    const id = d.dataset.fold;
+    if (d.open) { userOpen.add(id); userShut.delete(id); } else { userShut.add(id); userOpen.delete(id); }
+  }, true);
+
   function renderLead() {
     const c = C;
     const first = (c.name || '').split(' ')[0];
@@ -469,8 +524,20 @@ footer .sig svg { width:16px; height:16px; }
       : c.demo && c.demo.live ? 'Try your demo, then book a short call when you’re ready.' : 'Build a demo of your own app, then book a short call.';
     $('#app').innerHTML = `<div class="hello"><h1>${first ? 'Hi ' + esc(first) : esc(c.studio || 'Welcome')}</h1>
         <p class="next">${c.studio ? `<b>${esc(c.studio)}.</b> ` : ''}${esc(next)}</p>${trackHtml(c)}</div>
-      ${whereHtml(c)}${overviewHtml(c)}${appHtml(c)}${callHtml(c)}${messagesHtml()}`;
+      ${whereHtml(c)}${arrange(leadCards(c))}`;
     wireMessages();
+  }
+
+  function leadCards(c) {
+    const { list, now } = steps(c);
+    const cur = list[now] ? list[now].id : '';
+    const callDone = list.find(x => x.id === 'call').done;
+    return [
+      { id: 'overview', html: overviewHtml(c), state: 'active' },
+      { id: 'app', html: appHtml(c), state: cur === 'app' ? 'active' : c.demo ? 'done' : 'upcoming' },
+      { id: 'call', html: callHtml(c), state: cur === 'call' || (c.call && c.call.upcoming) ? 'active' : callDone ? 'done' : 'upcoming' },
+      { id: 'messages', html: messagesHtml(), state: 'messages' },
+    ];
   }
 
   function render() {
@@ -501,16 +568,19 @@ footer .sig svg { width:16px; height:16px; }
         ${trackHtml(c)}
       </div>
       ${whereHtml(c)}
-      ${overviewHtml(c)}
-      ${docsHtml(c)}
-      ${agreementCard()}
-      ${paymentsCard()}
-      ${detailsCard()}
-      ${accountsCard()}
-      ${reviewCard()}
-      ${membersCard()}
-      ${stage === 'live' ? `<section class="card" id="live"><h2>You're live</h2><p class="lede">Since ${esc(date(c.live_at))}. Your 12 months of updates and support run until ${esc(date(new Date(new Date(c.live_at).setFullYear(new Date(c.live_at).getFullYear() + 1))))}.</p></section>` : ''}
-      ${messagesHtml()}`;
+      ${arrange([
+        { id: 'overview', html: overviewHtml(c), state: signed ? 'done' : 'active' },
+        { id: 'agreement', html: agreementCard(), state: signed ? 'done' : 'active' },
+        { id: 'payments', html: paymentsCard(), state: (c.invoices || []).some(i => !['paid', 'active'].includes(i.status) && i.url) ? 'active' : 'done' },
+        { id: 'details', html: detailsCard(), state: !signed || !c.build_open ? 'upcoming' : (c.brief_submitted || idx >= 3) ? 'done' : 'active' },
+        { id: 'accounts', html: accountsCard(), state: !signed ? 'upcoming' : c.needs.every(a => c.accounts[a]) ? 'done' : 'active' },
+        { id: 'review', html: reviewCard(), state: c.approved ? 'done' : c.review_sent ? 'active' : 'upcoming' },
+        { id: 'members', html: membersCard(), state: 'active' },
+        { id: 'live', html: stage === 'live' ? `<section class="card" id="live"><h2>You're live</h2><p class="lede">Since ${esc(date(c.live_at))}. Your 12 months of updates and support run until ${esc(date(new Date(new Date(c.live_at).setFullYear(new Date(c.live_at).getFullYear() + 1))))}.</p></section>` : '', state: 'active' },
+        { id: 'docs', html: docsHtml(c), state: 'always' },
+        { id: 'messages', html: messagesHtml(), state: 'messages' },
+      ])}
+      `;
     wire();
     wireMessages();
   }
@@ -978,7 +1048,7 @@ ${c.studio}`;
 
   api('').then(r => {
     C = r.client; render();
-    if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+    openTarget();
   }).catch(e => { $('#app').innerHTML = `<p class="empty">${esc(e.message)}</p>`; });
 })();
 </script>

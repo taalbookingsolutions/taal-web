@@ -143,7 +143,8 @@ async function portal(request, env, url, token, rest) {
   }
   if (rest === '' && method === 'GET') {
     // The demo and call that came before, for the stages at the top.
-    const j = await journeyByToken(env, c.token);
+    // Their journey from before the agreement (demo, call, the overview from the call): by this page's link, or by their email.
+    const j = (await journeyByToken(env, c.token)) || (await journeyByToken(env, await journeyToken(env, c.email)));
     return json({ client: { ...view(c, env), brand: brandOf(c, j), journey: j ? journeyView(j, env) : null } });
   }
   if (rest === 'agreement' && method === 'GET') {
@@ -1431,7 +1432,9 @@ async function makeExample(env) {
   const brand = { colour: '#5B3A6B', accent: '#E8C9A0', font: 'elegant' };
   const jtoken = await touchJourney(env, { email, name: 'Ana Ruiz', studio: 'Flow Yoga', kind: 'yoga', brand,
     demo: { member_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/?s=haven`, admin_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/admin/?s=haven`, expires_at: ago(-20) },
-    call: { at: ago(12, 11), cancelled: false } });
+    call: { at: ago(12, 11), cancelled: false },
+    // The overview made after their call, sent the same day: in their history once they've signed.
+    tailored: { system: 'Mindbody', system_other: '', cost: 260, picks: ['app', 'site', 'dd', 'packs', 'waitlist', 'move', 'costs', 'own'], when: 'contract', month: new Date(now + 40 * DAY).toISOString().slice(0, 7), note: 'Lovely to talk, Ana. Here is everything we covered, and what it would cost.', order: { tier: 'studio', apps: true, site: true, plan: '12', care: true, founding: false }, call_at: ago(12, 11), prepared_at: ago(12, 14), sent_at: ago(12, 15) } });
   const c = {
     id: token().slice(0, 16), token: jtoken || token(), created_at: ago(10), stage: 'review', example: true,
     studio: 'Flow Yoga', name: 'Ana Ruiz', email, phone: '07700 900123', ref: '', kind: 'yoga',
@@ -1546,7 +1549,7 @@ async function listAll(ns, prefix) {
 
 /** Everything about one studio, for you. */
 async function full(env, c) {
-  const j = await journeyByToken(env, c.token).catch(() => null);
+  const j = (await journeyByToken(env, c.token).catch(() => null)) || (await journeyByToken(env, await journeyToken(env, c.email)).catch(() => null));
   return { ...c, brand: brandOf(c, j), schedule: scheduleOf(c), stripe: !!env.STRIPE_SECRET_KEY, portal_url: portalUrl(env, c), agreement_url: `${origin(env)}/agreement/${c.token}`, quote: quote(c.order), pay_line: payLine(quote(c.order)), missing: missing(c), needs: accountsFor(c), waiting: waitingOn(c) };
 }
 

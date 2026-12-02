@@ -430,7 +430,7 @@ footer .sig svg { width:16px; height:16px; }
   function overviewHtml(c) {
     const o = c.lead ? c.overview : c.journey && c.journey.overview;
     if (!o) return '';
-    return `<section class="card" id="overview"><h2>Your overview <span class="chip">From your call</span></h2><p class="lede">Made for ${esc(c.studio || 'you')} after your call: what we talked about, how your app would work and what it costs. ${o.pdf ? 'It opens as a PDF to keep or share with your team.' : 'Save it as a PDF from the page, to keep or share with your team.'}</p><a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Open your overview${o.pdf ? ' (PDF)' : ''}</a></section>`;
+    return `<section class="card" id="overview"><h2>Your overview from the call <span class="chip">From your call</span></h2><p class="lede">Made for ${esc(c.studio || 'you')} after your call${(() => { const k = c.lead ? c.call : c.journey && c.journey.call; return k && k.at ? ' on ' + esc(date(k.at)) : ''; })()}: what we talked about, how your app would work and what it costs. ${o.pdf ? 'It opens as a PDF to keep or share with your team.' : 'Save it as a PDF from the page, to keep or share with your team.'}</p><a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Open your overview${o.pdf ? ' (PDF)' : ''}</a></section>`;
   }
   // Documents from taal: an agreement signed on paper, an invoice, anything sent by hand.
   function docsHtml(c) {

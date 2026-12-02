@@ -65,6 +65,7 @@ export async function clients(request, env, url) {
       if (path === '/api/admin/clients' && request.method === 'GET') return json({ clients: await listClients(env) });
       if (path === '/api/admin/clients' && request.method === 'POST') return await offer(request, env);
       if (path === '/api/admin/clients/example' && request.method === 'POST') return await makeExample(env);
+      if (path === '/api/admin/clients/activity' && request.method === 'GET') return json({ events: await activity(env) });
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/))) return await fileOut(env, m[1], m[2], true);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/import-link$/)) && request.method === 'POST') return await importLink(env, m[1]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)$/))) {
@@ -1187,6 +1188,28 @@ ${p('Anything not working as it should, or a small change you need: just reply t
   return { html, text: `Hi ${firstName(c)}, congratulations: ${c.studio} is live. Your 12 months of updates and support start today.\n\n${money.join('\n')}\n\nAnything not working, or a small change you need: just reply.\n\n${portalUrl(env, c)}\n\nTim\nFounder, taal` };
 }
 
+/** What's happened lately, newest first: demos, calls, and every step a client or you took, with partner lists. */
+async function activity(env, limit = 80) {
+  const ev = [];
+  if (env.ENQUIRIES) for (const k of await listAll(env.ENQUIRIES, 'lead:')) {
+    const m = k.metadata || {};
+    if (!m.created_at) continue;
+    if (m.type === 'call') ev.push({ at: m.created_at, who: m.studio || m.name, what: m.booked ? `Booked a call for ${new Date(m.call_at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}${m.cancelled ? ' (since cancelled)' : ''}` : 'Asked for a call', kind: 'call', ref: m.ref || '' });
+    else ev.push({ at: m.created_at, who: m.studio || m.name, what: 'Built a demo', kind: 'demo', ref: m.ref || '' });
+  }
+  for (const k of await listAll(env.CLIENTS, 'client:')) {
+    const c = await load(env, k.name.slice(7));
+    if (!c) continue;
+    for (const l of (c.log || []).slice(-30)) ev.push({ at: l.at, who: c.studio, what: l.what, kind: 'client', id: c.id, example: !!c.example });
+    for (const r of (c.requests || []).slice(-10)) ev.push({ at: r.at, who: c.studio, what: `Asked for a change: ${String(r.text).slice(0, 140)}`, kind: 'request', id: c.id, example: !!c.example });
+  }
+  for (const k of await listAll(env.CLIENTS, 'plist:')) {
+    const m = k.metadata || {};
+    if (m.at) ev.push({ at: m.at, who: k.name.split(':')[1], what: `Sent a list of ${m.n || 'some'} studios to approach${m.status === 'waiting' ? ', waiting for you' : ''}`, kind: 'partner', code: k.name.split(':')[1] });
+  }
+  return ev.filter((e) => e.at).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, limit);
+}
+
 /* ---------- An example client, to see the portal from both sides ---------- */
 
 /**
@@ -1247,7 +1270,8 @@ async function makeExample(env) {
   try { await buildDemo(env, c); } catch { const app = (env.BOOKING_URL || '').replace(/\/$/, ''); c.demo = { slug: 'haven', member_url: `${app}/?s=haven`, admin_url: `${app}/admin/?s=haven`, at: ago(2) }; }
   c.stage = 'review';
   c.review_sent = ago(2);
-  log(c, 'Example client made');
+  c.log = [[10, 'Agreement offered: ' + payLine(q)], [9, 'Signed by Ana Ruiz'], [8, 'Countersigned'], [8, `Paid: ${gbp(q.first)} (Start payment)`], [8, 'Direct Debit set up for later payments'],
+    [6, 'Logo uploaded'], [5, 'Details sent'], [3, 'Demo built from their details'], [2, 'Sent for review']].map(([d, what]) => ({ at: ago(d, 11), what }));
   await env.CLIENTS.put(`signed:${c.id}`, copy);
   await env.CLIENTS.put(`token:${c.token}`, c.id);
   await save(env, c);

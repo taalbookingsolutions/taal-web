@@ -104,11 +104,15 @@ button.sm { padding:4px 10px; font-size:13px; }
 details.ord { margin-top:14px; border-top:1px solid var(--rule); padding-top:12px; }
 details.ord summary { cursor:pointer; }
 details.ord .grid input { margin-top:0; }
+.feed > div { display:grid; grid-template-columns:52px 74px 1fr; gap:10px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--paper); font-size:15px; }
+.feed > div.go { cursor:pointer; }
+.feed > div.go:hover { background:#F7F8F4; }
+.feed .tag { justify-self:start; }
 </style>
 </head>
 <body>
 <main>
-  <div class="bar"><h1>taal admin</h1><div class="tabs" id="tabs" hidden><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tClients" aria-pressed="false">Clients</button><button id="tPartners" aria-pressed="false">Partners</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
+  <div class="bar"><h1>taal admin</h1><div class="tabs" id="tabs" hidden><button id="tActivity" aria-pressed="false">Activity</button><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tClients" aria-pressed="false">Clients</button><button id="tPartners" aria-pressed="false">Partners</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
   <form id="login"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"> <button>Sign in</button><p class="msg" id="msg"></p></form>
   <div id="view"></div>
 </main>
@@ -145,7 +149,7 @@ details.ord .grid input { margin-top:0; }
 
   function tab(t) {
     const v = $('view'); v.removeAttribute('style'); v.classList.remove('branded');
-    ['tLeads', 'tCalls', 'tClients', 'tPartners', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
+    ['tActivity', 'tLeads', 'tCalls', 'tClients', 'tPartners', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
   }
 
   /* ---------- Leads ---------- */
@@ -432,6 +436,22 @@ details.ord .grid input { margin-top:0; }
       try { const r = await post('clients', b); clients = (await req('clients')).clients; showClient(r.client.id, r.emailed ? 'Agreement emailed.' : 'Made. The email did not go: copy the portal link below.'); }
       catch (e) { $('nMsg').textContent = e.message; }
     });
+  }
+
+
+  /* ---------- Activity: what's happened lately, across leads, clients and partners ---------- */
+  async function showActivity() {
+    tab('tActivity'); history.replaceState(null, '', '#activity');
+    const { events } = await req('clients/activity');
+    const icon = { demo: 'Demo', call: 'Call', client: 'Client', request: 'Change', partner: 'Partner' };
+    const groups = {};
+    events.forEach(e => { const d = new Date(e.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); (groups[d] = groups[d] || []).push(e); });
+    $('view').innerHTML = events.length ? Object.entries(groups).map(([d, list]) => `<div class="panel"><h3 style="margin-top:0">${esc(d)}</h3><div class="feed">${list.map(e => `<div class="${e.id || e.code ? 'go' : ''}" ${e.id ? `data-client="${esc(e.id)}"` : e.code ? `data-partner="${esc(e.code)}"` : ''}>
+      <span class="mute">${esc(new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}</span><span class="tag ${e.kind === 'request' ? 'you' : e.kind === 'demo' || e.kind === 'call' ? 'wait' : ''}">${icon[e.kind] || ''}</span>
+      <span><b>${esc(e.who || '')}</b>${e.example ? ' <span class="mute">(example)</span>' : ''} ${esc(e.what)}${e.ref ? ` <span class="ref">${esc(e.ref)}</span>` : ''}</span></div>`).join('')}</div></div>`).join('')
+      : '<div class="panel"><p class="mute" style="margin:0">Nothing yet. Demos, calls and every step your clients take show here.</p></div>';
+    document.querySelectorAll('[data-client]').forEach(el => el.onclick = () => showClient(el.dataset.client));
+    document.querySelectorAll('[data-partner]').forEach(el => el.onclick = () => showPartner(el.dataset.partner));
   }
 
   /* ---------- Sales partners: their studios, money, payouts and lists to approve ---------- */
@@ -733,6 +753,7 @@ details.ord .grid input { margin-top:0; }
     sessionStorage.setItem('taalAdmin', key);
     $('login').hidden = true; $('tabs').hidden = false;
     $('tLeads').onclick = () => showLeads();
+    $('tActivity').onclick = () => showActivity().catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; });
     $('tClients').onclick = () => showClients();
     $('tCalls').onclick = () => showCalls().catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; });
     $('tPartners').onclick = () => showPartners().catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; });
@@ -743,6 +764,7 @@ details.ord .grid input { margin-top:0; }
     if (h === '#clients') return showClients();
     if (h.startsWith('#partner=')) return showPartner(h.slice(9));
     if (h === '#partners') return showPartners();
+    if (h === '#activity') return showActivity();
     if (h === '#calls') return showCalls();
     if (h === '#visits') return showVisits();
     if (h === '#new') return showNew();

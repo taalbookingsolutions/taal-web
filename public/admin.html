@@ -57,6 +57,15 @@ dl.kv dd { margin:0; white-space:pre-wrap; word-break:break-word; }
 .log div { padding:4px 0; border-bottom:1px solid var(--paper); }
 pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5px; max-height:360px; overflow:auto; white-space:pre-wrap; }
 .msg { color:#9B2C1F; margin-top:10px; min-height:1em; }
+.msg.ok { color:var(--green); }
+.hours { display:grid; gap:8px; max-width:520px; }
+.hours .h { display:grid; grid-template-columns:130px 1fr 1fr; gap:10px; align-items:center; }
+.hours .h input[type=time] { width:100%; min-width:0; }
+@media (max-width:560px) { .hours .h { grid-template-columns:1fr 1fr; } .hours .h label { grid-column:1 / -1; } .cols > * { min-width:0; } }
+.hours .h input[type=time]:disabled { opacity:.4; }
+.offs { display:grid; gap:6px; margin-top:12px; }
+.offs div { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--paper); border-radius:10px; padding:8px 12px; font-size:15px; }
+.calls-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
 .lead-x td { background:#FAFBF8; }
 .vbars { display:flex; align-items:flex-end; gap:2px; height:160px; padding:8px 0 0; border-bottom:1px solid var(--rule); }
 .vbars span { flex:1; background:var(--green); border-radius:4px 4px 0 0; min-height:2px; position:relative; }
@@ -70,7 +79,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
 </head>
 <body>
 <main>
-  <div class="bar"><h1>taal admin</h1><div class="tabs" id="tabs" hidden><button id="tLeads" aria-pressed="true">Leads</button><button id="tClients" aria-pressed="false">Clients</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
+  <div class="bar"><h1>taal admin</h1><div class="tabs" id="tabs" hidden><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tClients" aria-pressed="false">Clients</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
   <form id="login"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"> <button>Sign in</button><p class="msg" id="msg"></p></form>
   <div id="view"></div>
 </main>
@@ -96,7 +105,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
   const STAGE = { offered: 'Agreement sent', signed: 'Signed', building: 'Building', review: 'In review', approved: 'Approved', live: 'Live' };
 
   function tab(t) {
-    ['tLeads', 'tClients', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
+    ['tLeads', 'tCalls', 'tClients', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
   }
 
   /* ---------- Leads ---------- */
@@ -144,6 +153,61 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     }
     $('lClosed').onchange = () => upd({ closed: $('lClosed').checked });
     $('lOffer').onclick = () => showNew(x);
+  }
+
+  /* ---------- Calls: your diary, hours and days off (taal's own booking app) ---------- */
+  const DAYS = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']];
+  const uk = (iso, o) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/London', ...o });
+  const longDay = iso => uk(iso, { weekday: 'short', day: 'numeric', month: 'short' });
+  async function showCalls() {
+    tab('tCalls'); history.replaceState(null, '', '#calls');
+    $('view').innerHTML = '<p class="mute">Loading your calls…</p>';
+    const d = await req('calls');
+    const now = new Date().toISOString();
+    const live = d.calls.filter(c => c.ends_at >= now && ['booked', 'held'].includes(c.status));
+    const past = d.calls.filter(c => !live.includes(c)).reverse();
+    const row = (c, cancel) => `<tr><td><b>${esc(longDay(c.starts_at))}</b><br><span class="mute">${esc(uk(c.starts_at, { hour: '2-digit', minute: '2-digit' }))}</span></td>
+      <td><b class="${c.status.includes('cancel') ? 'off' : ''}">${esc(c.name)}</b>${c.status.includes('cancel') ? ' <span class="mute">cancelled</span>' : ''}<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.phone ? `<br><span class="mute">${esc(c.phone)}</span>` : ''}</td>
+      <td class="hide-sm"><span class="mute" style="white-space:pre-wrap">${esc(c.note || '')}</span></td>
+      <td>${cancel ? `<button class="ghost" data-cancel="${esc(c.id)}">Cancel</button>` : ''}</td></tr>`;
+    const byDay = {};
+    d.hours.forEach(h => { byDay[h.weekday] = h; });
+    $('view').innerHTML = `
+      <div class="panel"><div class="calls-head"><h2>Coming up</h2><span class="mute">${esc(d.service.name)}${d.service.join_url ? ` &nbsp;·&nbsp; <a href="${esc(d.service.join_url)}" target="_blank" rel="noopener">Your Zoom room</a>` : ''}</span></div>
+        ${live.length ? `<table><thead><tr><th>When</th><th>Who</th><th class="hide-sm">What they said</th><th></th></tr></thead><tbody>${live.map(c => row(c, true)).join('')}</tbody></table>`
+          : '<p class="mute">No calls booked yet.</p>'}
+        ${past.length ? `<details style="margin-top:14px"><summary class="mute">Earlier and cancelled (${past.length})</summary><table style="margin-top:8px"><tbody>${past.map(c => row(c, false)).join('')}</tbody></table></details>` : ''}
+        <p class="msg" id="cMsg"></p></div>
+      <div class="cols">
+        <div class="panel"><h2>Your hours</h2><p class="mute" style="margin-top:-6px">When people can book a call, UK time. Calls are ${d.service.duration_min} minutes, so the last one starts ${d.service.duration_min} minutes before the end.</p>
+          <div class="hours">${DAYS.map(([w, n]) => { const h = byDay[w]; return `<div class="h"><label class="c"><input type="checkbox" data-open="${w}" ${h ? 'checked' : ''}> ${n}</label>
+            <input type="time" data-start="${w}" value="${esc(h ? h.start : '10:00')}" step="1800" ${h ? '' : 'disabled'} aria-label="${n} from">
+            <input type="time" data-end="${w}" value="${esc(h ? h.end : '17:00')}" step="1800" ${h ? '' : 'disabled'} aria-label="${n} until"></div>`; }).join('')}</div>
+          <div class="actions" style="margin-top:14px"><button class="green" id="hSave">Save hours</button></div><p class="msg" id="hMsg"></p></div>
+        <div class="panel"><h2>Days off</h2><p class="mute" style="margin-top:-6px">Nobody can book a call on these days.</p>
+          <div class="grid"><label class="f">From<input type="date" id="oFrom"></label><label class="f">Until<input type="date" id="oTo"></label></div>
+          <label class="f" style="margin-top:10px">Note <span class="mute">(just for you)</span><input id="oNote" maxlength="100" placeholder="Holiday"></label>
+          <div class="actions" style="margin-top:12px"><button class="green" id="oAdd">Add days off</button></div><p class="msg" id="oMsg"></p>
+          <div class="offs">${d.off.map(o => `<div><span>${esc(longDay(o.starts_at))}${uk(new Date(Date.parse(o.ends_at) - 1).toISOString(), { day: 'numeric', month: 'short' }) !== uk(o.starts_at, { day: 'numeric', month: 'short' }) ? ` to ${esc(longDay(new Date(Date.parse(o.ends_at) - 1).toISOString()))}` : ''}${o.note ? ` <span class="mute">${esc(o.note)}</span>` : ''}</span><button class="ghost" data-off="${esc(o.id)}">Remove</button></div>`).join('')}</div></div>
+      </div>
+      <p class="mute">The full diary, with every booking and the settings for the call, is at <a href="https://call.taal.solutions/admin/?s=taal" target="_blank" rel="noopener">call.taal.solutions</a> (sign in with your email).</p>`;
+    document.querySelectorAll('[data-open]').forEach(cb => cb.onchange = () => { const w = cb.dataset.open; document.querySelector(`[data-start="${w}"]`).disabled = !cb.checked; document.querySelector(`[data-end="${w}"]`).disabled = !cb.checked; });
+    const say = (id, text, ok) => { $(id).textContent = text; $(id).classList.toggle('ok', !!ok); };
+    $('hSave').onclick = async () => {
+      const hours = DAYS.filter(([w]) => document.querySelector(`[data-open="${w}"]`).checked).map(([w]) => ({ weekday: w, start: document.querySelector(`[data-start="${w}"]`).value, end: document.querySelector(`[data-end="${w}"]`).value }));
+      if (hours.some(h => !h.start || !h.end || h.start >= h.end)) return say('hMsg', 'Each open day needs a start before its end.');
+      try { await post('calls/hours', { hours }); say('hMsg', 'Saved. The website shows the new times straight away.', true); } catch (e) { say('hMsg', e.message); }
+    };
+    $('oAdd').onclick = async () => {
+      const from = $('oFrom').value, to = $('oTo').value || from;
+      if (!from) return say('oMsg', 'Pick the first day off.');
+      try { await post('calls/off', { from, to, note: $('oNote').value }); showCalls(); } catch (e) { say('oMsg', e.message); }
+    };
+    document.querySelectorAll('[data-off]').forEach(b => b.onclick = async () => { try { await req('calls/off/' + encodeURIComponent(b.dataset.off), { method: 'DELETE' }); showCalls(); } catch (e) { say('oMsg', e.message); } });
+    document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+      if (!confirm('Cancel this call? They’re emailed to say it’s cancelled.')) return;
+      try { await post('calls/' + encodeURIComponent(b.dataset.cancel) + '/cancel', {}); showCalls(); } catch (e) { say('cMsg', e.message); }
+    });
   }
 
   /* ---------- New agreement ---------- */
@@ -346,11 +410,13 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     $('login').hidden = true; $('tabs').hidden = false;
     $('tLeads').onclick = () => showLeads();
     $('tClients').onclick = () => showClients();
+    $('tCalls').onclick = () => showCalls().catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; });
     $('tVisits').onclick = () => showVisits();
     $('tNew').onclick = () => showNew();
     const h = location.hash;
     if (h.startsWith('#client=')) return showClient(h.slice(8));
     if (h === '#clients') return showClients();
+    if (h === '#calls') return showCalls();
     if (h === '#visits') return showVisits();
     if (h === '#new') return showNew();
     return showLeads();

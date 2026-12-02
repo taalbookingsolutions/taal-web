@@ -20,6 +20,7 @@ import { clients, clientJobs, agreementPage } from './clients.js';
 import { unsubscribe } from './mail.js';
 import { count, pruneVisits, visitsApi } from './visits.js';
 import { checkUptime } from './uptime.js';
+import { callDesk } from './calldesk.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -92,7 +93,7 @@ async function handle(request, env) {
       return res;
     }
     if (url.pathname.startsWith('/api/')) {
-      const res = (await clients(request, env, url)) || (await demos(request, env, url));
+      const res = (await callDesk(request, env, url)) || (await clients(request, env, url)) || (await demos(request, env, url));
       if (res) return res;
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);

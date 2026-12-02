@@ -22,7 +22,9 @@
   "services": [
     { "binding": "BOOKING", "service": "booking", "entrypoint": "DemoBuilder" },
     // taal's own bookings (intro calls), a separate Worker with its own database (src/demos.js, calls).
-    { "binding": "CALLS", "service": "booking-taal" }
+    { "binding": "CALLS", "service": "booking-taal" },
+    // Your call diary in /admin.html: calls, hours and days off (src/calldesk.js).
+    { "binding": "CALL_DESK", "service": "booking-taal", "entrypoint": "CallDesk" }
   ],
   // Hourly at :17: call summaries and their follow-ups; at 08:17 UTC the demo follow-up, at 09:17 the
   // reminders to studios about their details and reviews (src/worker.js, scheduled).

@@ -370,20 +370,22 @@ var RM = [
   ['s','On the desktop'],
   ['r','Studio website','taal.solutions, for gyms, studios and clubs.'],
   ['r','PT website','taal.solutions/solo, for personal trainers and therapists.'],
+  ['r','Demos','A folder of working sample apps to show studios: see below.'],
+  ['r','Client journey','From first hello to go-live: what the studio does, what taal does and what happens by itself, with a sample of every document. Press Play or click a step.'],
+  ['r','Partner proposal','How it works and what you earn: 20% of every sale, with no cap and no targets.'],
+  ['r','taal overview','The three-page PDF studios get after a call: what taal is, what’s included, how it works and the prices. Share it freely.'],
+  ['r','Partner guide','How to pitch taal: what it does, the money over three years, the conversation, and what each competitor costs and what its users say. For you, not for studios.'],
+  ['s','In the Demos folder'],
   ['r','Haven demo','A sample wellness studio. Use the bar at the top to be a client, a coach or the owner.'],
   ['r','SQ Fitness demo','A demo built around a real gym at Battersea Reach, not a finished product: classes, open gym, PT and recovery, with Bronze, Silver, Gold and Platinum memberships you can customise. Switch tiers in the bar at the top.'],
   ['r','SQ Recovery demo','A demo of the same gym\'s recovery on its own: sauna, massage and the chair, priced by membership tier.'],
   ['r','PT demo','Sam Lee PT, a sample personal trainer.'],
   ['r','Therapist demo','Ana Rose Massage, a sample massage therapist.'],
-  ['r','Client journey','From first hello to go-live: what the studio does, what taal does and what happens by itself, with a sample of every document. Press Play or click a step.'],
-  ['r','Partner proposal','How it works and what you earn: 20% of every sale, with no cap and no targets.'],
-  ['r','taal overview','The three-page PDF studios get after a call: what taal is, what’s included, how it works and the prices. Share it freely.'],
-  ['r','Partner guide','How to pitch taal: what it does, the money over three years, the conversation, and what each competitor costs and what its users say. For you, not for studios.'],
+  ['r','Build a demo','The page studios use to make their own, in their name and colours.'],
   ['p','Every website and demo opens in its own window. "Phone" and "Desktop" switch the view; "Open" puts it in a new tab to share.'],
   ['s','In the Start menu'],
   ['r','Earnings','Work out what a year of sales would pay you.'],
   ['r','Run...','Type a studio\'s name and watch its demo being built, in its own name.'],
-  ['r','Build a demo','The page studios use to make their own.'],
   ['r','Compare costs','Three years of taal against what a studio pays now.'],
   ['s','The pitch in one line'],
   ['p','Their own booking app, in their brand, that they own. They pay once. No monthly fee to us.'],
@@ -436,6 +438,7 @@ var APPS = {
   ther:  {t:'Therapist demo - taal Explorer', short:'Therapist demo', i:'ther', k:'browser', src:APP+'/?s=ana-rose', addr:'https://app.taal.solutions/?s=ana-rose', w:900, h:800, view:'phone', note:'Ana Rose Massage, a sample therapist'},
   build: {t:'Build a demo - taal Explorer', short:'Build a demo', i:'build', k:'browser', src:site('/demo'), addr:'https://taal.solutions/demo', w:1180, h:760, view:'desktop'},
   compare: {t:'Compare costs - taal Explorer', short:'Compare costs', i:'compare', k:'browser', src:site('/compare'), addr:'https://taal.solutions/compare', w:1180, h:760, view:'desktop'},
+  demos: {t:'Demos', short:'Demos', i:'folder', k:'folder', items:['haven','sqf','sqr','pt','ther','build'], w:620, h:280},
   journey: {t:'Client journey - taal Explorer', short:'Client journey', i:'journey', k:'browser', src:site('/journey'), addr:'https://taal.solutions/journey', w:1180, h:800, view:'desktop'},
   prop:  {t:'Sales partner proposal.pdf', short:'Proposal.pdf', i:'pdf', k:'pages', label:'Sales partner proposal', earn:1, pages:['/img/p98/proposal-1.jpg','/img/p98/proposal-2.jpg'], pdf:'/docs/taal-sales-partner-proposal.pdf', w:760, h:860},
   overview: {t:'taal overview.pdf', short:'Overview.pdf', i:'pdf', k:'pages', label:'taal overview', pages:['/img/overview/page-1.jpg','/img/overview/page-2.jpg','/img/overview/page-3.jpg'], pdf:'/taal-overview.pdf', w:760, h:860},
@@ -447,7 +450,7 @@ var APPS = {
   logoff:{t:'Log Off taal 98', i:'key', k:'logoff', w:360, h:170},
   shut:  {t:'Shut Down taal 98', i:'shut', k:'dialog', w:360, h:220}
 };
-var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness demo'],['sqr','SQ Recovery demo'],['pt','PT demo'],['ther','Therapist demo'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
+var DESK = [['site','Studio website'],['solo','PT website'],['demos','Demos'],['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Partner guide.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
 /* What a sale pays: the price in full, paid once or over 12 or 24 months. A partner earns 20% of it. */
 var EARN = {
   studio: [['Booking system', [1900, 2200, 2460]], ['With their own apps', [2900, 3420, 3760]], ['Apps and a website', [3700, 4400, 4800]]],
@@ -569,6 +572,7 @@ function frameBody(a, id){
   }
   if (a.k === 'pages') return '<div class="menu" aria-hidden="true"><span>File</span><span>View</span><span>Help</span></div><div class="tool"><a class="btn" href="'+a.pdf+'" download>Download PDF</a>'+(a.earn ? '<button type="button" class="btn" data-earn>'+I.calc+'Your earnings</button>' : '')+'<a class="btn" href="'+a.pdf+'" target="_blank" rel="noopener">'+I.open+'Open</a></div><div class="body"><div class="pages" tabindex="0" aria-label="'+esc(a.label)+' pages">'+a.pages.map(function(p, n){ return '<img src="'+p+'" alt="Page '+(n+1)+' of the '+esc(a.label.toLowerCase())+'" loading="lazy">'; }).join('')+'</div></div><div class="status"><div>'+a.pages.length+' pages</div><div>'+esc(a.label)+'</div></div>';
   if (a.k === 'note') return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><div class="body"><textarea class="note" spellcheck="false" readonly aria-label="'+esc(a.t)+'">'+esc(a.text)+'</textarea></div>';
+  if (a.k === 'folder') return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div><div class="body"><div class="fold" role="list">'+a.items.map(function(k){ return '<button type="button" class="it" role="listitem" data-open="'+k+'" title="Double-click to open">'+I[APPS[k].i]+'<span>'+esc(APPS[k].short)+'</span></button>'; }).join('')+'</div></div><div class="status"><div data-fcount>'+a.items.length+' object(s)</div><div>'+esc(a.t)+'</div></div>';
   if (a.k === 'bin'){ var bi = binItems(); return '<div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div><div class="tool"><button type="button" class="btn" data-empty>Empty Recycle Bin</button></div><div class="body"><div class="fold" data-binlist>'+bi.html+'</div></div><div class="status"><div data-bincount>'+bi.n+' object(s)</div><div>What studios leave behind</div></div>'; }
   if (a.k === 'dialog') return '<div class="body dlg"><div class="row">'+I.shut+'<div><p style="margin-bottom:6px">What do you want taal 98 to do?</p><label><input type="radio" name="sd" value="off" checked> Shut down</label><label><input type="radio" name="sd" value="re"> Restart</label></div></div><div class="acts"><button type="button" class="btn" data-ok>OK</button><button type="button" class="btn" data-cancel>Cancel</button></div></div>';
   if (a.k === 'calc'){
@@ -704,6 +708,10 @@ function wire(id, w){
     setTimeout(function(){ if (!done) st.textContent = 'Still loading. Use Open to see it in a new tab.'; }, 9000);
   }
   wireRestore(w);
+  Array.prototype.forEach.call(w.querySelectorAll('[data-open]'), function(b){
+    var last = 0;
+    b.addEventListener('click', function(e){ var now = Date.now(); var st = w.querySelector('[data-fcount]'); if (st) st.textContent = APPS[b.dataset.open].short; if (e.detail === 0 || now - last < 450){ open(b.dataset.open); last = 0; } else last = now; });
+  });
   var em = w.querySelector('[data-empty]');
   if (em) em.onclick = function(){
     var list = w.querySelector('[data-binlist]'), its = list.querySelectorAll('.it');

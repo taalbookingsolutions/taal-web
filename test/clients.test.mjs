@@ -335,3 +335,28 @@ test('no reminder to sign once signed', async () => {
   await clientJobs(env, d.getTime());
   assert.ok(!sent.some((m) => /ready when you are/.test(m.subject)));
 });
+
+test('their member export opens in their own app, as CSV, through a 30 minute link', async () => {
+  const c = await offered();
+  const token = c.portal_url.split('/').pop();
+  await jpost(`/api/client/${token}/sign`, signBody);
+  await adminPost('clients/' + c.id, { do: 'paid', ref: 'first' });
+  const xlsx = (await import('node:fs')).readFileSync(new URL('./fixtures/export.xlsx', import.meta.url));
+  const fd = new FormData(); fd.append('section', 'members');
+  fd.append('file', new File([xlsx], 'members.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  assert.equal((await call(`/api/client/${token}/files`, { method: 'POST', body: fd })).status, 200);
+  assert.equal((await adminPost(`clients/${c.id}/import-link`, {})).status, 400, 'needs their back office address');
+  assert.equal((await adminPost('clients/' + c.id, { do: 'app_url', url: 'http://not-secure.test' })).status, 400);
+  await adminPost('clients/' + c.id, { do: 'app_url', url: 'https://app.flowyoga.test/admin/' });
+  const link = await (await adminPost(`clients/${c.id}/import-link`, {})).json();
+  assert.match(link.url, /^https:\/\/app\.flowyoga\.test\/admin\/#data\?from=https%3A%2F%2Ftaal\.test%2Fapi%2Fimport%2F[a-f0-9]{32}$/);
+  const from = decodeURIComponent(link.url.split('from=')[1]);
+  const res = await call(new URL(from).pathname);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  const csv = await res.text();
+  assert.match(csv, /^First Name,Surname,Email,Membership Type,Paid Until,Credits Remaining\n/);
+  assert.match(csv, /Amy,Bell,amy\.b@example\.com,Gold,2027-02-28,6/);
+  assert.match(csv, /"Ben, Jr",Cole/);
+  assert.equal((await call('/api/import/' + 'a'.repeat(32))).status, 404, 'a made-up link finds nothing');
+});

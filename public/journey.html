@@ -82,9 +82,11 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:16p
 dialog{border:0;padding:0;background:transparent;max-width:min(680px,94vw);width:100%;max-height:92vh}
 dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
 .paper{background:#fff;color:#13201E;border-radius:16px;box-shadow:0 30px 80px -20px rgb(0 0 0 / .45);max-height:88vh;overflow:auto;color-scheme:light}
-.paper .bar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 22px;background:#fff;border-bottom:1px solid #E3E8E3;z-index:1}
-.paper .bar b{font:650 16px 'Funnel Display',sans-serif}
-.paper .bar small{color:#55625F;margin-left:auto;font-size:13px}
+.paper .bar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 22px;background:#fff;border-bottom:1px solid #E3E8E3;z-index:1}
+.paper .bt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.paper .bar b{font:650 17px/1.2 'Funnel Display',sans-serif}
+.paper .bar small{color:#55625F;font-size:13px;line-height:1.35}
+.x{flex:none}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:#F2F3EE;cursor:pointer;font-size:20px;color:#13201E}
 .sheet{padding:26px clamp(20px,4vw,40px) 34px;font-size:15px;line-height:1.6}
 .sheet h4{font:650 24px/1.15 'Funnel Display',sans-serif;margin:0 0 12px;letter-spacing:-.02em}
@@ -146,7 +148,7 @@ dialog::backdrop{background:rgb(10 20 18 / .55);backdrop-filter:blur(3px)}
   <p class="key"><span><i class="a"></i>Happens by itself</span><span><i></i>Someone does it</span><span>Sample documents use a made-up studio, Flow Yoga. The overview is the real one.</span></p>
 </div>
 
-<dialog id="dlg" aria-labelledby="dlgTitle"><div class="paper"><div class="bar"><b id="dlgTitle"></b><small id="dlgKind"></small><button class="x" type="button" id="close" aria-label="Close">&times;</button></div><div class="sheet" id="dlgBody"></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="paper"><div class="bar"><div class="bt"><b id="dlgTitle"></b><small id="dlgKind"></small></div><button class="x" type="button" id="close" aria-label="Close">&times;</button></div><div class="sheet" id="dlgBody"></div></div></dialog>
 
 <script>
 {

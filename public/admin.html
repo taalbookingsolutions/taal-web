@@ -250,6 +250,11 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
           <dt>Partner</dt><dd>${esc(c.ref || '')}</dd>
           <dt>Go-live date</dt><dd><input type="date" id="goLive" value="${esc(c.go_live || '')}" style="padding:4px 8px"></dd>
         </dl></div>
+        <div class="panel"><h3 style="margin-top:0">Move their members</h3>
+          <p class="mute" style="margin:0 0 8px">${files.some(f => f.section === 'members') ? `Their export: ${esc(files.filter(f => f.section === 'members').at(-1).name)}.` : 'No member export uploaded yet.'} The import opens in their own back office with it loaded, the columns and plans matched and the preview run. Check it, then press Import. Paid-up members then confirm in the app to carry on.</p>
+          <div class="actions"><input id="appUrl" placeholder="https://app.theirstudio.co.uk/admin/" value="${esc(c.app_url || '')}" aria-label="Their back office address" style="min-width:260px">
+            <button class="ghost" id="aAppUrl">Save</button>
+            ${c.app_url && files.some(f => f.section === 'members') ? '<button id="aImport">Open the import</button>' : ''}</div></div>
         <div class="panel"><h3 style="margin-top:0">Payments</h3>${inv ? `<table>${inv}</table>` : '<p class="mute" style="margin:0">Invoices appear when they sign.</p>'}</div>
         <div class="panel"><h3 style="margin-top:0">Their details</h3>
           <p class="mute" style="margin:0 0 8px">${c.brief_submitted ? `Sent ${when(c.brief_submitted)}` : 'Not sent yet'}. ${c.missing.length ? 'Missing: ' + esc(c.missing.join(', ')) : 'Nothing missing.'}</p>
@@ -285,6 +290,15 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
       on('aNotes', () => act({ do: 'note', notes: $('notes').value }, 'Notes saved.'));
       on('aSlug', () => act({ do: 'demo_link', slug: $('slug').value }, 'Demo set.'));
       $('goLive').onchange = () => act({ do: 'go_live', date: $('goLive').value }, 'Go-live date saved.');
+      on('aAppUrl', () => act({ do: 'app_url', url: $('appUrl').value }, 'Back office address saved.'));
+      on('aImport', async () => {
+        // Opened straight away so the browser doesn't block it as a pop-up, then pointed at the import.
+        const w = window.open('', '_blank');
+        try {
+          const r = await post(`clients/${c.id}/import-link`, {});
+          w.location = r.url; $('cMsg').textContent = `Import opened with ${r.file}. The link works for 30 minutes.`;
+        } catch (e) { w.close(); $('cMsg').textContent = e.message; }
+      });
       document.querySelectorAll('[data-paid]').forEach(b => b.onclick = () => act({ do: 'paid', ref: b.dataset.paid }, 'Marked paid.'));
       document.querySelectorAll('[data-file]').forEach(a => a.onclick = async ev => {
         ev.preventDefault();

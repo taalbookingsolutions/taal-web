@@ -25,6 +25,8 @@
  *   GET    /api/admin/clients/<id>               one studio in full
  *   POST   /api/admin/clients/<id>               an action: countersign, demo, review, live, note, ...
  *   GET    /api/admin/clients/<id>/files/<fid>   download one of their files
+ *   POST   /api/admin/clients/<id>/import-link   a 30 minute link their own app's import fetches the member export from
+ *   GET    /api/import/<token>                   that export as CSV (their app's server fetches it)
  *   POST   /api/admin/leads/<id>                 a lead's call summary note, hold, or closed
  *
  * Stripe (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET; optional): invoices go out when a studio signs and
@@ -38,6 +40,7 @@
 import { agreementHtml, AGREEMENT_CSS, VERSION } from './agreement.js';
 import { quote, gbp, payLine, PLANS, cleanOrder } from './prices.js';
 import { esc, frame, button, p, small, heading, sign, steps, rows, sendEmail, notify, overviewUrl } from './mail.js';
+import { exportAsCsv } from './xlsx.js';
 
 const DAY = 86400 * 1000;
 const MAX_FILE = 15 * 1024 * 1024;
@@ -53,11 +56,13 @@ export async function clients(request, env, url) {
     let m;
     if ((m = path.match(/^\/api\/client\/([a-f0-9]{32})(?:\/(.*))?$/))) return await portal(request, env, url, m[1], m[2] || '');
     if (path === '/api/stripe' && request.method === 'POST') return await stripeWebhook(request, env);
+    if ((m = path.match(/^\/api\/import\/([a-f0-9]{32})$/)) && request.method === 'GET') return await importExport(env, m[1]);
     if (path.startsWith('/api/admin/clients') || /^\/api\/admin\/leads\/[^/]+$/.test(path)) {
       if (!admin(request, env)) return json({ error: 'Not signed in' }, 401);
       if (path === '/api/admin/clients' && request.method === 'GET') return json({ clients: await listClients(env) });
       if (path === '/api/admin/clients' && request.method === 'POST') return await offer(request, env);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/))) return await fileOut(env, m[1], m[2], true);
+      if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/import-link$/)) && request.method === 'POST') return await importLink(env, m[1]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)$/))) {
         const c = await load(env, m[1]);
         if (!c) return json({ error: 'Not found' }, 404);
@@ -312,6 +317,34 @@ async function fileOut(env, id, fid, download) {
   } });
 }
 
+/**
+ * Moving their members: their own app's import screen opens with the export from the build document already
+ * loaded. The link lasts 30 minutes and is fetched by their app's server, so the file goes nowhere else.
+ */
+async function importLink(env, id) {
+  const c = await load(env, id);
+  if (!c) return json({ error: 'Not found' }, 404);
+  if (!c.app_url) fail(400, 'Add the address of their back office first.');
+  const f = (c.files || []).filter((x) => x.section === 'members').at(-1);
+  if (!f) fail(400, "They haven't uploaded a member export yet.");
+  const t = token();
+  await env.CLIENTS.put(`import:${t}`, JSON.stringify({ id: c.id, fid: f.id }), { expirationTtl: 1800 });
+  log(c, `Import link made for ${f.name}`);
+  await save(env, c);
+  const from = `${origin(env)}/api/import/${t}`;
+  return json({ url: `${c.app_url.replace(/#.*$/, '')}#data?from=${encodeURIComponent(from)}`, file: f.name });
+}
+
+async function importExport(env, t) {
+  const ref = JSON.parse((await env.CLIENTS.get(`import:${t}`)) || 'null');
+  if (!ref) return json({ error: 'This link has run out. Make a new one from the client page.' }, 404);
+  const got = await env.CLIENTS.getWithMetadata(`file:${ref.id}:${ref.fid}`, { type: 'arrayBuffer' });
+  if (!got?.value) return json({ error: 'The export is no longer there.' }, 404);
+  let csv;
+  try { csv = await exportAsCsv(got.value, got.metadata?.name || ''); } catch (e) { return json({ error: String(e.message || e) }, 422); }
+  return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
+}
+
 /** The first upload of the day tells you something's arriving; later ones don't. */
 async function firstUploadNote(env, c) {
   const today = new Date().toISOString().slice(0, 10);
@@ -451,6 +484,12 @@ async function act(request, env, c) {
   }
   if (what === 'note') { c.notes = String(b.notes || '').slice(0, 5000); return done(); }
   if (what === 'go_live') { c.go_live = String(b.date || '').slice(0, 10); return done(c.go_live ? `Go-live date set: ${c.go_live}` : ''); }
+  if (what === 'app_url') {
+    const u = String(b.url || '').trim();
+    if (u && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u)) fail(400, 'Use the full address of their back office, starting https://');
+    c.app_url = u;
+    return done(u ? `Back office address set: ${u}` : '');
+  }
   if (what === 'demo') {
     const made = await buildDemo(env, c);
     return done(`Demo built from their details: ${made.slug}`);

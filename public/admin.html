@@ -108,6 +108,8 @@ details.ord .grid input { margin-top:0; }
 .feed > div.go { cursor:pointer; }
 .feed > div.go:hover { background:#F7F8F4; }
 .feed .tag { justify-self:start; }
+.needs { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px 14px; }
+.needs label[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -209,7 +211,8 @@ details.ord .grid input { margin-top:0; }
     }
     $('lClosed').onchange = () => upd({ closed: $('lClosed').checked });
     if ($('lHide')) $('lHide').onchange = () => upd({ partner_hidden: $('lHide').checked });
-    $('lOffer').onclick = () => showNew(x);
+    // The agreement starts from the overview's order when there is one, so the price they saw is the price they sign.
+    $('lOffer').onclick = async () => { let ord = null; try { const r = await req('overview?email=' + encodeURIComponent(x.email || '')); ord = r.tailored && r.tailored.prepared_at ? r.tailored.order : null; } catch (e) { ord = null; } showNew({ ...x, order: ord }); };
     $('lTail').onclick = () => tailored(row, x);
     const tp = document.createElement('div'); tp.className = 'panel'; tp.style.marginTop = '14px';
     row.querySelector('td').append(tp);
@@ -339,37 +342,65 @@ details.ord .grid input { margin-top:0; }
     box.style.marginTop = '14px';
     box.innerHTML = '<p class="mute">Loading…</p>';
     row.querySelector('td').append(box);
-    let saved = null, link = '';
-    try { const r = await req('overview?email=' + encodeURIComponent(x.email || '')); saved = r.tailored; link = r.url; } catch (e) { /* new */ }
-    const o = (saved && saved.order) || { tier: SOLO.includes(x.kind) ? 'solo' : 'studio', apps: true, site: false, plan: '12', care: false, founding: false };
+    let r = {};
+    try { r = await req('overview?email=' + encodeURIComponent(x.email || '')); } catch (e) { r = {}; }
+    const saved = r.tailored && r.tailored.prepared_at ? r.tailored : null, link = r.url || '';
+    const rub = r.rubric || { needs: [], systems: [] };
+    // What's known before the call: the kind from their demo, and the order from the picks they made when booking it.
+    const same = leads.filter(l => (l.email || '').toLowerCase() === (x.email || '').toLowerCase());
+    const kind = x.kind || (same.find(l => l.kind) || {}).kind || '';
+    const pkg = (same.map(l => l.package || '').join(' ') || '').toLowerCase();
+    const fromPicks = { tier: SOLO.includes(kind) ? 'solo' : 'studio', apps: /\bapps?\b/.test(pkg) || !pkg, site: /website/.test(pkg), plan: /24 months/.test(pkg) ? '24' : /12 months/.test(pkg) ? '12' : pkg ? 'once' : '12', care: /care plan/.test(pkg), founding: /showcase/.test(pkg) };
+    const o = (saved && saved.order) || fromPicks;
     const solo = o.tier === 'solo';
-    box.innerHTML = `<h3 style="margin-top:0">Tailored overview for ${esc(x.studio)}</h3>
-      <p class="mute" style="margin-top:-4px">In their colours, from what you talked about. It opens as a page they can save as a PDF.${saved && saved.sent_at ? ` Sent ${esc(date(saved.sent_at))}.` : ''}</p>
+    const picks = new Set(saved && Array.isArray(saved.picks) ? saved.picks : ['move', 'own', 'costs', ...(o.apps ? ['app'] : []), ...(o.site ? ['site'] : [])]);
+    const br = r.brand || {};
+    const swatch = br.colour ? `<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${esc(br.colour)};vertical-align:-2px"></span> ${esc(br.colour)}${br.font ? `, ${esc(br.font)} type` : ''}` : 'taal green (they haven’t built a demo)';
+    const sys = saved ? saved.system || '' : '';
+    box.innerHTML = `<h3 style="margin-top:0">Tailored overview for ${esc(r.studio || x.studio)}</h3>
+      <p class="mute" style="margin-top:-4px">Tick what came up on the call; the overview writes itself from the ticks, in their colours from their demo: ${swatch}.${saved && saved.sent_at ? ` Sent ${esc(date(saved.sent_at))}.` : ''}</p>
       <div class="grid">
-        <label class="f">What they use now<input id="tNow" maxlength="300" value="${esc(saved ? saved.now : '')}" placeholder="Mindbody, about £300 a month with the app"></label>
-        <label class="f">Timing<input id="tTiming" maxlength="200" value="${esc(saved ? saved.timing : '')}" placeholder="Live in March, when their notice ends"></label>
+        <label class="f">What they use now<select id="tSys"><option value="">Not covered</option>${rub.systems.map(v => `<option ${sys === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="Other" ${sys === 'Other' ? 'selected' : ''}>Something else</option></select></label>
+        <label class="f" id="tOtherBox" ${sys === 'Other' ? '' : 'hidden'}>Which<input id="tOther" maxlength="60" value="${esc(saved ? saved.system_other || '' : '')}"></label>
+        <label class="f">It costs them a month, £<input id="tCost" type="number" min="0" step="5" inputmode="numeric" value="${esc(saved && saved.cost ? saved.cost : '')}" placeholder="300"></label>
+        <label class="f">Timing<select id="tWhen">${[['open', 'No fixed date yet'], ['asap', 'As soon as possible'], ['contract', 'When their contract ends'], ['by', 'Live by a month']].map(([v, l]) => `<option value="${v}" ${(saved ? saved.when : 'open') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="f" id="tMonthBox">Month<input id="tMonth" type="month" value="${esc(saved ? saved.month || '' : '')}"></label>
       </div>
-      <label class="f" style="margin-top:10px">What they need <span class="mute">(one per line)</span><textarea id="tNeeds" placeholder="Their own app in their name\nMemberships by Direct Debit\nThe rota in one place">${esc(saved ? saved.needs.join('\n') : '')}</textarea></label>
-      <div class="actions" style="margin-top:10px">
+      <p class="f" style="margin:14px 0 6px;font-weight:600">What they need</p>
+      <div class="needs">${rub.needs.map(n => `<label class="c" data-need="${esc(n.key)}" ${(solo ? n.solo : n.studio) ? '' : 'hidden'}><input type="checkbox" value="${esc(n.key)}" ${picks.has(n.key) ? 'checked' : ''}> ${esc(n.label)}</label>`).join('')}</div>
+      <p class="f" style="margin:14px 0 6px;font-weight:600">What they’d buy <span class="mute" style="font-weight:400">${pkg ? '(from what they picked when booking the call)' : ''}</span></p>
+      <div class="actions">
         <label class="c"><input type="checkbox" id="tSolo" ${solo ? 'checked' : ''}> Trainer or therapist</label>
         <label class="c"><input type="checkbox" id="tApps" ${o.apps ? 'checked' : ''}> Own apps</label>
-        <label class="c"><input type="checkbox" id="tSite" ${o.site ? 'checked' : ''}> Website</label>
+        <label class="c" id="tSiteBox" ${solo ? 'hidden' : ''}><input type="checkbox" id="tSite" ${o.site ? 'checked' : ''}> Website</label>
         <label class="c"><input type="checkbox" id="tCare" ${o.care ? 'checked' : ''}> Care plan</label>
         <label class="c"><input type="checkbox" id="tFound" ${o.founding ? 'checked' : ''}> Showcase offer</label>
         <select id="tPlan"><option value="once" ${o.plan === 'once' ? 'selected' : ''}>Pay once</option><option value="12" ${o.plan === '12' ? 'selected' : ''}>Over 12 months</option><option value="24" ${o.plan === '24' ? 'selected' : ''}>Over 24 months</option></select>
       </div>
-      <label class="f" style="margin-top:10px">A note from you <span class="mute">(optional, on the first page)</span><textarea id="tNote">${esc(saved ? saved.note : '')}</textarea></label>
-      <div class="actions" style="margin-top:12px"><button id="tSave">Save and preview</button><button class="green" id="tSend">Send it to them</button>${link && saved ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="align-self:center">Open it</a>` : ''}</div>
+      <label class="f" style="margin-top:12px">A line from you <span class="mute">(optional, on the first page)</span><textarea id="tNote" style="min-height:60px">${esc(saved ? saved.note : '')}</textarea></label>
+      <div class="actions" style="margin-top:12px"><button id="tSave">Save and preview</button><button class="green" id="tSend">Send it to them</button>${link && saved ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="align-self:center">Open the last saved one</a>` : ''}</div>
       <p class="msg" id="tMsg"></p>`;
-    const data = () => ({
-      email: x.email, name: x.name, studio: x.studio, kind: x.kind, ref: x.ref, call_at: x.call_at,
-      now: $('tNow').value, needs: $('tNeeds').value, timing: $('tTiming').value, note: $('tNote').value,
-      order: { tier: $('tSolo').checked ? 'solo' : 'studio', apps: $('tApps').checked, site: $('tSite').checked, care: $('tCare').checked, founding: $('tFound').checked, plan: $('tPlan').value },
-    });
+    const month = () => { $('tMonthBox').hidden = !['contract', 'by'].includes($('tWhen').value); };
+    month(); $('tWhen').onchange = month;
+    $('tSys').onchange = () => { $('tOtherBox').hidden = $('tSys').value !== 'Other'; };
+    // The ticks follow the order: own apps and a website are needs too.
+    const tick = (k, on) => { const c = box.querySelector(`[data-need="${k}"] input`); if (c) c.checked = on; };
+    $('tApps').onchange = () => tick('app', $('tApps').checked);
+    $('tSite').onchange = () => tick('site', $('tSite').checked);
+    $('tSolo').onchange = () => { const so = $('tSolo').checked; $('tSiteBox').hidden = so; rub.needs.forEach(n => { const l = box.querySelector(`[data-need="${n.key}"]`); if (l) l.hidden = !(so ? n.solo : n.studio); }); };
+    const data = () => {
+      const so = $('tSolo').checked;
+      return {
+        email: x.email, name: x.name, studio: x.studio, kind, ref: x.ref, call_at: x.call_at,
+        system: $('tSys').value, system_other: $('tOther').value, cost: $('tCost').value, when: $('tWhen').value, month: $('tMonth').value, note: $('tNote').value,
+        picks: [...box.querySelectorAll('[data-need] input:checked')].filter(c => !c.closest('label').hidden).map(c => c.value),
+        order: { tier: so ? 'solo' : 'studio', apps: $('tApps').checked, site: !so && $('tSite').checked, care: $('tCare').checked, founding: $('tFound').checked, plan: $('tPlan').value },
+      };
+    };
     const say = (t, ok) => { $('tMsg').textContent = t; $('tMsg').classList.toggle('ok', !!ok); };
     $('tSave').onclick = async () => {
       const w = window.open('', '_blank');
-      try { const r = await post('overview', data()); if (w) w.location = r.url; say('Saved. The preview is open in a new tab.', true); } catch (e) { if (w) w.close(); say(e.message); }
+      try { const res = await post('overview', data()); if (w) w.location = res.url; say('Saved. The preview is open in a new tab.', true); } catch (e) { if (w) w.close(); say(e.message); }
     };
     $('tSend').onclick = async () => {
       if (!confirm('Email ' + x.email + ' their overview now?')) return;
@@ -381,7 +412,9 @@ details.ord .grid input { margin-top:0; }
   function showNew(lead = {}) {
     tab(''); history.replaceState(null, '', '#new');
     const pkg = (lead.package || '').toLowerCase();
-    $('view').innerHTML = `<div class="panel"><h2>New agreement</h2>
+    const ord = lead.order || null;
+    const has = (k, re) => (ord ? !!ord[k] : re.test(pkg));
+    $('view').innerHTML = `<div class="panel"><h2>New agreement</h2>${ord ? '<p class="mute" style="margin:-4px 0 12px">Filled in from the overview you sent them.</p>' : ''}
       <p class="mute" style="margin:0 0 16px">Makes their private portal and emails them a link to read and sign. Invoices go out automatically once they sign.</p>
       <form id="nf"><div class="grid">
         <label class="f">Studio<input name="studio" required value="${esc(lead.studio || '')}"></label>
@@ -390,14 +423,14 @@ details.ord .grid input { margin-top:0; }
         <label class="f">Phone<input name="phone" value="${esc(lead.phone || '')}"></label>
         <label class="f">Kind of client<select name="kind">${Object.entries(kinds).filter(([k]) => k !== 'pilates').map(([k, v]) => `<option value="${k}" ${lead.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label class="f">Partner code<input name="ref" value="${esc(lead.ref || '')}"></label>
-        <label class="f">How they pay<select name="plan"><option value="once">Once, in two parts</option><option value="12">Over 12 months</option><option value="24">Over 24 months</option></select></label>
+        <label class="f">How they pay<select name="plan">${[['once', 'Once, in two parts'], ['12', 'Over 12 months'], ['24', 'Over 24 months']].map(([v, l]) => `<option value="${v}" ${(ord ? ord.plan : /24 months/.test(pkg) ? '24' : /12 months/.test(pkg) ? '12' : 'once') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       </div>
       <div class="actions" style="margin:16px 0">
         <label class="c"><input type="checkbox" checked disabled> Booking system</label>
-        <label class="c"><input type="checkbox" name="apps" ${/app/.test(pkg) ? 'checked' : ''}> Own apps</label>
-        <label class="c" id="siteBox"><input type="checkbox" name="site" ${/site|web/.test(pkg) ? 'checked' : ''}> Website</label>
-        <label class="c"><input type="checkbox" name="care"> Care plan</label>
-        <label class="c"><input type="checkbox" name="founding"> Showcase studio (30% off)</label>
+        <label class="c"><input type="checkbox" name="apps" ${has('apps', /app/) ? 'checked' : ''}> Own apps</label>
+        <label class="c" id="siteBox"><input type="checkbox" name="site" ${has('site', /site|web/) ? 'checked' : ''}> Website</label>
+        <label class="c"><input type="checkbox" name="care" ${has('care', /care plan/) ? 'checked' : ''}> Care plan</label>
+        <label class="c"><input type="checkbox" name="founding" ${has('founding', /showcase/) ? 'checked' : ''}> Showcase studio (30% off)</label>
       </div>
       <div class="grid" id="extrasBox" hidden style="margin:0 0 16px">
         <p class="mute" style="grid-column:1/-1;margin:0">Trainer or therapist: what you quoted for their brand package, paid once (leave empty if not chosen).</p>

@@ -405,3 +405,20 @@ test('every payment has its date, and monthly payments can be recorded by hand',
   r = await (await adminPost('clients/' + c.id, { do: 'plan_payment', ref: 'plan', n: -1 })).json();
   assert.equal(r.client.schedule.rows.find((x) => x.key === 'plan').done, 0);
 });
+
+test('the tailored overview is written from ticks, in the colours of their demo, with real savings only', async () => {
+  const { touchJourney } = await import('../src/journey.js');
+  const { orderFromPicks, savings } = await import('../src/overview.js');
+  await touchJourney(env, { email: 'sam@lift.test', name: 'Sam Lee', studio: 'Lift Club', kind: 'fitness', brand: { colour: '#C2410C', font: 'bold' } });
+  const res = await adminPost('overview', { email: 'sam@lift.test', system: 'Glofox', cost: 320, when: 'contract', month: '2027-03', picks: ['app', 'dd', 'team', 'nonsense'], order: { apps: true, plan: '12' } });
+  assert.equal(res.status, 200);
+  const page = await (await call(new URL((await res.json()).url).pathname)).text();
+  assert.match(page, /#C2410C/);
+  assert.match(page, /Glofox, about £320 a month/);
+  assert.match(page, /When your current contract ends, in March 2027/);
+  assert.match(page, /Memberships by Direct Debit/);
+  assert.match(page, /Your rota, cover and pay in one place/);
+  assert.match(page, /for setup to pay for itself/);
+  assert.deepEqual(orderFromPicks('Booking system and your own apps, over 24 months, with the care plan', 'trainer'), { tier: 'solo', apps: true, site: false, plan: '24', founding: false, care: true });
+  assert.equal(savings({ cost: 25 }, quote({ apps: true })), null);
+});

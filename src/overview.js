@@ -28,17 +28,21 @@ export async function overviewRoutes(request, env, url) {
     if (p === '/api/admin/overview' && request.method === 'GET') {
       const t = await journeyToken(env, url.searchParams.get('email') || '');
       const j = t ? await journeyByToken(env, t) : null;
-      return json({ tailored: (j && j.tailored) || null, url: j ? `${origin(env)}/overview/${j.token}` : '' });
+      return json({ tailored: (j && j.tailored) || null, url: j ? `${origin(env)}/overview/${j.token}` : '', brand: (j && j.brand) || null, studio: (j && j.studio) || '',
+        rubric: { needs: NEEDS.map(([key, label, studio, solo]) => ({ key, label, studio: !!studio, solo: !!solo })), systems: SYSTEMS } });
     }
     const b = await request.json().catch(() => ({}));
     const email = String(b.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'This lead has no email address.' }, 400);
     if (p === '/api/admin/overview' && request.method === 'POST') {
-      const lines = (v, n) => String(v || '').split('\n').map((x) => x.trim().replace(/^[-•*]\s*/, '')).filter(Boolean).slice(0, n).map((x) => x.slice(0, 200));
+      const keys = NEEDS.map((n) => n[0]);
       const tailored = {
-        now: String(b.now || '').trim().slice(0, 300),
-        needs: lines(b.needs, 8),
-        timing: String(b.timing || '').trim().slice(0, 200),
+        system: SYSTEMS.includes(b.system) || b.system === 'Other' ? b.system : '',
+        system_other: String(b.system_other || '').trim().slice(0, 60),
+        cost: Math.max(0, Math.min(20000, Math.round(Number(b.cost) || 0))),
+        picks: (Array.isArray(b.picks) ? b.picks : []).filter((k) => keys.includes(k)),
+        when: TIMING[b.when] ? b.when : 'open',
+        month: /^\d{4}-\d{2}$/.test(b.month || '') ? b.month : '',
         note: String(b.note || '').trim().slice(0, 1200),
         order: cleanOrder(b.order || {}),
         call_at: String(b.call_at || '').slice(0, 40),
@@ -88,11 +92,73 @@ const INCLUDED = {
     'Health forms, private notes, and workouts or treatment notes', 'Messages in the app, gift cards and your own link to share', 'Your clients and what they have left moved across'],
 };
 
+/**
+ * What the overview says comes from ticks on the call, not from notes: each need ticked is a fixed line, worded for a
+ * studio or for a trainer or therapist; the system they use now and what it costs give the savings; their colours and
+ * name come from the demo they built.
+ */
+export const NEEDS = [
+  ['app', 'Own app', 'Your own app, in your name, on the App Store and Google Play', 'Your own app, in your name'],
+  ['site', 'Website', 'A website with your live timetable built in', null],
+  ['dd', 'Direct Debit', 'Memberships by Direct Debit, with tiers and add-ons', 'Regular clients paying monthly by Direct Debit or card'],
+  ['packs', 'Packs and offers', 'Class packs, intro offers and gift cards', 'Session packs, intro offers and gift cards'],
+  ['appts', 'Appointments', 'Appointments and treatments alongside your classes', 'Clients booking your free times themselves'],
+  ['waitlist', 'Waitlists and rules', 'Waitlists that fill themselves, and your own cancellation rules', 'Your own cancellation window, with reminders'],
+  ['team', 'Rota and pay', 'Your rota, cover and pay in one place', null],
+  ['checkin', 'QR check-in', 'QR check-in at the door', null],
+  ['forms', 'Health forms', 'Health forms with consent, and notes only the right staff see', 'Health forms with consent, and private session notes'],
+  ['move', 'Move members', 'Your members, memberships and credits moved across', 'Your clients and what they have left moved across'],
+  ['cards', 'Keep payment details', "Members' payment details carried over where your provider allows", "Clients' payment details carried over where your provider allows"],
+  ['costs', 'Lower costs', 'Lower running costs, with no monthly fee to us', 'Lower running costs, with no monthly fee to us'],
+  ['own', 'Own their data', 'Your system and data in accounts in your own name', 'Your system and data in accounts in your own name'],
+  ['reports', 'Reports', 'Clear reports on revenue, attendance and members at risk', 'A clear view of your bookings and income'],
+];
+export const SYSTEMS = ['Mindbody', 'Glofox', 'TeamUp', 'ClubRight', 'Arketa', 'PushPress', 'Fresha', 'Momence', 'bsport', 'Gymcatch', 'A spreadsheet or paper', 'Nothing yet'];
+const TIMING = { asap: 'As soon as possible', contract: 'When your current contract ends', by: 'Live by', open: 'No fixed date yet' };
+const RUNNING = { studio: 30, solo: 10 };
+
+/** The order they talked about, from the picks they made when booking the call (e.g. "... apps ..., over 12 months, with the care plan"). */
+export function orderFromPicks(text = '', kind = '') {
+  const t = String(text).toLowerCase();
+  return cleanOrder({ tier: ['trainer', 'therapist'].includes(kind) ? 'solo' : 'studio', apps: /\bapps?\b/.test(t), site: /website/.test(t),
+    plan: /24 months/.test(t) ? '24' : /12 months/.test(t) ? '12' : 'once', care: /care plan/.test(t), founding: /showcase/.test(t) });
+}
+
+function needLines(t, solo) {
+  if (Array.isArray(t.picks)) return NEEDS.filter((n) => t.picks.includes(n[0]) && (solo ? n[3] : n[2])).map((n) => (solo ? n[3] : n[2]));
+  return t.needs || [];
+}
+function nowLine(t) {
+  if (t.system === undefined) return t.now || '';
+  const sys = t.system === 'Other' ? t.system_other || '' : t.system || '';
+  if (!sys) return '';
+  return t.cost > 0 ? `${sys}, about ${gbp(t.cost)} a month` : sys;
+}
+function timingLine(t) {
+  if (!t.when) return t.timing || '';
+  const month = t.month ? new Date(t.month + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : '';
+  if (t.when === 'contract') return month ? `When your current contract ends, in ${month}` : TIMING.contract;
+  if (t.when === 'by') return month ? `Live by ${month}` : TIMING.asap;
+  return TIMING[t.when] || '';
+}
+/** What switching saves, worked out from what they pay now: only shown when it's a real saving. */
+export function savings(t, q) {
+  const cost = Number(t.cost) || 0;
+  const run = RUNNING[q.tier] || 30;
+  const monthly = cost - run;
+  if (!(cost > 0) || monthly <= 0) return null;
+  const payback = Math.ceil(q.total / monthly);
+  const three = monthly * 36 - q.total;
+  return { cost, run, monthly, payback, three, year: cost * 12 };
+}
+
 function page(j, env) {
   const t = j.tailored;
   const q = quote(t.order);
   const solo = q.tier === 'solo';
   const c = shades(j.brand && j.brand.colour);
+  const needs = needLines(t, solo), now = nowLine(t), timing = timingLine(t), save = savings(t, q);
+  const headFont = { elegant: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", bold: "'Arial Black', Arial, sans-serif" }[(j.brand && j.brand.font) || ''] || "'Funnel Display', sans-serif";
   const studio = j.studio || 'Your studio';
   const when = t.call_at ? new Date(t.call_at) : new Date(t.prepared_at);
   const day = when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
@@ -117,7 +183,7 @@ header b { color:#13201E; font-size:10.5pt; }
 header i { margin-left:auto; font-style:normal; }
 .mono { width:9mm; height:9mm; border-radius:50%; background:${c.brand}; color:${c.on}; display:grid; place-items:center; font-family:'Funnel Display', sans-serif; font-weight:650; font-size:11pt; }
 footer { position:absolute; left:16mm; right:16mm; bottom:9mm; display:flex; justify-content:space-between; font-size:8.5pt; color:#55625F; border-top:1px solid #D3DAD3; padding-top:3mm; }
-h1, h2, h3 { font-family:'Funnel Display', sans-serif; letter-spacing:-0.02em; margin:0; }
+h1, h2, h3 { font-family:${headFont}; letter-spacing:-0.02em; margin:0; }
 .cover { margin:10mm -16mm 0; padding:14mm 16mm 12mm; background:${c.brand}; color:${c.on}; }
 .cover small { display:block; font-size:10pt; opacity:.8; margin-bottom:4mm; }
 .cover h1 { font-size:34pt; line-height:1; font-weight:650; }
@@ -140,9 +206,14 @@ td { padding:3mm 0; border-bottom:1px solid #E7EBE6; }
 td:last-child { text-align:right; font-weight:600; }
 tr.tot td { border-bottom:0; font-family:'Funnel Display', sans-serif; font-size:14pt; padding-top:4mm; }
 .small { font-size:9pt; color:#55625F; }
-.next { margin-top:auto; margin-bottom:6mm; background:#0F5C57; color:#fff; border-radius:5mm; padding:6mm 7mm; }
-.next h3 { color:#fff; font-size:15pt; margin-bottom:2mm; }
-.next a { color:#fff; }
+.save { display:grid; grid-template-columns:repeat(4, 1fr); border-top:2px solid ${c.brand}; margin:0 0 7mm; }
+.save div { padding:3mm 3mm 0 0; }
+.save div + div { padding-left:3mm; border-left:1px solid #E7EBE6; }
+.save b { display:block; font-family:'Funnel Display', sans-serif; font-size:16pt;  }
+.save span { font-size:8.5pt; color:#55625F; }
+.next { margin-top:auto; margin-bottom:6mm; background:${c.brand}; color:${c.on}; border-radius:5mm; padding:6mm 7mm; }
+.next h3 { color:${c.on}; font-size:15pt; margin-bottom:2mm; }
+.next a { color:${c.on}; }
 @media print { html { background:#fff; } .bar { display:none; } .pg { margin:0; box-shadow:none; page-break-after:always; } }
 @media screen and (max-width:820px) { .pg { width:auto; height:auto; min-height:0; margin:12px; padding:20px 18px 60px; } .two { grid-template-columns:1fr; } .cover { margin:16px -18px 0; padding:22px 18px; } .cover h1 { font-size:30px; } footer { left:18px; right:18px; } }
 </style></head><body>
@@ -152,9 +223,9 @@ tr.tot td { border-bottom:0; font-family:'Funnel Display', sans-serif; font-size
   <div class="cover"><small>After our call on ${esc(day)}</small><h1>Your own app,<br>made for ${esc(studio)}</h1></div>
   <h2>What we talked about</h2>
   <div class="two">
-    <div class="box"><h3>What you use now</h3><p style="margin:0">${esc(t.now || 'Not covered on the call.')}</p>
-      ${t.timing ? `<h3 style="margin-top:5mm">Timing</h3><p style="margin:0">${esc(t.timing)}</p>` : ''}</div>
-    <div class="box"><h3>What you need</h3>${t.needs.length ? `<ul class="t">${t.needs.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p style="margin:0">Your own app, in your brand, that you own.</p>'}</div>
+    <div class="box"><h3>What you use now</h3><p style="margin:0">${esc(now || 'Not covered on the call.')}</p>
+      ${timing ? `<h3 style="margin-top:5mm">Timing</h3><p style="margin:0">${esc(timing)}</p>` : ''}</div>
+    <div class="box"><h3>What you need</h3>${needs.length ? `<ul class="t">${needs.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p style="margin:0">Your own app, in your brand, that you own.</p>'}</div>
   </div>
   ${t.note ? `<div class="note">${esc(t.note)}<b>Tim, founder of taal</b></div>` : ''}
   ${foot}
@@ -181,6 +252,7 @@ tr.tot td { border-bottom:0; font-family:'Funnel Display', sans-serif; font-size
   <p style="margin:0 0 4mm">${esc(PLANS[q.plan])}${q.founding ? ', with the showcase studio offer: 30% off setup, in return for a short case study' : ''}.</p>
   <table>${rows}<tr class="tot"><td>${q.months ? 'In total' : 'Paid once'}</td><td>${gbp(q.total)}</td></tr></table>
   <p style="margin:3mm 0 6mm">${esc(payLine(q))}. Prices include VAT and don't change.</p>
+  ${save ? `<div class="save"><div><b>${gbp(save.cost)}</b><span>a month now${now ? `, ${esc(now.split(',')[0])}` : ''}</span></div><div><b>${gbp(save.run)}</b><span>a month with taal, after setup</span></div><div><b>${save.payback} months</b><span>for setup to pay for itself</span></div><div><b>${gbp(Math.max(0, save.three))}</b><span>kept over three years</span></div></div>` : ''}
   <div class="two">
     <div class="box"><h3>Running costs</h3><p style="margin:0">${solo ? 'Paid straight to your own providers, never to us: often free for one person, sometimes about £5 to £20 a month.' : 'About £30 a month for hosting and email, paid straight to those providers from accounts in your name.'} Card payments go through Stripe at their standard rates, taken automatically.</p></div>
     <div class="box"><h3>After year one</h3><p style="margin:0">The care plan is optional: ${gbp(q.care)} a month for updates, fixes and help, stopped any year with 30 days' notice. Without it, changes are a one-off fee, quoted first.</p></div>

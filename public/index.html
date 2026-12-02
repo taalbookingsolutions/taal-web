@@ -235,6 +235,13 @@ section.features { background:var(--ink); color:var(--paper); }
 .features .place > p { color:#B9C6BF; }
 .features .instead span { color:#B9C6BF; box-shadow:inset 0 0 0 1px rgb(242 243 238 / .22); text-decoration-color:rgb(229 154 140 / .9); }
 .features .instead b { color:var(--paper); }
+/* Two more reasons under "one place": it runs itself, and it's easy to use, with Ask. A ruled line with the red beat, as in the overview PDF. */
+.features .also { display:grid; grid-template-columns:1fr 1fr; gap:28px 40px; margin:30px 0 14px; max-width:880px; }
+.features .also > div { border-top:1.5px solid rgb(242 243 238 / .55); padding-top:16px; position:relative; }
+.features .also > div::before { content:''; position:absolute; left:0; top:-7px; width:3px; height:13px; border-radius:2px; background:#E59A8C; }
+.features .also h3 { font-family:'Funnel Display', sans-serif; font-size:21px; font-weight:650; letter-spacing:-0.02em; color:var(--paper); margin:0 0 8px; }
+.features .also p { font-size:16px; line-height:1.6; color:#B9C6BF; margin:0; }
+@media (max-width:700px) { .features .also { grid-template-columns:1fr; gap:22px; margin-top:24px; } }
 .features .instead svg .ts { fill:#E59A8C; }
 .features .instead svg .t2, .features .instead svg .t3 { fill:#F2F3EE; }
 .features .instead svg .tk { stroke:#F2F3EE; }
@@ -1291,8 +1298,8 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
   <div class="tala-note"><svg class="tala-loop" width="132" height="132" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#E59A8C"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#A9C2B2"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#A9C2B2" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#A9C2B2"/></svg><p><b>Teentaal:</b> clap, clap, wave, clap. The red beat is sam, where every cycle comes back&nbsp;to.</p></div>
   <h2>taal means rhythm. <span>Keep your studio in sync.</span></h2>
   <div class="promises" data-swipe="promBeats" tabindex="0" role="region" aria-label="Four promises">
-    <div><h3>Your brand</h3><p class="key"><span>Your app.</span></p>
-      <p class="sub">Your name and colours on their phones, built around how you run things. When your studio changes, it changes with you, with no waiting on a supplier's roadmap.</p>
+    <div><h3>Made for you</h3><p class="key"><span>Your app.</span></p>
+      <p class="sub">Designed around how you run, not a template: your classes, memberships, prices, rota and pay, in your name and colours. When your studio changes, it changes with you, with no waiting on a supplier's roadmap.</p>
     </div>
     <div><h3>Your data</h3><p class="key"><span>Yours to keep.</span></p>
       <p class="sub">Kept in your own accounts, never in a database shared with other studios. If you leave, it goes with you.</p>
@@ -1335,6 +1342,10 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
       <span>Booking software</span><span>Rota spreadsheet</span><span>Pay calculations</span><span>Staff group chat</span>
       <b><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>one app</b>
     </div>
+  </div>
+  <div class="also">
+    <div><h3>Runs itself</h3><p>The jobs you repeat every week happen on their own: payments taken and failed ones chased, the timetable repeating, reminders and waitlist offers sent, members who've gone quiet nudged, and staff pay worked out from the classes taught.</p></div>
+    <div><h3>Easy to use, with Ask</h3><p>Clear screens your team picks up in minutes, on a phone or a computer. Ask, the AI assistant built in, answers members' and staff questions from what their own screens show, and takes them straight to the right place.</p></div>
   </div>
   <div class="tabs" role="tablist" aria-label="Features by who uses them">
     <button role="tab" id="t-members" aria-controls="p-members" aria-selected="true" data-t="People">Members</button>
@@ -2353,6 +2364,8 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
   const close = () => box.close();
   $('callClose').addEventListener('click', close);
   box.addEventListener('click', e => { if (e.target === box) close(); });
+  // A link to #call (like "Book a call" in a demo) opens this box once the page is ready.
+  window.addEventListener('load', () => { if (location.hash === '#call') open.click(); });
 })();
 </script>
 <script>

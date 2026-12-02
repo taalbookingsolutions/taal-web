@@ -142,10 +142,11 @@ body.dragging iframe{pointer-events:none}
 .calc .yr i:nth-child(4n+1){background:var(--seal)}
 .calc .yr i:last-child{background:var(--blush)}
 .calc fieldset{border:0;box-shadow:inset -1px -1px var(--white),inset 1px 1px var(--dark),inset -2px -2px var(--dark),inset 2px 2px var(--white);padding:10px 10px 8px;display:grid;gap:6px}
-.calc legend{padding:0 4px}
+.calc legend{padding:0 5px;margin-left:-2px;background:var(--face);position:relative;z-index:1} /* a group box's title breaks its line, as in Windows */
+.calc fieldset{padding-top:12px}
 .ln{display:flex;align-items:center;gap:8px}
 .ln span{flex:none;width:84px}
-.ln input,.ln select{flex:1;min-width:0;height:22px;padding:0 4px;border:0;background:#fff;box-shadow:var(--in);font:inherit;user-select:text;-webkit-user-select:text}
+.ln input,.ln select{flex:1;min-width:0;height:22px;padding:0 4px;border:0;background:#fff;box-shadow:var(--in);font:inherit;color:#000;-webkit-text-fill-color:#000;user-select:text;-webkit-user-select:text}
 .ln.run span{width:auto}
 .calc .pay{display:flex;flex-wrap:wrap;gap:4px 14px}
 .calc .pay label{margin:0}
@@ -156,7 +157,8 @@ body.dragging iframe{pointer-events:none}
 .calc .yr{width:38%}
 .ln select{-webkit-appearance:none;appearance:none;border-radius:0;padding-right:22px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='22'%3E%3Crect width='16' height='22' fill='%23C0C0C0'/%3E%3Cpath d='M0 0h15v1H1v20H0z' fill='%23fff'/%3E%3Cpath d='M15 0h1v22H0v-1h15z' fill='%23000'/%3E%3Cpath d='M4 9h8l-4 4z' fill='%23000'/%3E%3C/svg%3E") right 2px center/16px 18px no-repeat}
 .ln input[type=number]{border-radius:0;-webkit-appearance:none;appearance:none}
-.calc input[type=radio]{-webkit-appearance:none;appearance:none;width:13px;height:13px;margin:0 4px 0 0;border-radius:50%;vertical-align:-2px;background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000,inset -2px -2px #DFDFDF}
+.calc input[type=radio]{-webkit-appearance:none;appearance:none;width:13px;height:13px;margin:0 5px 0 1px;border:0;border-radius:50%;vertical-align:-2px;background:#fff;box-shadow:0 0 0 1px #808080,inset 1px 1px 0 #0A0A0A;flex:none}
+.calc .pay label{display:inline-flex;align-items:center;min-height:28px}
 .calc input[type=radio]:checked{background:radial-gradient(circle,#000 2px,#fff 2.5px)}
 .calc input[type=radio]:focus-visible{outline:1px dotted #000;outline-offset:2px}
 .calc .fine{color:#2A2A2A;line-height:1.45;font-size:11px}
@@ -261,6 +263,10 @@ body.dragging iframe{pointer-events:none}
   #sm{min-width:min(300px,calc(100vw - 4px))}
   #sm .sub{position:static;box-shadow:none;padding:0 0 0 30px;min-width:0}
   .wp-in{transform:translateY(12%)}
+  /* 16px stops a phone zooming in when a field is tapped */
+  .ln input,.ln select{height:32px;font-size:16px}
+  .ln span{width:96px}
+  .calc .pay{gap:2px 18px}
   #metro{display:none}
 }
 @media (prefers-reduced-motion:reduce){#boot .load i{animation:none}.fold .gone{animation:none;opacity:0}}

@@ -68,6 +68,7 @@ export async function clients(request, env, url) {
       if (path === '/api/admin/clients/example' && request.method === 'POST') return await makeExample(env);
       if (path === '/api/admin/clients/example-call' && request.method === 'POST') return await makeExampleCall(env);
       if (path === '/api/admin/clients/activity' && request.method === 'GET') return json({ events: await activity(env) });
+      if (path === '/api/admin/clients/needs' && request.method === 'GET') return json({ items: await needs(env) });
       if (path === '/api/admin/clients/person') return await person(request, env, url);
       if (path === '/api/admin/clients/calendar' && request.method === 'GET') return json(await calendar(env));
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/)) && request.method === 'DELETE') return await removeDoc(env, m[1], m[2]);
@@ -1513,10 +1514,65 @@ async function byToken(env, t) {
 }
 
 async function save(env, c) {
-  c.updated_at = new Date().toISOString();
-  await env.CLIENTS.put(`client:${c.id}`, JSON.stringify(c), {
-    metadata: { id: c.id, studio: c.studio, name: c.name, email: c.email, stage: c.stage, ref: c.ref, example: !!c.example, created_at: c.created_at, updated_at: c.updated_at, countersigned: !!c.countersigned, waiting: waitingOn(c) },
-  });
+  const now = new Date().toISOString();
+  // When the stage last moved, so the list can show who's been stuck longest.
+  if (c.stage_seen !== c.stage) { c.stage_at = c.stage_seen === undefined ? c.stage_at || c.updated_at || c.created_at : now; c.stage_seen = c.stage; }
+  c.updated_at = now;
+  await env.CLIENTS.put(`client:${c.id}`, JSON.stringify(c), { metadata: listMeta(c) });
+}
+
+/** What the clients list shows without opening each record. */
+function listMeta(c) {
+  const sch = scheduleOf(c);
+  return { id: c.id, studio: c.studio, name: c.name, email: c.email, stage: c.stage, ref: c.ref, example: !!c.example, created_at: c.created_at, updated_at: c.updated_at,
+    countersigned: !!c.countersigned, waiting: waitingOn(c), go_live: c.live_at ? String(c.live_at).slice(0, 10) : c.go_live || '',
+    owed: sch.rows.filter((r) => r.status === 'due').reduce((t, r) => t + (r.amount || 0), 0), left: sch.left, stage_at: c.stage_at || c.created_at,
+    requests: (c.requests || []).filter((r) => !r.done_at).length };
+}
+
+/**
+ * Needs you now: everything waiting on Tim, most urgent first. Calls today, overviews to send after a call, a summary
+ * on hold, client steps that are his, money owed, agreements unsigned for five days and partner lists to check.
+ */
+async function needs(env, now = Date.now()) {
+  const out = [];
+  const add = (rank, kind, who, what, at, extra = {}) => out.push({ rank, kind, who, what, at, ...extra });
+  const ukDay = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  const ukTime = (t) => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+  const clients = await listClients(env);
+  const hasClient = new Set(clients.map((c) => String(c.email || '').toLowerCase()));
+  if (env.ENQUIRIES) {
+    for (const k of await listAll(env.ENQUIRIES, 'lead:')) {
+      const m = k.metadata || {};
+      if (m.type !== 'call' || !m.booked || m.cancelled || m.closed || !m.call_at) continue;
+      const t = Date.parse(m.call_at);
+      const lead = k.name.slice(5);
+      const who = m.studio || m.name || m.email;
+      if (ukDay(t) === ukDay(now) && t > now - 3600_000) add(0, 'call', who, `Call today at ${ukTime(t)}`, m.call_at, { lead, example: !!m.example });
+      if (t > now - 3600_000 || t < now - 21 * 86400_000 || hasClient.has(String(m.email || '').toLowerCase())) continue;
+      if (m.summary_hold && !m.summary_at) add(1, 'lead', who, 'Call summary on hold: add your note or let it go', m.call_at, { lead, example: !!m.example });
+      const token = m.email ? await env.ENQUIRIES.get(`jye:${String(m.email).toLowerCase().trim()}`) : '';
+      const j = token ? await journeyByToken(env, token) : null;
+      const sent = j && j.tailored && j.tailored.sent_at;
+      if (!sent) add(1, 'lead', who, 'Tick through the call and send their overview', m.call_at, { lead, example: !!m.example });
+      else if (now - Date.parse(sent) > 5 * 86400_000) add(3, 'lead', who, 'Overview sent 5+ days ago, no agreement yet: follow up or send one', sent, { lead, example: !!m.example });
+    }
+  }
+  for (const meta of clients) {
+    const c = 'owed' in meta ? meta : await load(env, meta.id).then((x) => (x ? listMeta(x) : null));
+    if (!c) continue;
+    const who = c.studio;
+    if (/^You/.test(c.waiting || '')) add(1, 'client', who, String(c.waiting).replace(/^You:\s*/, '').replace(/^./, (x) => x.toUpperCase()), c.stage_at || c.updated_at, { id: c.id, example: !!c.example });
+    if (c.owed > 0) add(2, 'money', who, `${gbp(c.owed)} due`, c.updated_at, { id: c.id, example: !!c.example });
+    if (c.stage === 'offered' && now - Date.parse(c.created_at) > 5 * 86400_000) add(3, 'client', who, `Agreement unsigned for ${Math.floor((now - Date.parse(c.created_at)) / 86400_000)} days: chase`, c.created_at, { id: c.id, example: !!c.example });
+  }
+  const waiting = {};
+  for (const k of await listAll(env.CLIENTS, 'plist:')) if (k.metadata && k.metadata.status === 'waiting') { const code = k.name.split(':')[1]; waiting[code] = (waiting[code] || 0) + 1; }
+  for (const [code, n] of Object.entries(waiting)) {
+    const pt = JSON.parse((await env.CLIENTS.get(`partner:${code}`)) || 'null');
+    add(2, 'partner', pt ? pt.name : code, `${n} studio list${n === 1 ? '' : 's'} to check`, '', { code });
+  }
+  return out.sort((a, b) => a.rank - b.rank || String(a.at).localeCompare(String(b.at)));
 }
 
 /** One line for the list: who the next step is waiting on. */
@@ -1533,7 +1589,14 @@ function waitingOn(c) {
 async function listClients(env) {
   if (!env.CLIENTS) return [];
   const keys = await listAll(env.CLIENTS, 'client:');
-  return keys.map((k) => ({ id: k.name.slice(7), ...(k.metadata || {}) })).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const out = [];
+  // Records saved before the list showed money and dates are read once in full.
+  for (const k of keys) {
+    const m = k.metadata || {};
+    if ('owed' in m) out.push({ id: k.name.slice(7), ...m });
+    else { const c = await load(env, k.name.slice(7)); if (c) out.push(listMeta(c)); }
+  }
+  return out.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 }
 
 async function listAll(ns, prefix) {

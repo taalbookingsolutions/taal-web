@@ -503,3 +503,30 @@ test('the calendar shows every path to live, with estimates where nothing is set
   assert.ok(kinds.some(([d, k]) => d === '2027-01-20' && k === 'live'));
   assert.ok(kinds.some(([d, k]) => d === '2028-01-20' && k === 'money'));
 });
+
+test('needs you now: calls today, overviews to send, your client steps, money due and partner lists', async () => {
+  const soon = new Date(Date.now() + 2 * 3600000).toISOString();
+  const held = new Date(Date.now() - 2 * 86400000).toISOString();
+  await env.ENQUIRIES.put('lead:n-1', '{}', { metadata: { type: 'call', booked: true, studio: 'Today Studio', email: 't@t.test', call_at: soon, created_at: held } });
+  await env.ENQUIRIES.put('lead:n-2', '{}', { metadata: { type: 'call', booked: true, studio: 'Held Studio', email: 'h@h.test', call_at: held, created_at: held } });
+  await env.ENQUIRIES.put('lead:n-3', '{}', { metadata: { type: 'call', booked: true, studio: 'Gone Studio', email: 'g@g.test', call_at: held, created_at: held, closed: true } });
+  const c = await offered();
+  await jpost(`/api/client/${c.token}/sign`, signBody);
+  await env.CLIENTS.put('plist:pc1:l1', '{}', { metadata: { status: 'waiting', at: held, n: 3 } });
+  await env.CLIENTS.put('partner:pc1', JSON.stringify({ code: 'pc1', name: 'Pat Partner' }), { metadata: { code: 'pc1', name: 'Pat Partner' } });
+  const { items } = await (await call('/api/admin/clients/needs', { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json();
+  const ukToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  const callToday = items.find((i) => i.who === 'Today Studio');
+  if (new Date(soon).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) === ukToday) assert.match(callToday.what, /^Call today at/);
+  assert.ok(items.some((i) => i.who === 'Held Studio' && /overview/.test(i.what)), 'overview to send after a held call');
+  assert.ok(!items.some((i) => i.who === 'Gone Studio'), 'closed leads are left out');
+  assert.ok(items.some((i) => i.who === 'Flow Yoga' && i.kind === 'client' && /countersign/i.test(i.what)), 'your step on a client');
+  assert.ok(items.some((i) => i.who === 'Flow Yoga' && i.kind === 'money'), 'first payment due');
+  assert.ok(items.some((i) => i.who === 'Pat Partner' && /1 studio list/.test(i.what)));
+  assert.deepEqual(items.map((i) => i.rank), items.map((i) => i.rank).slice().sort((a, b) => a - b), 'most urgent first');
+  // The clients list carries what the list needs without opening each record.
+  const { clients } = await (await call('/api/admin/clients', { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json();
+  assert.ok(clients[0].owed > 0);
+  assert.ok(clients[0].stage_at);
+  assert.equal(typeof clients[0].requests, 'number');
+});

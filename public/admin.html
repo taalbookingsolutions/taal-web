@@ -118,6 +118,30 @@ details.ord .grid input { margin-top:0; }
 .feed > div.go { cursor:pointer; }
 .feed > div.go:hover { background:#F7F8F4; }
 .feed .tag { justify-self:start; }
+.feed h3 { grid-column:1 / -1; margin:14px 0 2px; font-size:14px; color:var(--mute); font-weight:600; }
+.feed h3:first-child { margin-top:0; }
+.nyn { list-style:none; margin:0; padding:0; }
+.nyn li { display:grid; grid-template-columns:1fr auto; gap:4px 14px; align-items:center; padding:11px 0; border-bottom:1px solid var(--paper); }
+.nyn li:last-child { border-bottom:0; }
+.nyn li.go { cursor:pointer; } .nyn li.go:hover { background:#F7F8F4; }
+.nyn .k { font-size:12.5px; font-weight:600; color:var(--mute); }
+.nyn .r0 .k { color:var(--seal); }
+.allclear { display:flex; gap:12px; align-items:center; }
+.find { position:relative; }
+.find input { width:200px; padding:8px 12px; border-radius:999px; border:1px solid var(--rule); font:inherit; font-size:14px; background:#fff; }
+.hits a { display:block; padding:10px 0; border-bottom:1px solid var(--paper); text-decoration:none; color:inherit; }
+.hits a:hover b { text-decoration:underline; }
+details.fold { background:#fff; border-radius:18px; padding:0 22px; margin-bottom:16px; }
+details.fold > summary { cursor:pointer; padding:18px 0; font-weight:600; font-size:17px; list-style:none; display:flex; justify-content:space-between; gap:12px; }
+details.fold > summary::-webkit-details-marker { display:none; }
+details.fold > summary::after { content:'+'; color:var(--mute); font-weight:400; }
+details.fold[open] > summary::after { content:'−'; }
+details.fold[open] { padding-bottom:18px; }
+details.fold > .panel { padding:0; margin:0 0 14px; background:none; border-radius:0; }
+details.fold .mute.sum { font-weight:400; font-size:14px; }
+.now { border-left:4px solid var(--seal); }
+details.fold > .panel > h3:first-child, details.fold > .panel > .calls-head:first-child > h3 { display:none; }
+.later-h { margin:22px 0 10px; font-size:15px; color:var(--mute); font-weight:600; }
 .needs { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px 14px; }
 .needs label[hidden] { display:none; }
 .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
@@ -203,6 +227,8 @@ label.rq { cursor:pointer; }
   .partners div { flex:1 1 40%; }
   .feed > div { grid-template-columns:44px 1fr; }
   .feed > div .tag { grid-column:2; grid-row:1; justify-self:end; }
+  .feed > div > span:last-child { grid-column:1 / -1; }
+  .find input { width:100%; } .find { flex:1 1 100%; }
   .needs { grid-template-columns:1fr 1fr; }
 }
 
@@ -228,7 +254,7 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
 </head>
 <body>
 <main>
-  <div class="bar"><h1><a class="brand" href="/" aria-label="taal, the website"><svg class="beat" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><span>taal</span></a><span class="who">admin</span></h1><div class="tabs" id="tabs" hidden><button id="tActivity" aria-pressed="false">Activity</button><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tCal" aria-pressed="false">Calendar</button><button id="tClients" aria-pressed="false">Clients</button><button id="tPartners" aria-pressed="false">Partners</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew"><span class="lg-only">New agreement</span><span class="sm-only">Agreement</span></button></div></div>
+  <div class="bar"><h1><a class="brand" href="/" aria-label="taal, the website"><svg class="beat" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><span>taal</span></a><span class="who">admin</span></h1><div class="tabs" id="tabs" hidden><button id="tActivity" aria-pressed="false">Activity</button><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tCal" aria-pressed="false">Calendar</button><button id="tClients" aria-pressed="false">Clients</button><button id="tPartners" aria-pressed="false">Partners</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew"><span class="lg-only">New agreement</span><span class="sm-only">Agreement</span></button></div><div class="find" id="findBox" hidden><input type="search" id="find" placeholder="Find a studio or person" aria-label="Find a lead, client or partner"></div></div>
   <form id="login"><div class="signin"><svg class="tala-loop" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><h2>Sign in to taal admin</h2><p class="mute">Your leads, calls, clients and partners, in one place.</p><div class="actions"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"> <button class="green">Sign in</button></div><p class="msg" id="msg"></p></div></form>
   <div id="view"></div>
 </main>
@@ -277,72 +303,100 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
   function tab(t) {
     const v = $('view'); v.removeAttribute('style'); v.classList.remove('branded');
     ['tActivity', 'tLeads', 'tCalls', 'tCal', 'tClients', 'tPartners', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
+    if (t && $('find')) $('find').value = '';
   }
 
-  /* ---------- Leads ---------- */
-  async function showLeads() {
+  /* ---------- Leads: one row per studio, with every demo and call it made ---------- */
+  async function showLeads(focus) {
     tab('tLeads'); history.replaceState(null, '', '#leads');
     ({ leads } = await req('leads'));
     const live = x => x.expires_at && new Date(x.expires_at) > new Date();
-    const offered = new Set(clients.map(c => (c.email || '').toLowerCase()));
-    const what = x => {
+    const offered = new Map(clients.map(c => [(c.email || '').toLowerCase(), c]));
+    const one = x => {
       if (x.type === 'call' && x.booked) {
-        const sum = x.cancelled ? '' : x.summary_at ? `Summary sent ${date(x.summary_at)}${x.follow2_at ? ', both follow-ups sent' : x.follow1_at ? ', follow-up sent' : ''}` : x.summary_hold ? 'Summary on hold' : 'Summary goes an hour after the call';
-        return `<b class="${x.cancelled ? 'off' : ''}">Call booked</b>${x.cancelled ? ' <span class="mute">cancelled</span>' : ''}<br><span class="mute">${esc(when(x.call_at))}</span>${sum ? `<br><span class="mute">${esc(sum)}</span>` : ''}`;
+        const sum = x.cancelled ? '' : x.summary_at ? `Summary sent ${date(x.summary_at)}${x.follow2_at ? ', both follow-ups sent' : x.follow1_at ? ', follow-up sent' : ''}` : x.summary_hold ? 'Summary on hold' : Date.parse(x.call_at) > Date.now() ? 'Summary goes an hour after the call' : 'Summary going out';
+        return `<div><b class="${x.cancelled ? 'off' : ''}">Call</b> ${esc(when(x.call_at))}${x.cancelled ? ' <span class="mute">cancelled</span>' : ''}${sum ? `<br><span class="mute">${esc(sum)}</span>` : ''}</div>`;
       }
-      if (x.type === 'call') return `<b>Wants a call</b>${x.package ? `<br><span class="mute">${esc(x.package)}</span>` : ''}`;
-      return (live(x) ? `<a href="${esc(x.member_url)}" target="_blank" rel="noopener">App</a>&nbsp;&nbsp; <a href="${esc(x.admin_url)}" target="_blank" rel="noopener">Back office</a><br><span class="mute">until ${date(x.expires_at)}</span>` : '<span class="mute">Demo deleted</span>') + (x.nudged ? '<br><span class="mute">Follow-up sent</span>' : '');
+      if (x.type === 'call') return `<div><b>Wants a call</b>${x.package ? ` <span class="mute">${esc(x.package)}</span>` : ''}</div>`;
+      return `<div><b>Demo</b> ${date(x.created_at)}: ${live(x) ? `<a href="${esc(x.member_url)}" target="_blank" rel="noopener">App</a> &nbsp;<a href="${esc(x.admin_url)}" target="_blank" rel="noopener">Back office</a> <span class="mute">until ${date(x.expires_at)}</span>` : '<span class="mute">deleted</span>'}${x.nudged ? ' <span class="mute">, follow-up sent</span>' : ''}<span class="use" data-demo="${esc(slugOf(x))}"></span></div>`;
     };
+    // One row per studio (by email): its demos and calls, oldest first, acting on the call when there is one.
+    const groups = new Map();
+    leads.forEach(x => { const k = (x.email || x.id).toLowerCase(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+    const rows = [...groups.values()].map(list => {
+      list.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+      const call = list.filter(x => x.type === 'call' && !x.cancelled).at(-1);
+      const main = call || list.at(-1);
+      return { main, list, latest: list.at(-1).created_at, ref: list.map(x => x.ref).find(Boolean) || '', closed: list.every(x => x.closed), example: list.some(x => x.example) };
+    }).sort((a, b) => String(b.latest).localeCompare(String(a.latest)));
     const by = {};
     leads.forEach(x => { if (!x.ref) return; const p = by[x.ref] = by[x.ref] || { demos: 0, calls: 0 }; if (x.type === 'call') { if (!x.cancelled) p.calls++; } else p.demos++; });
     const partners = Object.entries(by).sort((a, b) => (b[1].demos + b[1].calls) - (a[1].demos + a[1].calls));
     $('view').innerHTML = (partners.length ? `<div class="partners">${partners.map(([r, p]) => `<div><span class="ref">${esc(r)}</span><br><b>${p.demos}</b> demos &nbsp;<b>${p.calls}</b> calls</div>`).join('')}</div>` : '') +
-      (leads.length ? `<table><thead><tr><th>Date</th><th>Studio</th><th class="hide-sm">Type</th><th class="hide-sm">Name</th><th>Email</th><th>Demo or call</th><th>Partner</th></tr></thead><tbody>${
-      leads.map((x, i) => `<tr class="click" data-i="${i}"><td>${date(x.created_at)}</td><td><b class="${x.closed ? 'off' : ''}">${esc(x.studio)}</b>${x.example ? ' <span class="tag wait">Example</span>' : ''}${offered.has((x.email || '').toLowerCase()) ? '<br><span class="tag">Agreement sent</span>' : ''}</td><td class="hide-sm">${esc(kinds[x.kind] || '')}</td><td class="hide-sm">${esc(x.name)}</td><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.phone ? `<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>` : ''}</td><td>${what(x)}</td><td>${x.ref ? `<span class="ref">${esc(x.ref)}</span>` : ''}</td></tr>`).join('')
+      (rows.length ? `<table><thead><tr><th>Latest</th><th>Studio</th><th class="hide-sm">Name</th><th>Email</th><th>Demos and calls</th><th>Partner</th></tr></thead><tbody>${
+      rows.map((g, i) => { const x = g.main, c = offered.get((x.email || '').toLowerCase()); return `<tr class="click" data-i="${i}"><td>${date(g.latest)}</td><td><b class="${g.closed ? 'off' : ''}">${esc(x.studio)}</b>${g.example ? ' <span class="tag wait">Example</span>' : ''}${x.kind && kinds[x.kind] ? `<br><span class="mute">${esc(kinds[x.kind])}</span>` : ''}${c ? `<br><span class="tag">${esc(STAGE[c.stage] || 'Agreement sent')}</span>` : ''}</td><td class="hide-sm">${esc(x.name)}</td><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.phone ? `<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>` : ''}</td><td>${g.list.map(one).join('')}</td><td>${g.ref ? `<span class="ref">${esc(g.ref)}</span>` : ''}</td></tr>`; }).join('')
     }</tbody></table>` : '<p>Nobody has built a demo or booked a call yet.</p>');
     $('view').insertAdjacentHTML('beforeend', `<div class="panel" style="margin-top:16px"><div class="calls-head"><span><b>Practise the after-call steps.</b> <span class="mute">An example lead, Lift Club, whose call ended an hour ago: open it, tick through the overview, preview it and send it. Nothing is emailed.</span></span><button class="ghost" id="aExCall">${leads.some(x => x.example) ? 'Make the example call again' : 'Make an example call'}</button></div></div>`);
-    $('aExCall').onclick = async () => { $('aExCall').disabled = true; try { await post('clients/example-call', {}); await showLeads(); const i = leads.findIndex(x => x.example && x.type === 'call'); const tr = document.querySelector(`tr[data-i="${i}"]`); if (tr) { openLead(tr, leads[i]); tr.scrollIntoView({ block: 'center' }); } } catch (e) { alert(e.message); } };
+    $('aExCall').onclick = async () => { $('aExCall').disabled = true; try { await post('clients/example-call', {}); await showLeads(); const i = rowsNow.findIndex(g => g.example && g.main.type === 'call'); const tr = document.querySelector(`tr[data-i="${i}"]`); if (tr) { openLead(tr, rowsNow[i]); tr.scrollIntoView({ block: 'center' }); } } catch (e) { alert(e.message); } };
+    rowsNow = rows;
     // What they did in their demo: views opened, questions asked, changes made (counts from the demo app).
-    const slugOf = x => { try { return new URL(x.member_url).searchParams.get('s') || ''; } catch { return ''; } };
     const slugs = [...new Set(leads.filter(x => x.type !== 'call' && live(x)).map(slugOf).filter(Boolean))];
     if (slugs.length) req('insight?slugs=' + slugs.slice(0, 100).join(',')).then(({ demos }) => {
-      const by = Object.fromEntries(demos.map(d => [d.slug, d]));
-      leads.forEach((x, i) => {
-        const d = by[slugOf(x)];
-        const cell = document.querySelector(`tr[data-i="${i}"] td:nth-child(6)`);
-        if (!d || !cell) return;
-        cell.insertAdjacentHTML('beforeend', `<br><span class="use">${esc(useLine(d))}</span>`);
-      });
+      const byS = Object.fromEntries(demos.map(d => [d.slug, d]));
+      document.querySelectorAll('[data-demo]').forEach(el => { const d = byS[el.dataset.demo]; if (d) el.innerHTML = `<br>${esc(useLine(d))}`; });
     }).catch(() => {});
-    document.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('a')) return; openLead(tr, leads[+tr.dataset.i]); }));
+    document.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('a')) return; openLead(tr, rows[+tr.dataset.i]); }));
+    if (focus) {
+      const i = rows.findIndex(g => g.list.some(x => x.id === focus));
+      const tr = document.querySelector(`tr[data-i="${i}"]`);
+      if (tr) { openLead(tr, rows[i]); tr.scrollIntoView({ block: 'center' }); }
+    }
   }
+  let rowsNow = [];
+  const slugOf = x => { try { return new URL(x.member_url).searchParams.get('s') || ''; } catch { return ''; } };
 
-  function openLead(tr, x) {
+  function openLead(tr, g) {
+    const x = g.main;
     const open = tr.nextElementSibling && tr.nextElementSibling.classList.contains('lead-x');
     document.querySelectorAll('tr.lead-x').forEach(r => r.remove());
     if (open) return;
     const row = document.createElement('tr');
     row.className = 'lead-x';
     const isCall = x.type === 'call' && x.booked;
-    row.innerHTML = `<td colspan="7"><div class="cols"><div>
+    const ahead = isCall && Date.parse(x.call_at) > Date.now();
+    const client = clients.find(c => (c.email || '').toLowerCase() === (x.email || '').toLowerCase());
+    const ref = g.ref;
+    row.innerHTML = `<td colspan="6"><div class="cols"><div>
+      <p id="lNext" style="margin:0 0 10px"><b>Next:</b> <span class="mute">${client ? 'they have an agreement' : ahead ? `the call, ${esc(when(x.call_at))}` : 'checking…'}</span></p>
       ${isCall ? `<label class="f">Personal note for the call summary <span class="mute">(goes at the top of the email an hour after the call)</span><textarea id="lNote">${esc(x.summary_note || '')}</textarea></label>
-      <div class="actions"><button class="green" id="lSave">Save note</button><label class="c"><input type="checkbox" id="lHold" ${x.summary_hold ? 'checked' : ''}> Don't send the summary</label></div>` : ''}
-      <div class="actions"><button class="green" id="lTail">Tailored overview</button><button id="lOffer">Send an agreement</button><label class="c"><input type="checkbox" id="lClosed" ${x.closed ? 'checked' : ''}> Not going ahead (stops follow-ups)</label>${x.ref ? `<label class="c"><input type="checkbox" id="lHide" ${x.partner_hidden ? 'checked' : ''}> Hide their details from ${esc(x.ref)}</label>` : ''}</div>
-      <p class="msg" id="lMsg"></p></div>
-      <div><dl class="kv">${[['Studio', x.studio], ['Name', x.name], ['Email', x.email], ['Phone', x.phone], ['Looking at', x.package], ['Note', x.note || x.notes], ['Partner', x.ref]].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div></td>`;
+      <div class="actions"><button class="ghost" id="lSave">Save note</button><label class="c"><input type="checkbox" id="lHold" ${x.summary_hold ? 'checked' : ''}> Don't send the summary</label></div>` : ''}
+      <div class="actions" id="lMain">${client ? '<button class="green" id="lClient">Open their client page</button>' : '<button class="green" id="lTail">Tailored overview</button><button id="lOffer">Send an agreement</button>'}</div>
+      <p class="msg" id="lMsg"></p>
+      <details class="ord"><summary class="mute">More</summary>
+        <div class="actions"><label class="c"><input type="checkbox" id="lClosed" ${g.closed ? 'checked' : ''}> Not going ahead (stops follow-ups)</label>${ref ? `<label class="c"><input type="checkbox" id="lHide" ${x.partner_hidden ? 'checked' : ''}> Hide their details from ${esc(ref)}</label>` : ''}</div>
+        <div class="actions" style="margin-top:10px">${client ? '<button class="ghost sm" id="lTail">Tailored overview</button>' : ''}<button class="ghost sm" id="lExport">Download their data</button><button class="ghost sm" id="lErase">Delete their data</button></div>
+      </details></div>
+      <div><dl class="kv">${[['Studio', x.studio], ['Name', x.name], ['Email', x.email], ['Phone', x.phone], ['Looking at', x.package], ['Note', x.note || x.notes], ['Partner', ref]].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div></td>`;
     tr.after(row);
-    const upd = body => post('leads/' + encodeURIComponent(x.id), body).then(r => { Object.assign(x, r.lead); $('lMsg').textContent = 'Saved.'; }).catch(e => { $('lMsg').textContent = e.message; });
+    const upd = (body, list = [x]) => Promise.all(list.map(l => post('leads/' + encodeURIComponent(l.id), body).then(r => Object.assign(l, r.lead)))).then(() => { $('lMsg').textContent = 'Saved.'; }).catch(e => { $('lMsg').textContent = e.message; });
     if (isCall) {
       $('lSave').onclick = () => upd({ summary_note: $('lNote').value });
       $('lHold').onchange = () => upd({ summary_hold: $('lHold').checked });
     }
-    $('lClosed').onchange = () => upd({ closed: $('lClosed').checked });
-    if ($('lHide')) $('lHide').onchange = () => upd({ partner_hidden: $('lHide').checked });
+    $('lClosed').onchange = () => upd({ closed: $('lClosed').checked }, g.list);
+    if ($('lHide')) $('lHide').onchange = () => upd({ partner_hidden: $('lHide').checked }, g.list);
+    if ($('lClient')) $('lClient').onclick = () => showClient(client.id);
     // The agreement starts from the overview's order when there is one, so the price they saw is the price they sign.
-    $('lOffer').onclick = async () => { let ord = null; try { const r = await req('overview?email=' + encodeURIComponent(x.email || '')); ord = r.tailored && r.tailored.prepared_at ? r.tailored.order : null; } catch (e) { ord = null; } showNew({ ...x, order: ord }); };
+    if ($('lOffer')) $('lOffer').onclick = async () => { let ord = null; try { const r = await req('overview?email=' + encodeURIComponent(x.email || '')); ord = r.tailored && r.tailored.prepared_at ? r.tailored.order : null; } catch (e) { ord = null; } showNew({ ...x, order: ord }); };
     $('lTail').onclick = () => tailored(row, x);
+    // The one thing to do next, from where they are: the call, the overview, then the agreement.
+    if (!client && !ahead) req('overview?email=' + encodeURIComponent(x.email || '')).then(r => {
+      const t = r.tailored || {};
+      const next = t.sent_at ? `overview sent ${date(t.sent_at)}: send the agreement` : isCall ? 'tick through the call and send their overview' : 'a call, or send them an overview';
+      $('lNext').innerHTML = `<b>Next:</b> <span class="mute">${esc(next)}</span>`;
+      if (t.sent_at && $('lOffer')) { $('lOffer').className = 'green'; $('lTail').className = ''; $('lMain').prepend($('lOffer')); }
+    }).catch(() => { $('lNext').innerHTML = ''; });
     // Their rights: a copy of everything held about them, or all of it deleted.
-    row.querySelector('.cols > div').insertAdjacentHTML('beforeend', `<div class="actions" style="margin-top:10px"><button class="ghost sm" id="lExport">Download their data</button><button class="ghost sm" id="lErase">Delete their data</button></div>`);
     $('lExport').onclick = async () => {
       try { const r = await fetch('/api/admin/clients/person?email=' + encodeURIComponent(x.email || ''), { headers: { authorization: 'Bearer ' + key } }); if (!r.ok) throw new Error((await r.json()).error || 'Failed'); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'taal-data-' + (x.email || 'lead') + '.json'; a.click(); } catch (e) { $('lMsg').textContent = e.message; }
     };
@@ -621,19 +675,64 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
   }
 
 
-  /* ---------- Activity: what's happened lately, across leads, clients and partners ---------- */
+  /* ---------- Activity: what needs you now, then what's happened lately ---------- */
   async function showActivity() {
     tab('tActivity'); history.replaceState(null, '', '#activity');
-    const { events } = await req('clients/activity');
+    const [{ items }, { events }] = await Promise.all([req('clients/needs').catch(() => ({ items: [] })), req('clients/activity')]);
+    const KINDS = { call: 'Call', lead: 'After a call', client: 'Client', money: 'Money', partner: 'Partner' };
+    const needsHtml = items.length
+      ? `<ul class="nyn">${items.map((n, i) => `<li class="go r${n.rank}" data-n="${i}"><span><span class="k">${esc(KINDS[n.kind] || '')}</span><br><b>${esc(n.who || '')}</b>${n.example ? ' <span class="mute">(example)</span>' : ''}: ${esc(n.what)}</span><span aria-hidden="true">›</span></li>`).join('')}</ul>`
+      : '<div class="allclear"><svg class="tala-loop" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg><span>Nothing is waiting on you. New calls, overviews to send and client steps show here.</span></div>';
     const icon = { demo: 'Demo', call: 'Call', client: 'Client', request: 'Change', partner: 'Partner' };
-    const groups = {};
-    events.forEach(e => { const d = new Date(e.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); (groups[d] = groups[d] || []).push(e); });
-    $('view').innerHTML = events.length ? Object.entries(groups).map(([d, list]) => `<div class="panel"><h2 style="margin:0 0 8px;font-size:17px">${esc(d)}</h2><div class="feed">${list.map(e => `<div class="${e.id || e.code ? 'go' : ''}" ${e.id ? `data-client="${esc(e.id)}"` : e.code ? `data-partner="${esc(e.code)}"` : ''}>
+    let last = '';
+    const feed = events.map(e => {
+      const d = new Date(e.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      const head = d !== last ? `<h3>${esc(d)}</h3>` : ''; last = d;
+      return head + `<div class="${e.id || e.code ? 'go' : ''}" ${e.id ? `data-client="${esc(e.id)}"` : e.code ? `data-partner="${esc(e.code)}"` : ''}>
       <span class="mute">${esc(new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}</span><span class="tag ${e.kind === 'request' ? 'you' : e.kind === 'demo' || e.kind === 'call' ? 'wait' : ''}">${icon[e.kind] || ''}</span>
-      <span><b>${esc(e.who || '')}</b>${e.example ? ' <span class="mute">(example)</span>' : ''} ${esc(e.what)}${e.ref ? ` <span class="ref">${esc(e.ref)}</span>` : ''}</span></div>`).join('')}</div></div>`).join('')
-      : '<div class="panel"><p class="mute" style="margin:0">Nothing yet. Demos, calls and every step your clients take show here.</p></div>';
+      <span><b>${esc(e.who || '')}</b>${e.example ? ' <span class="mute">(example)</span>' : ''} ${esc(e.what)}${e.ref ? ` <span class="ref">${esc(e.ref)}</span>` : ''}</span></div>`;
+    }).join('');
+    $('view').innerHTML = `<div class="panel now"><h2 style="margin:0 0 6px">Needs you now${items.length ? ` <span class="tag you">${items.length}</span>` : ''}</h2>${needsHtml}</div>
+      <div class="panel"><h2 style="margin:0 0 10px;font-size:19px">Lately</h2>${events.length ? `<div class="feed">${feed}</div>` : '<p class="mute" style="margin:0">Nothing yet. Demos, calls and every step your clients take show here.</p>'}</div>`;
+    document.querySelectorAll('[data-n]').forEach(el => el.onclick = () => {
+      const n = items[+el.dataset.n];
+      if (n.id) return showClient(n.id);
+      if (n.code) return showPartner(n.code);
+      if (n.lead) return showLeads(n.lead);
+    });
     document.querySelectorAll('[data-client]').forEach(el => el.onclick = () => showClient(el.dataset.client));
     document.querySelectorAll('[data-partner]').forEach(el => el.onclick = () => showPartner(el.dataset.partner));
+  }
+
+  /* ---------- Find: one box across leads, clients and partners ---------- */
+  let findCache = null;
+  async function find(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return showActivity();
+    tab('');
+    if (!findCache) {
+      const [L, C, P] = await Promise.all([req('leads').catch(() => ({ leads: [] })), req('clients').catch(() => ({ clients: [] })), req('partners').catch(() => ({ partners: [] }))]);
+      findCache = { leads: L.leads, clients: C.clients, partners: P.partners };
+      setTimeout(() => { findCache = null; }, 60000);
+    }
+    const has = (...v) => v.some(x => String(x || '').toLowerCase().includes(q));
+    const cl = findCache.clients.filter(c => has(c.studio, c.name, c.email));
+    const seen = new Set(cl.map(c => (c.email || '').toLowerCase()));
+    const ld = [];
+    for (const x of findCache.leads) {
+      const e = (x.email || x.id).toLowerCase();
+      if (!has(x.studio, x.name, x.email, x.phone) || seen.has(e)) continue;
+      seen.add(e); ld.push(x);
+    }
+    const pt = findCache.partners.filter(x => has(x.name, x.email, x.code));
+    const sec = (title, rows) => rows.length ? `<div class="panel"><h2 style="margin-top:0;font-size:18px">${title}</h2><div class="hits">${rows.join('')}</div></div>` : '';
+    $('view').innerHTML = (sec('Clients', cl.map(c => `<a href="#client=${esc(c.id)}" data-fc="${esc(c.id)}"><b>${esc(c.studio)}</b> <span class="tag">${esc(STAGE[c.stage] || c.stage)}</span><br><span class="mute">${esc(c.name)}, ${esc(c.email)}</span></a>`))
+      + sec('Leads', ld.map(x => `<a href="#leads" data-fl="${esc(x.id)}"><b>${esc(x.studio || x.name)}</b> <span class="mute">${esc(x.type === 'call' ? 'call' : 'demo')}, ${date(x.created_at)}</span><br><span class="mute">${esc(x.name)}, ${esc(x.email)}</span></a>`))
+      + sec('Partners', pt.map(x => `<a href="#partner=${esc(x.code)}" data-fp="${esc(x.code)}"><b>${esc(x.name)}</b><br><span class="mute">${esc(x.email)}</span></a>`)))
+      || `<div class="panel"><p class="mute" style="margin:0">Nothing matches "${esc(q)}".</p></div>`;
+    document.querySelectorAll('[data-fc]').forEach(a => a.onclick = ev => { ev.preventDefault(); showClient(a.dataset.fc); });
+    document.querySelectorAll('[data-fl]').forEach(a => a.onclick = ev => { ev.preventDefault(); showLeads(a.dataset.fl); });
+    document.querySelectorAll('[data-fp]').forEach(a => a.onclick = ev => { ev.preventDefault(); showPartner(a.dataset.fp); });
   }
 
 
@@ -914,8 +1013,13 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
   async function showClients() {
     tab('tClients'); history.replaceState(null, '', '#clients');
     ({ clients } = await req('clients'));
-    $('view').innerHTML = clients.length ? `<table><thead><tr><th>Studio</th><th>Stage</th><th>Next step</th><th class="hide-sm">Contact</th><th class="hide-sm">Since</th><th>Partner</th></tr></thead><tbody>${
-      clients.map(c => `<tr class="click" data-id="${esc(c.id)}"><td><b>${esc(c.studio)}</b>${c.example ? ' <span class="tag wait">Example</span>' : ''}</td><td><span class="tag">${esc(STAGE[c.stage] || c.stage)}</span></td><td>${c.waiting ? `<span class="tag ${/^You/.test(c.waiting) ? 'you' : 'wait'}">${esc(c.waiting)}</span>` : ''}</td><td class="hide-sm">${esc(c.name)}<br><span class="mute">${esc(c.email)}</span></td><td class="hide-sm">${date(c.created_at)}</td><td>${c.ref ? `<span class="ref">${esc(c.ref)}</span>` : ''}</td></tr>`).join('')
+    // The stuck ones first: waiting on you, then money owed, then longest in the same stage.
+    const days = c => Math.max(0, Math.floor((Date.now() - Date.parse(c.stage_at || c.created_at)) / 864e5));
+    const rank = c => (/^You/.test(c.waiting || '') ? 0 : c.owed > 0 ? 1 : c.stage === 'live' ? 3 : 2);
+    const reqN = c => (typeof c.requests === 'number' ? c.requests : Array.isArray(c.requests) ? c.requests.filter(r => !r.done_at).length : 0);
+    const list = clients.slice().sort((a, b) => rank(a) - rank(b) || days(b) - days(a));
+    $('view').innerHTML = clients.length ? `<table><thead><tr><th>Studio</th><th>Stage</th><th>Next step</th><th>Go-live</th><th>Owed</th><th class="hide-sm">Contact</th><th>Partner</th></tr></thead><tbody>${
+      list.map(c => `<tr class="click" data-id="${esc(c.id)}"><td><b>${esc(c.studio)}</b>${c.example ? ' <span class="tag wait">Example</span>' : ''}</td><td><span class="tag">${esc(STAGE[c.stage] || c.stage)}</span><br><span class="mute">${days(c) === 0 ? 'today' : days(c) === 1 ? '1 day' : days(c) + ' days'}</span></td><td>${c.waiting ? `<span class="tag ${/^You/.test(c.waiting) ? 'you' : 'wait'}">${esc(c.waiting)}</span>` : ''}${reqN(c) ? `<br><span class="mute">${reqN(c)} change${reqN(c) === 1 ? '' : 's'} asked</span>` : ''}</td><td>${c.go_live ? esc(date(c.go_live)) : '<span class="mute">not set</span>'}</td><td>${c.owed > 0 ? `<b>${gbp(c.owed)}</b> due` : c.left > 0 ? `<span class="mute">${gbp(c.left)} to come</span>` : '<span class="mute">paid up</span>'}</td><td class="hide-sm">${esc(c.name)}<br><span class="mute">${esc(c.email)}</span></td><td>${c.ref ? `<span class="ref">${esc(c.ref)}</span>` : ''}</td></tr>`).join('')
     }</tbody></table>` : '<div class="panel"><p style="margin:0">No agreements yet. Open a lead and choose "Send an agreement", or use New agreement.</p></div>';
     $('view').insertAdjacentHTML('beforeend', `<div class="panel" style="margin-top:16px"><div class="calls-head"><span><b>See the portal from both sides.</b> <span class="mute">An example studio, Flow Yoga, signed and reviewing its demo, in its own brand. Nothing is emailed or charged for it.</span></span><button class="ghost" id="aExample">${clients.some(c => c.example) ? 'Make the example again' : 'Make an example client'}</button></div><p class="msg" id="exMsg"></p></div>`);
     $('aExample').onclick = async () => { $('aExample').disabled = true; $('exMsg').className = 'msg ok'; $('exMsg').textContent = 'Making it, with a demo in its colours…'; try { const r = await post('clients/example', {}); showClient(r.client.id, 'Example made. "See their page" opens it as Ana, the owner, sees it.'); } catch (e) { $('exMsg').className = 'msg'; $('exMsg').textContent = e.message; $('aExample').disabled = false; } };
@@ -933,38 +1037,23 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
       const b = c.brief || {};
       const accDone = (c.needs || []).map(a => `${c.accounts && c.accounts[a] ? '✓' : '·'} ${a}`).join('   ');
       const step = c.waiting ? `<span class="tag ${/^You/.test(c.waiting) ? 'you' : 'wait'}">${esc(c.waiting)}</span>` : '';
-      $('view').innerHTML = `<p><a href="#clients" id="back">← All clients</a></p>
-      ${bandHtml(c)}
-      <div class="panel"><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">${esc(c.studio)} <span class="tag">${esc(STAGE[c.stage])}</span> ${step}</h2>
-        <span><a href="${esc(c.portal_url)}" target="_blank" rel="noopener">Their portal</a> &nbsp; <button class="ghost" id="copy" style="padding:5px 12px">Copy link</button></span></div>
-        <div class="actions">
-          ${c.stage === 'offered' ? '<button id="aResend">Email the agreement again</button>' : ''}
-          ${c.signed && !c.countersigned ? '<button class="green" id="aCounter">Countersign</button>' : ''}
-          ${c.signed ? '<button id="aDemo">Build demo from their details</button>' : ''}
-          ${c.demo ? `<button class="${c.stage === 'building' ? 'green' : ''}" id="aReview">${c.review_sent ? 'Send updated review link' : 'Send for review'}</button>` : ''}
-          ${c.approved && c.stage !== 'live' ? '<button class="green" id="aLive">Mark live (sends final invoice or Direct Debit)</button>' : ''}
-          ${c.stage === 'live' && c.order.care ? '<button id="aCare">Care plan Direct Debit link</button>' : ''}
-        </div>
-        <p class="msg" id="cMsg">${esc(note)}</p></div>
-      ${planPanel(c, inv)}
-      ${handPanel(c)}
-      <div class="cols"><div>
-        <div class="panel"><h3 style="margin-top:0">Order</h3><dl class="kv">
-          <dt>Chose</dt><dd>${q.lines.map(l => esc(l.label)).join(', ')}${c.order.care ? ', care plan' : ''}</dd>
-          <dt>Pays</dt><dd>${esc(c.pay_line)}${q.founding ? ' (showcase studio)' : ''}</dd>
-          <dt>Contact</dt><dd>${esc(c.name)}, <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.phone ? ', ' + esc(c.phone) : ''}</dd>
-          ${c.party ? `<dt>Legal name</dt><dd>${esc(c.party.legal_name)}${c.party.company_number ? ` (${esc(c.party.company_number)})` : ''}</dd><dt>Address</dt><dd>${esc(c.party.address)}</dd>` : ''}
-          <dt>Signed</dt><dd>${c.signed ? `${esc(c.signed.name)}, ${when(c.signed.at)}` : 'Not yet'}${c.countersigned ? `<br>Countersigned ${when(c.countersigned.at)}` : ''} ${c.signed ? `<a href="${esc(c.agreement_url)}" target="_blank" rel="noopener">Agreement</a>` : ''}</dd>
-          <dt>Partner</dt><dd>${esc(c.ref || '')}</dd>
-          <dt>Go-live date</dt><dd><input type="date" id="goLive" aria-label="Go-live date" value="${esc(c.go_live || '')}" style="padding:4px 8px"></dd>
-        </dl></div>
-        <div class="panel"><h3 style="margin-top:0">Move their members</h3>
-          <p class="mute" style="margin:0 0 8px">${files.some(f => f.section === 'members') ? `Their export: ${esc(files.filter(f => f.section === 'members').at(-1).name)}.` : 'No member export uploaded yet.'} The import opens in their own back office with it loaded, the columns and plans matched and the preview run. Check it, then press Import. Paid-up members then confirm in the app to carry on.</p>
-          <div class="actions"><input id="appUrl" placeholder="https://app.theirstudio.co.uk/admin/" value="${esc(c.app_url || '')}" aria-label="Their back office address" style="min-width:260px">
-            <button class="ghost" id="aAppUrl">Save</button>
-            ${c.app_url && files.some(f => f.section === 'members') ? '<button id="aImport">Open the import</button>' : ''}</div></div>
-        <div class="panel"><h3 style="margin-top:0">Their details</h3>
-          <p class="mute" style="margin:0 0 8px">${c.brief_submitted ? `Sent ${when(c.brief_submitted)}` : 'Not sent yet'}. ${c.missing.length ? 'Missing: ' + esc(c.missing.join(', ')) : 'Nothing missing.'}</p>
+      // Now first: where they are, whose move it is and the one thing to do. Then whatever's waiting, open.
+      // Everything else is folded, opened by stage, the way their own page works.
+      const st = c.stage;
+      const openReqs = (c.requests || []).filter(r => !r.done_at).length;
+      const owed = (c.schedule && c.schedule.rows || []).filter(r => r.status === 'due').reduce((t, r) => t + (r.amount || 0), 0);
+      const nextLine = {
+        offered: 'Waiting for them to sign the agreement.',
+        signed: c.signed && !c.countersigned ? 'They\'ve signed: countersign it.' : 'Waiting for their details and first payment.',
+        building: c.brief_submitted || c.demo ? 'Build their demo from their details, check it, then send it for review.' : 'Waiting for their details.',
+        review: openReqs ? 'They asked for changes: make them, then tick them off below.' : 'Waiting for them to review their demo.',
+        approved: 'They\'ve approved it: move their members, then mark them live.',
+        live: 'Live. Care plan and changes from here.',
+      }[st] || '';
+      const fold = (title, sub, body, open) => body ? `<details class="fold" ${open ? 'open' : ''}><summary><span>${title}${sub ? ` <span class="mute sum">${sub}</span>` : ''}</span></summary>${body}</details>` : '';
+      const demoBody = `${c.demo ? `<div class="panel"><p style="margin:0 0 8px"><a href="${esc(c.demo.member_url)}" target="_blank" rel="noopener">App</a> &nbsp; <a href="${esc(c.demo.admin_url)}" target="_blank" rel="noopener">Back office</a> <span class="mute">${esc(c.demo.slug)}</span></p>${c.review_sent ? `<p class="mute" style="margin:0">Review sent ${when(c.review_sent)}${c.approved ? `; approved ${when(c.approved.at)}` : ''}</p>` : ''}</div>` : ''}
+        <div class="panel"><p class="mute" style="margin:0 0 8px"><b>Use a different demo.</b> A demo you made or changed by hand: paste its address and their review uses it.</p><div class="actions"><input id="slug" placeholder="https://app.taal.solutions/?s=flow-yoga-k3x9p" aria-label="Demo address" style="min-width:260px"><button class="ghost" id="aSlug">Use it</button></div></div>`;
+      const detailsBody = `<div class="panel"><p class="mute" style="margin:0 0 8px">${c.brief_submitted ? `Sent ${when(c.brief_submitted)}` : 'Not sent yet'}. ${c.missing.length ? 'Missing: ' + esc(c.missing.join(', ')) : 'Nothing missing.'}</p>
           <dl class="kv">
             <dt>Classes</dt><dd>${esc((b.classes || []).map(x => x.name).filter(Boolean).join(', '))}</dd>
             <dt>Timetable</dt><dd>${(b.timetable || []).length} slots</dd>
@@ -976,17 +1065,46 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
             <dt>Accounts</dt><dd>${esc(accDone)}</dd>
           </dl>
           ${files.length ? `<h3>Files</h3><div class="files">${files.map(f => `<a href="#" data-file="${esc(f.id)}" data-name="${esc(f.name)}"><b>${esc(f.section)}</b><br>${esc(f.name)}</a>`).join('')}</div>` : ''}
-          <details style="margin-top:12px"><summary class="mute">Everything they sent, as JSON</summary><pre>${esc(JSON.stringify(b, null, 2))}</pre></details>
+          <details style="margin-top:12px"><summary class="mute">Everything they sent, as JSON</summary><pre>${esc(JSON.stringify(b, null, 2))}</pre></details></div>`;
+      const membersBody = `<div class="panel"><p class="mute" style="margin:0 0 8px">${files.some(f => f.section === 'members') ? `Their export: ${esc(files.filter(f => f.section === 'members').at(-1).name)}.` : 'No member export uploaded yet.'} The import opens in their own back office with it loaded, the columns and plans matched and the preview run. Check it, then press Import. Paid-up members then confirm in the app to carry on.</p>
+          <div class="actions"><input id="appUrl" placeholder="https://app.theirstudio.co.uk/admin/" value="${esc(c.app_url || '')}" aria-label="Their back office address" style="min-width:260px">
+            <button class="ghost" id="aAppUrl">Save</button>
+            ${c.app_url && files.some(f => f.section === 'members') ? '<button id="aImport">Open the import</button>' : ''}</div></div>`;
+      const orderBody = `<div class="panel"><dl class="kv">
+          <dt>Chose</dt><dd>${q.lines.map(l => esc(l.label)).join(', ')}${c.order.care ? ', care plan' : ''}</dd>
+          <dt>Pays</dt><dd>${esc(c.pay_line)}${q.founding ? ' (showcase studio)' : ''}</dd>
+          <dt>Contact</dt><dd>${esc(c.name)}, <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.phone ? ', ' + esc(c.phone) : ''}</dd>
+          ${c.party ? `<dt>Legal name</dt><dd>${esc(c.party.legal_name)}${c.party.company_number ? ` (${esc(c.party.company_number)})` : ''}</dd><dt>Address</dt><dd>${esc(c.party.address)}</dd>` : ''}
+          <dt>Signed</dt><dd>${c.signed ? `${esc(c.signed.name)}, ${when(c.signed.at)}` : 'Not yet'}${c.countersigned ? `<br>Countersigned ${when(c.countersigned.at)}` : ''} ${c.signed ? `<a href="${esc(c.agreement_url)}" target="_blank" rel="noopener">Agreement</a>` : ''}</dd>
+          <dt>Partner</dt><dd>${esc(c.ref || '')}</dd>
+        </dl></div>`;
+      $('view').innerHTML = `<p><a href="#clients" id="back">← All clients</a></p>
+      ${bandHtml(c)}
+      <div class="panel now"><div class="bar" style="margin:0 0 6px"><h2 style="margin:0">${esc(c.studio)} <span class="tag">${esc(STAGE[c.stage])}</span> ${step}</h2>
+        <span><a href="${esc(c.portal_url)}" target="_blank" rel="noopener">Their portal</a> &nbsp; <button class="ghost" id="copy" style="padding:5px 12px">Copy link</button></span></div>
+        <p style="margin:0 0 12px">${esc(nextLine)}</p>
+        <div class="actions">
+          ${c.stage === 'offered' ? '<button id="aResend">Email the agreement again</button>' : ''}
+          ${c.signed && !c.countersigned ? '<button class="green" id="aCounter">Countersign</button>' : ''}
+          ${c.signed ? `<button class="${c.stage === 'building' && !c.demo ? 'green' : ''}" id="aDemo">Build demo from their details</button>` : ''}
+          ${c.demo ? `<button class="${c.stage === 'building' ? 'green' : ''}" id="aReview">${c.review_sent ? 'Send updated review link' : 'Send for review'}</button>` : ''}
+          ${c.approved && c.stage !== 'live' ? '<button class="green" id="aLive">Mark live (sends final invoice or Direct Debit)</button>' : ''}
+          ${c.stage === 'live' && c.order.care ? '<button id="aCare">Care plan Direct Debit link</button>' : ''}
         </div>
-      </div><div>
-        ${c.demo ? `<div class="panel"><h3 style="margin-top:0">Demo</h3><p style="margin:0 0 8px"><a href="${esc(c.demo.member_url)}" target="_blank" rel="noopener">App</a> &nbsp; <a href="${esc(c.demo.admin_url)}" target="_blank" rel="noopener">Back office</a> <span class="mute">${esc(c.demo.slug)}</span></p>${c.review_sent ? `<p class="mute" style="margin:0">Review sent ${when(c.review_sent)}${c.approved ? `; approved ${when(c.approved.at)}` : ''}</p>` : ''}</div>` : ''}
-        <div class="panel"><h3 style="margin-top:0">Use a different demo</h3><p class="mute" style="margin:0 0 8px">A demo you made or changed by hand: paste its address and their review uses it.</p><div class="actions"><input id="slug" placeholder="https://app.taal.solutions/?s=flow-yoga-k3x9p" aria-label="Demo address" style="min-width:260px"><button class="ghost" id="aSlug">Use it</button></div></div>
-        ${(c.requests || []).length ? reqPanel(c) : ''}
-        <div class="panel" id="thr"></div>
-        <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes" aria-label="Your notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
-        ${beforePanel(c)}
-        <div class="panel"><h3 style="margin-top:0">History</h3><div class="log" tabindex="0" aria-label="History">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
-      </div></div>`;
+        <dl class="kv" style="margin-top:12px"><dt>Go-live date</dt><dd><input type="date" id="goLive" aria-label="Go-live date" value="${esc(c.go_live || '')}" style="padding:4px 8px"></dd></dl>
+        <p class="msg" id="cMsg">${esc(note)}</p></div>
+      ${openReqs ? reqPanel(c) : ''}
+      ${fold('Contract and payments', owed ? `${gbp(owed)} due` : c.schedule ? `${gbp(c.schedule.paid)} paid of ${gbp(c.schedule.total)}` : '', planPanel(c, inv), !!owed || st === 'offered')}
+      ${fold('Demo', c.demo ? (c.approved ? 'approved' : c.review_sent ? 'sent for review' : 'built') : 'not built yet', demoBody, st === 'building' || st === 'review')}
+      ${fold('Their details and files', c.brief_submitted ? (c.missing.length ? `${c.missing.length} missing` : 'all in') : 'not sent yet', detailsBody, st === 'building' || st === 'signed')}
+      ${fold('Move their members', files.some(f => f.section === 'members') ? 'export uploaded' : 'no export yet', membersBody, st === 'approved')}
+      ${fold('Messages and emails', '', '<div class="panel" id="thr"></div>', false)}
+      ${!openReqs && (c.requests || []).length ? fold('Change requests', `${c.requests.length} done`, reqPanel(c), false) : ''}
+      ${fold('By hand', 'for anything agreed outside the portal', handPanel(c), false)}
+      ${fold('Order and agreement', '', orderBody, false)}
+      ${fold('Before they signed', '', beforePanel(c), false)}
+      ${fold('Your notes', c.notes ? '' : 'none yet', `<div class="panel"><textarea id="notes" aria-label="Your notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>`, !!c.notes)}
+      ${fold('History', '', `<div class="panel"><div class="log" tabindex="0" aria-label="History">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>`, false)}`;
       brandView(c);
       wirePlan(c, id, act, render);
       wireReqs(act);
@@ -1057,7 +1175,8 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
   async function start() {
     ({ clients } = await req('clients'));
     sessionStorage.setItem('taalAdmin', key);
-    $('login').hidden = true; $('tabs').hidden = false;
+    $('login').hidden = true; $('tabs').hidden = false; $('findBox').hidden = false;
+    let ft; $('find').oninput = () => { clearTimeout(ft); ft = setTimeout(() => find($('find').value).catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; }), 200); };
     $('tLeads').onclick = () => showLeads();
     $('tActivity').onclick = () => showActivity().catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; });
     $('tClients').onclick = () => showClients();
@@ -1076,7 +1195,8 @@ svg .ts, svg .t2, svg .t3, svg .tk { transform-box:fill-box; transform-origin:ce
     if (h === '#calls') return showCalls();
     if (h === '#visits') return showVisits();
     if (h === '#new') return showNew();
-    return showLeads();
+    if (h === '#leads') return showLeads();
+    return showActivity();
   }
 
   $('login').addEventListener('submit', ev => { ev.preventDefault(); key = $('key').value.trim(); start().catch(err => { $('msg').textContent = err.message; }); });

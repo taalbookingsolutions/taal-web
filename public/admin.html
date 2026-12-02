@@ -86,6 +86,19 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
 .vgrid table td:last-child, .vgrid table th:last-child { text-align:right; font-variant-numeric:tabular-nums; }
 .vtotal { font-family:'Funnel Display', sans-serif; font-size:40px; letter-spacing:-0.02em; line-height:1; }
 @media (max-width:820px) { .cols { grid-template-columns:1fr; } .hide-sm { display:none; } dl.kv { grid-template-columns:1fr; } }
+
+.cband { display:flex; align-items:center; gap:16px; background:var(--band); color:#fff; border-radius:18px; padding:18px 22px; margin-bottom:16px; }
+.cband .mark { width:54px; height:54px; border-radius:14px; background:rgba(255,255,255,.16); display:grid; place-items:center; font-size:24px; font-weight:700; flex:none; overflow:hidden; }
+.cband .mark.img { background:transparent; }
+.cband .mark img { width:100%; height:100%; object-fit:contain; }
+.cband b { font-family:var(--head), 'Funnel Display', sans-serif; font-weight:var(--headw, 650); font-size:24px; letter-spacing:-0.01em; }
+.cband small { display:block; opacity:.85; font-size:13.5px; }
+.cband .cbtn { margin-left:auto; background:#fff; color:var(--green); border-radius:999px; padding:9px 16px; font-weight:600; text-decoration:none; white-space:nowrap; }
+.branded h2, .branded h3 { font-family:var(--head), 'Funnel Display', sans-serif; font-weight:var(--headw, 650); }
+.branded .tag { background:var(--tint); color:var(--green); font-family:'Funnel Sans', sans-serif; font-weight:600; }
+.branded .tag.wait { background:var(--amber); color:#6B4B12; }
+.branded .tag.you { background:var(--seal); color:#fff; }
+@media (max-width:560px) { .cband { flex-wrap:wrap; } .cband .cbtn { margin-left:0; } }
 </style>
 </head>
 <body>
@@ -94,6 +107,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
   <form id="login"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"> <button>Sign in</button><p class="msg" id="msg"></p></form>
   <div id="view"></div>
 </main>
+<script src="/js/brand-theme.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -125,6 +139,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
   }
 
   function tab(t) {
+    const v = $('view'); v.removeAttribute('style'); v.classList.remove('branded');
     ['tLeads', 'tCalls', 'tClients', 'tPartners', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
   }
 
@@ -496,13 +511,35 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     draw(partner, flash);
   }
 
+
+  /* ---------- A client in their own brand ---------- */
+  function bandHtml(c) {
+    const b = c.brand || {};
+    if (!b.colour) return `<div class="panel" style="padding:14px 22px"><p class="mute" style="margin:0">Their page and this view take on their colours and logo once they're in the build document, or from the demo they built.</p></div>`;
+    const fontName = { elegant: 'elegant type', modern: 'modern type', bold: 'bold type', own: 'their own fonts' }[b.font] || '';
+    return `<div class="cband"><span class="mark" id="cLogo">${esc((c.studio || '?').trim().charAt(0).toUpperCase())}</span>
+      <div><b>${esc(c.studio)}</b>${c.example ? ' <span class="tag" style="background:rgba(255,255,255,.2);color:#fff">Example</span>' : ''}<small>Their colours ${esc(b.colour)}${b.accent ? ` and ${esc(b.accent)}` : ''}${fontName ? `, ${esc(fontName)}` : ''}</small></div>
+      <a class="cbtn" href="${esc(c.portal_url)}" target="_blank" rel="noopener">See their page</a></div>`;
+  }
+  function brandView(c) {
+    const t = window.taalBrand && window.taalBrand.theme(c.brand || {});
+    const v = $('view');
+    if (!t) return;
+    v.classList.add('branded');
+    [['--green', t.ink], ['--tint', t.tint], ['--band', t.band], ['--accent', t.accent], ['--head', t.head || "'Funnel Display'"], ['--headw', t.weight]].forEach(([k, x]) => v.style.setProperty(k, x));
+    if (c.brand.logo) fetch(`/api/admin/clients/${encodeURIComponent(c.id)}/files/${encodeURIComponent(c.brand.logo)}`, { headers: { authorization: 'Bearer ' + key } })
+      .then(r => (r.ok ? r.blob() : null)).then(b => { const m = $('cLogo'); if (b && m) { m.innerHTML = `<img src="${URL.createObjectURL(new Blob([b], { type: 'image/png' }))}" alt="">`; m.classList.add('img'); } }).catch(() => {});
+  }
+
   /* ---------- Clients ---------- */
   async function showClients() {
     tab('tClients'); history.replaceState(null, '', '#clients');
     ({ clients } = await req('clients'));
     $('view').innerHTML = clients.length ? `<table><thead><tr><th>Studio</th><th>Stage</th><th>Next step</th><th class="hide-sm">Contact</th><th class="hide-sm">Since</th><th>Partner</th></tr></thead><tbody>${
-      clients.map(c => `<tr class="click" data-id="${esc(c.id)}"><td><b>${esc(c.studio)}</b></td><td><span class="tag">${esc(STAGE[c.stage] || c.stage)}</span></td><td>${c.waiting ? `<span class="tag ${/^You/.test(c.waiting) ? 'you' : 'wait'}">${esc(c.waiting)}</span>` : ''}</td><td class="hide-sm">${esc(c.name)}<br><span class="mute">${esc(c.email)}</span></td><td class="hide-sm">${date(c.created_at)}</td><td>${c.ref ? `<span class="ref">${esc(c.ref)}</span>` : ''}</td></tr>`).join('')
+      clients.map(c => `<tr class="click" data-id="${esc(c.id)}"><td><b>${esc(c.studio)}</b>${c.example ? ' <span class="tag wait">Example</span>' : ''}</td><td><span class="tag">${esc(STAGE[c.stage] || c.stage)}</span></td><td>${c.waiting ? `<span class="tag ${/^You/.test(c.waiting) ? 'you' : 'wait'}">${esc(c.waiting)}</span>` : ''}</td><td class="hide-sm">${esc(c.name)}<br><span class="mute">${esc(c.email)}</span></td><td class="hide-sm">${date(c.created_at)}</td><td>${c.ref ? `<span class="ref">${esc(c.ref)}</span>` : ''}</td></tr>`).join('')
     }</tbody></table>` : '<div class="panel"><p style="margin:0">No agreements yet. Open a lead and choose "Send an agreement", or use New agreement.</p></div>';
+    $('view').insertAdjacentHTML('beforeend', `<div class="panel" style="margin-top:16px"><div class="calls-head"><span><b>See the portal from both sides.</b> <span class="mute">An example studio, Flow Yoga, signed and reviewing its demo, in its own brand. Nothing is emailed or charged for it.</span></span><button class="ghost" id="aExample">${clients.some(c => c.example) ? 'Make the example again' : 'Make an example client'}</button></div><p class="msg" id="exMsg"></p></div>`);
+    $('aExample').onclick = async () => { $('aExample').disabled = true; $('exMsg').className = 'msg ok'; $('exMsg').textContent = 'Making it, with a demo in its colours…'; try { const r = await post('clients/example', {}); showClient(r.client.id, 'Example made. "See their page" opens it as Ana, the owner, sees it.'); } catch (e) { $('exMsg').className = 'msg'; $('exMsg').textContent = e.message; $('aExample').disabled = false; } };
     document.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => showClient(tr.dataset.id)));
   }
 
@@ -518,6 +555,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
       const accDone = (c.needs || []).map(a => `${c.accounts && c.accounts[a] ? '✓' : '·'} ${a}`).join('   ');
       const step = c.waiting ? `<span class="tag ${/^You/.test(c.waiting) ? 'you' : 'wait'}">${esc(c.waiting)}</span>` : '';
       $('view').innerHTML = `<p><a href="#clients" id="back">← All clients</a></p>
+      ${bandHtml(c)}
       <div class="panel"><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">${esc(c.studio)} <span class="tag">${esc(STAGE[c.stage])}</span> ${step}</h2>
         <span><a href="${esc(c.portal_url)}" target="_blank" rel="noopener">Their portal</a> &nbsp; <button class="ghost" id="copy" style="padding:5px 12px">Copy link</button></span></div>
         <div class="actions">
@@ -568,6 +606,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
         <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
         <div class="panel"><h3 style="margin-top:0">History</h3><div class="log">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
       </div></div>`;
+      brandView(c);
       const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
       threadPanel($('thr'), { email: c.email, name: c.name, page: c.portal_url });
       on('back', e => { e.preventDefault(); showClients(); });

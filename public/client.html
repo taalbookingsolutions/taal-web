@@ -59,6 +59,24 @@ header.top { display:flex; justify-content:space-between; align-items:center; ga
 .thread .m small { display:block; color:var(--mute); font-size:12.5px; margin-bottom:2px; }
 @media (max-width:760px) { .track.j { grid-template-columns:repeat(3, 1fr); row-gap:14px; } .where { grid-template-columns:1fr; } }
 
+/* their brand: their colours, type and logo (public/js/brand-theme.js) */
+.brandlogo { display:inline-flex; align-items:center; gap:10px; font-weight:650; font-size:21px; letter-spacing:-0.02em; color:var(--ink); text-decoration:none; }
+.brandlogo img { width:42px; height:42px; border-radius:12px; object-fit:contain; }
+.brandlogo .mono { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:var(--band); color:#fff; font-size:19px; }
+.withtaal { display:block; color:var(--mute); font:500 12.5px 'Funnel Sans', sans-serif; letter-spacing:0; margin-top:1px; }
+.brandlogo > span { line-height:1.15; white-space:nowrap; }
+@media (max-width:480px) { body.branded header.top .help { font-size:12.5px; } }
+body.branded h1, body.branded h2, body.branded h3, body.branded .brandlogo { font-family:var(--head, 'Funnel Display'), sans-serif; font-weight:var(--headw, 650); }
+body.branded .hello { background:var(--band); color:#fff; border-radius:24px; padding:34px 30px 20px; margin-top:4px; }
+body.branded .hello .next { color:rgba(255,255,255,.9); }
+body.branded .hello .track li { color:rgba(255,255,255,.78); }
+body.branded .hello .track li::before { background:rgba(255,255,255,.28); }
+body.branded .hello .track li.done::before { background:var(--accent); }
+body.branded .hello .track li.now::before { background:linear-gradient(90deg, var(--accent) 50%, rgba(255,255,255,.28) 50%); }
+body.branded .hello .track li.now { color:#fff; }
+body.branded .where { margin-top:18px; }
+@media (max-width:600px) { body.branded .hello { padding:26px 20px 16px; border-radius:20px; } }
+
 /* sections */
 section.card { background:#fff; border-radius:22px; padding:28px 28px 26px; margin:18px 0; }
 .card > h2 { font-size:26px; margin-bottom:6px; }
@@ -210,12 +228,13 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="/" aria-label="taal"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>taal</a>
+    <a class="logo" id="brandmark" href="/" aria-label="taal"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>taal</a>
     <p class="help" id="help"></p>
   </header>
   <main id="app"><p class="empty">Loading your portal…</p></main>
   <footer>This page is private to you: don't share the link. taal, studio software made in London.</footer>
 </div>
+<script src="/js/brand-theme.js"></script>
 <script>
   // A trainer or therapist signs for their business, not a studio.
   const biz = () => (typeof C !== 'undefined' && C && C.order && C.order.tier === 'solo' ? 'business' : 'studio');
@@ -326,6 +345,28 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       $('#msgSend').disabled = false;
     };
   }
+
+  /* ---------- Their brand on their own page ---------- */
+  let BR = null;
+  function applyBrand(c) {
+    const b = c.brand && c.brand.colour ? c.brand : BR;
+    if (!b || !window.taalBrand) return;
+    const t = window.taalBrand.theme(b);
+    if (!t) return;
+    BR = b;
+    const r = document.documentElement.style;
+    r.setProperty('--green', t.ink); r.setProperty('--deep', t.deep); r.setProperty('--tint', t.tint);
+    r.setProperty('--band', t.band); r.setProperty('--accent', t.accent);
+    if (t.head) r.setProperty('--head', t.head); r.setProperty('--headw', t.weight);
+    document.body.classList.add('branded');
+    const name = c.studio || 'Your studio';
+    const mark = document.getElementById('brandmark');
+    const logo = b.logo && !c.lead ? `<img src="/api/client/${token}/files/${encodeURIComponent(b.logo)}" alt="">` : `<span class="mono" aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase())}</span>`;
+    mark.className = 'brandlogo'; mark.removeAttribute('href'); mark.setAttribute('aria-label', name);
+    mark.innerHTML = `${logo}<span>${esc(name)}<small class="withtaal">with taal</small></span>`;
+    document.querySelector('meta[name=theme-color]').setAttribute('content', t.band);
+  }
+
   function renderLead() {
     const c = C;
     const first = (c.name || '').split(' ')[0];
@@ -339,6 +380,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
   }
 
   function render() {
+    applyBrand(C);
     if (C.lead) return renderLead();
     const c = C, signed = !!c.signed, stage = c.stage;
     const idx = ['offered', 'signed', 'building', 'review', 'approved', 'live'].indexOf(stage);

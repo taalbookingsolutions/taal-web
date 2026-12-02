@@ -360,3 +360,29 @@ test('their member export opens in their own app, as CSV, through a 30 minute li
   assert.match(csv, /"Ben, Jr",Cole/);
   assert.equal((await call('/api/import/' + 'a'.repeat(32))).status, 404, 'a made-up link finds nothing');
 });
+
+test('the example client is branded, built and never emails or charges anyone', async () => {
+  env.STRIPE_SECRET_KEY = 'sk_test_x';
+  const res = await adminPost('clients/example', {});
+  assert.equal(res.status, 200);
+  const c = (await res.json()).client;
+  assert.equal(c.example, true);
+  assert.equal(c.stage, 'review');
+  assert.equal(c.brand.colour, '#5B3A6B');
+  assert.ok(c.brand.logo);
+  assert.equal(briefs.length, 1);
+  assert.equal(briefs[0].brand_color, '#5B3A6B');
+  assert.equal(stripeCalls.length, 0);
+  assert.equal(sent.length, 0);
+  const page = await (await call('/api/client/' + c.token)).json();
+  assert.equal(page.client.brand.colour, '#5B3A6B');
+  assert.equal(page.client.example, true);
+  assert.equal(page.client.journey.call !== null, true);
+  // Acting on it stays quiet too, and making it again replaces it.
+  await adminPost('clients/' + c.id, { do: 'review' });
+  assert.equal(stripeCalls.length, 0);
+  assert.equal(sent.length, 0);
+  await adminPost('clients/example', {});
+  const list = await (await call('/api/admin/clients', { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json();
+  assert.equal(list.clients.filter((x) => x.example).length, 1);
+});

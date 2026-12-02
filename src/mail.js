@@ -107,6 +107,8 @@ export async function unsubscribe(request, env, url) {
 }
 
 export async function sendEmail(env, { to, subject, html, text, replyTo, attachments, marketing = false }) {
+  // The example client (and anyone at the reserved example.com) is never emailed; it still shows in their email log.
+  if (/@example\.com$/i.test(String(to || '').trim())) { await logEmail(env, to, subject).catch(() => {}); return true; }
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
     console.log(`[email not sent: no key] to=${to} subject="${subject}"`);
     return false;

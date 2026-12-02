@@ -38,7 +38,7 @@
  *   signed:<id>   the exact agreement they signed, as HTML
  */
 import { callLink } from './demos.js';
-import { journeyByToken, journeyToken, journeyView } from './journey.js';
+import { journeyByToken, journeyToken, journeyView, touchJourney } from './journey.js';
 import { messagesFor, addMessage, underLimit } from './messages.js';
 import { agreementHtml, AGREEMENT_CSS, VERSION } from './agreement.js';
 import { quote, gbp, payLine, PLANS, cleanOrder } from './prices.js';
@@ -64,11 +64,13 @@ export async function clients(request, env, url) {
       if (!admin(request, env)) return json({ error: 'Not signed in' }, 401);
       if (path === '/api/admin/clients' && request.method === 'GET') return json({ clients: await listClients(env) });
       if (path === '/api/admin/clients' && request.method === 'POST') return await offer(request, env);
+      if (path === '/api/admin/clients/example' && request.method === 'POST') return await makeExample(env);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/))) return await fileOut(env, m[1], m[2], true);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/import-link$/)) && request.method === 'POST') return await importLink(env, m[1]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)$/))) {
         const c = await load(env, m[1]);
         if (!c) return json({ error: 'Not found' }, 404);
+        if (c.example) env = quiet(env);
         if (request.method === 'GET') return json({ client: await full(env, c) });
         if (request.method === 'POST') return await act(request, env, c);
       }
@@ -118,6 +120,7 @@ ${AGREEMENT_CSS}
 
 async function portal(request, env, url, token, rest) {
   const c = await byToken(env, token);
+  if (c && c.example) env = quiet(env);
   const method = request.method;
   if (rest === 'messages') {
     // Their messages with you, before and after an agreement alike.
@@ -134,7 +137,7 @@ async function portal(request, env, url, token, rest) {
   if (rest === '' && method === 'GET') {
     // The demo and call that came before, for the stages at the top.
     const j = await journeyByToken(env, c.token);
-    return json({ client: { ...view(c, env), journey: j ? journeyView(j, env) : null } });
+    return json({ client: { ...view(c, env), brand: brandOf(c, j), journey: j ? journeyView(j, env) : null } });
   }
   if (rest === 'agreement' && method === 'GET') {
     const copy = c.signed ? await env.CLIENTS.get(`signed:${c.id}`) : null;
@@ -185,7 +188,22 @@ function view(c, env) {
     demo: c.review_sent ? c.demo : null, review_sent: c.review_sent || null, approved: c.approved || null,
     requests: c.requests || [], live_at: c.live_at || null, go_live: c.go_live || '',
     contact: env.CONTACT_EMAIL || '', call_url: callLink(env, {}),
+    brand: brandOf(c), example: !!c.example,
   };
+}
+
+/** Their colours, type and logo: from their build document, or the demo they built before signing. */
+export function brandOf(c, j = null) {
+  const br = (c && c.brief && c.brief.brand) || {};
+  const jb = (j && j.brand) || (c && c.demo_brand) || {};
+  const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? String(v).toUpperCase() : '');
+  const logo = ((c && c.files) || []).find((f) => f.section === 'logo' && /^image\/(png|jpeg|webp|gif)$/.test(f.type || ''));
+  return { colour: hex(br.colour) || hex(jb.colour), accent: hex(br.accent) || hex(jb.accent), font: br.font || jb.font || '', logo: logo ? logo.id : '' };
+}
+
+/** The example client: nothing it does reaches Stripe, and its emails go nowhere (src/mail.js skips example.com). */
+function quiet(env) {
+  return { ...env, STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' };
 }
 
 /** The build document opens once the first payment is in (or there was nothing to pay). */
@@ -484,7 +502,11 @@ async function offer(request, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)) fail(400, 'Check the email address.');
   // Someone who built a demo or booked a call already has their page: the agreement carries on at the same link.
   const jt = await journeyToken(env, c.email);
-  if (jt && !(await env.CLIENTS.get(`token:${jt}`))) c.token = jt;
+  if (jt && !(await env.CLIENTS.get(`token:${jt}`))) {
+    c.token = jt;
+    const j = await journeyByToken(env, jt);
+    if (j && j.brand) c.demo_brand = j.brand;
+  }
   log(c, `Agreement offered: ${payLine(quote(c.order))}`);
   await env.CLIENTS.put(`token:${c.token}`, c.id);
   await save(env, c);
@@ -1108,6 +1130,86 @@ ${p('Anything not working as it should, or a small change you need: just reply t
   return { html, text: `Hi ${firstName(c)}, congratulations: ${c.studio} is live. Your 12 months of updates and support start today.\n\n${money.join('\n')}\n\nAnything not working, or a small change you need: just reply.\n\n${portalUrl(env, c)}\n\nTim\nFounder, taal` };
 }
 
+/* ---------- An example client, to see the portal from both sides ---------- */
+
+/**
+ * Flow Yoga (example): signed, paid the first payment, details sent, a branded review demo built and one change asked
+ * for. Its email is at example.com, so nothing is ever sent, and Stripe is never called for it. Making it again
+ * replaces the last one.
+ */
+async function makeExample(env) {
+  env = quiet(env);
+  for (const k of await listAll(env.CLIENTS, 'client:')) if (k.metadata && k.metadata.example) await removeClient(env, k.name.slice(7));
+  const now = Date.now();
+  const ago = (d, h = 10) => new Date(now - d * DAY + (h - 12) * 3600_000).toISOString();
+  const email = 'ana@example.com';
+  const brand = { colour: '#5B3A6B', accent: '#E8C9A0', font: 'elegant' };
+  const jtoken = await touchJourney(env, { email, name: 'Ana Ruiz', studio: 'Flow Yoga', kind: 'yoga', brand,
+    demo: { member_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/?s=haven`, admin_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/admin/?s=haven`, expires_at: ago(-20) },
+    call: { at: ago(12, 11), cancelled: false } });
+  const c = {
+    id: token().slice(0, 16), token: jtoken || token(), created_at: ago(10), stage: 'review', example: true,
+    studio: 'Flow Yoga', name: 'Ana Ruiz', email, phone: '07700 900123', ref: '', kind: 'yoga',
+    order: { tier: 'studio', apps: true, site: true, plan: '12', care: true, founding: false },
+    party: { legal_name: 'Flow Yoga Ltd', address: '12 Northcote Road, London SW11', company_number: '', locations: 'Clapham', care: true },
+    notes: 'An example, to see the portal as a client does. Safe to change or remove.', log: [],
+    brief: {
+      studio: { tagline: 'Slow flow, reformer and breath in Clapham', about: 'A small, calm studio above a bakery on Northcote Road: vinyasa, yin, reformer and breathwork, with no more than twelve people in a class.', address: '12 Northcote Road, London SW11', hours: 'Weekdays 7am to 9pm, weekends 8am to 2pm', email: 'hello@flowyoga.example', phone: '020 7946 0000', instagram: '@flowyoga.example' },
+      brand: { ...brand },
+      classes: [{ name: 'Slow flow', minutes: '60', capacity: '12', description: 'Unhurried vinyasa for every level.' }, { name: 'Yin', minutes: '75', capacity: '12', description: 'Long holds, lights low.' }, { name: 'Reformer', minutes: '50', capacity: '6', description: 'Strength and control on the reformer.' }, { name: 'Breathwork', minutes: '45', capacity: '10', description: 'Guided breathing to settle the week.' }],
+      timetable: [{ day: 'Monday', time: '07:00', class: 'Slow flow', teacher: 'Ana Ruiz' }, { day: 'Monday', time: '18:30', class: 'Reformer', teacher: 'Leo Hart' }, { day: 'Wednesday', time: '19:00', class: 'Yin', teacher: 'Ana Ruiz' }, { day: 'Saturday', time: '09:00', class: 'Slow flow', teacher: 'Mae Okafor' }, { day: 'Sunday', time: '17:00', class: 'Breathwork', teacher: 'Mae Okafor' }],
+      memberships: [{ name: 'Unlimited', price: '135', includes: 'Every mat class and two reformer classes a month' }, { name: 'Eight a month', price: '95', includes: 'Any eight classes' }],
+      packs: [{ name: 'Intro week', price: '25', sessions: '7', valid_days: '7' }, { name: 'Five classes', price: '80', sessions: '5', valid_days: '60' }, { name: 'Drop-in', price: '19', sessions: '1', valid_days: '30' }],
+      team: [{ name: 'Ana Ruiz', role: 'Owner and teacher', bio: 'Teaching for twelve years.' }, { name: 'Leo Hart', role: 'Reformer teacher' }, { name: 'Mae Okafor', role: 'Yoga and breathwork' }],
+      website: { domain: 'flowyoga.example', pages: 'Home, timetable, prices, teachers, contact' },
+    },
+    brief_saved: ago(5), brief_submitted: ago(5), build_open: true,
+    accounts: { cloudflare: true, stripe: true, resend: true, domain: true, apple: true, google: true, ico: true },
+    go_live: new Date(now + 21 * DAY).toISOString().slice(0, 10),
+    requests: [{ text: 'Could the Intro week offer show first on the prices page?', at: ago(1, 15) }],
+  };
+  c.signed = { name: 'Ana Ruiz', title: 'Owner', at: ago(9), version: VERSION, email, ip: '', agent: 'example' };
+  c.countersigned = { name: env.SIGNER_NAME || 'Tim Allan', title: 'Founder', at: ago(8) };
+  const copy = agreementHtml(c, env, c.party);
+  c.signed.sha256 = await sha256(copy);
+  const q = quote(c.order);
+  c.invoices = [
+    { ref: 'first', kind: 'invoice', label: `Start payment (${q.months} month plan)`, amount: q.first, status: 'paid', at: ago(9), paid_at: ago(8) },
+    { ref: 'mandate', kind: 'mandate', label: 'Direct Debit for your later payments', amount: 0, status: 'active', at: ago(9), terms: scheduleTerms(q, true) },
+  ];
+  // Their logo, from the site, as if they'd uploaded it.
+  let logo = null;
+  try { const r = env.ASSETS ? await env.ASSETS.fetch(new Request(`${origin(env)}/img/example/flow-yoga-logo.png`)) : null; logo = r && r.ok ? await r.arrayBuffer() : null; } catch { logo = null; }
+  c.files = [];
+  if (logo && logo.byteLength) {
+    const meta = { id: token().slice(0, 12), section: 'logo', name: 'flow-yoga-logo.png', type: 'image/png', size: logo.byteLength, at: ago(6) };
+    await env.CLIENTS.put(`file:${c.id}:${meta.id}`, logo, { metadata: meta });
+    c.files.push(meta);
+  }
+  // Their review demo, built from their details in their colours; Haven if the booking app can't be reached.
+  try { await buildDemo(env, c); } catch { const app = (env.BOOKING_URL || '').replace(/\/$/, ''); c.demo = { slug: 'haven', member_url: `${app}/?s=haven`, admin_url: `${app}/admin/?s=haven`, at: ago(2) }; }
+  c.stage = 'review';
+  c.review_sent = ago(2);
+  log(c, 'Example client made');
+  await env.CLIENTS.put(`signed:${c.id}`, copy);
+  await env.CLIENTS.put(`token:${c.token}`, c.id);
+  await save(env, c);
+  if (!(await messagesFor(env, email)).length) {
+    await addMessage(env, email, 'taal', 'Hi Ana, your review demo is ready: it is linked under Your app. Have a look round as a member and in the back office, and tell us anything you would like changed.');
+    await addMessage(env, email, 'them', 'Looks lovely! One thing: could the Intro week offer show first on the prices page?');
+  }
+  return json({ ok: true, client: await full(env, c) });
+}
+
+async function removeClient(env, id) {
+  const c = await load(env, id);
+  if (!c || !c.example) return;
+  for (const f of c.files || []) await env.CLIENTS.delete(`file:${id}:${f.id}`);
+  await env.CLIENTS.delete(`signed:${id}`);
+  await env.CLIENTS.delete(`token:${c.token}`);
+  await env.CLIENTS.delete(`client:${id}`);
+}
+
 /* ---------- Storage ---------- */
 
 async function load(env, id) {
@@ -1124,7 +1226,7 @@ async function byToken(env, t) {
 async function save(env, c) {
   c.updated_at = new Date().toISOString();
   await env.CLIENTS.put(`client:${c.id}`, JSON.stringify(c), {
-    metadata: { id: c.id, studio: c.studio, name: c.name, email: c.email, stage: c.stage, ref: c.ref, created_at: c.created_at, updated_at: c.updated_at, countersigned: !!c.countersigned, waiting: waitingOn(c) },
+    metadata: { id: c.id, studio: c.studio, name: c.name, email: c.email, stage: c.stage, ref: c.ref, example: !!c.example, created_at: c.created_at, updated_at: c.updated_at, countersigned: !!c.countersigned, waiting: waitingOn(c) },
   });
 }
 
@@ -1158,7 +1260,8 @@ async function listAll(ns, prefix) {
 
 /** Everything about one studio, for you. */
 async function full(env, c) {
-  return { ...c, portal_url: portalUrl(env, c), agreement_url: `${origin(env)}/agreement/${c.token}`, quote: quote(c.order), pay_line: payLine(quote(c.order)), missing: missing(c), needs: accountsFor(c), waiting: waitingOn(c) };
+  const j = await journeyByToken(env, c.token).catch(() => null);
+  return { ...c, brand: brandOf(c, j), portal_url: portalUrl(env, c), agreement_url: `${origin(env)}/agreement/${c.token}`, quote: quote(c.order), pay_line: payLine(quote(c.order)), missing: missing(c), needs: accountsFor(c), waiting: waitingOn(c) };
 }
 
 function log(c, what) {

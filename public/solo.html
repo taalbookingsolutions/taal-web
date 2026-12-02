@@ -560,6 +560,35 @@ html[data-tier=solo] .app-nav [data-go=qr] { display:none; }
 .app-sheet .booked-h { text-align:center; font-size:24px; letter-spacing:-.03em; }
 .app-sheet .booked-p { text-align:center; margin-bottom:14px; }
 
+/* The taal look (as the real app): the photo runs to the edges and follows what's booked, the week is a cycle of beats on it,
+   credits are beats, everything else plain lines. */
+.app-photo { width:100% !important; margin:0 !important; min-height:268px; padding:70px 16px 18px !important; border-radius:0 0 30px 30px !important; }
+.app-photo.has-ph::before, .app-photo[style*="--ph"]::before { background-image:var(--ph) !important; transition:background-image .4s; }
+.app-week { position:absolute; right:12px; top:62px; width:62px; height:62px; margin:0; display:block; }
+.app-week::before { content:''; position:absolute; inset:6px; border-radius:50%; border:1px solid rgb(255 255 255 / .35); }
+.app .app-photo .app-week i { position:absolute; left:50%; top:50%; width:7px !important; height:7px !important; margin:-3.5px 0 0 -3.5px; border-radius:var(--beat-r, 50%) !important; background:rgb(255 255 255 / .35);
+  transform:rotate(calc(var(--i) * 51.43deg)) translateY(-25px) rotate(calc(var(--i) * -51.43deg + var(--beat-rot, 0deg))) !important; }
+.app .app-photo .app-week i.done { background:#fff; }
+.app .app-photo .app-week i.ring { background:transparent; box-shadow:inset 0 0 0 1.5px #fff; }
+.app .app-photo .app-week i.now { background:var(--accent, #D8BF8C); animation:wkNow 2.4s ease-in-out infinite; }
+.app-week b { position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-size:7.5px; line-height:1.3; font-weight:500; color:#fff; }
+@keyframes wkNow { 50% { opacity:.4; } }
+@media (prefers-reduced-motion: reduce) { .app-week i.now { animation:none; } }
+.app-card { margin:4px 14px 0; background:none; border-radius:0; padding:0; box-shadow:none; }
+.app-card h4 { padding:8px 0 6px; border-bottom:1px solid #E2D9D1; }
+.app-row { grid-template-columns:1fr auto auto; padding:7px 0; border-bottom:1px solid #E2D9D1; }
+.app-row em { display:flex; gap:3px; }
+.app-row em i { width:6px; height:6px; border-radius:var(--beat-r, 50%); background:rgb(47 43 38 / .15); transform:rotate(var(--beat-rot, 0deg)); }
+.app-row em i.on { background:var(--brand); }
+.app-row b { min-width:52px; }
+/* The main card's only mark: a short trail of beats (no pictures behind it) */
+.app .app-path::before { display:none !important; }
+.app .app-path::after { content:''; position:absolute; top:12px; right:58px; width:24px; height:5px; pointer-events:none;
+  background:radial-gradient(circle, var(--accent, #D8BF8C) 2.4px, transparent 2.6px) 0 0 / 9px 5px repeat-x; -webkit-mask:linear-gradient(90deg, #000, rgb(0 0 0 / .25)); mask:linear-gradient(90deg, #000, rgb(0 0 0 / .25)); }
+.app[data-style=strong] { --beat-r:2px; }
+.app[data-style=ring] { --beat-r:1px; }
+.app[data-style=crux] { --beat-r:1px; --beat-rot:45deg; }
+
 /* the hero phone works: screens, a sheet to confirm, a toast and a space-opened alert */
 .app { display:flex; flex-direction:column; border-radius:39px; clip-path:inset(0 round 39px); -webkit-mask-image:-webkit-radial-gradient(white, black); isolation:isolate; }
 /* Safari lets a scrolling area escape a rounded parent, so the screen clips itself to the phone's inner curve. */
@@ -721,6 +750,7 @@ html[data-tier=solo] .app-nav [data-go=qr] { display:none; }
 .rhythm { background:var(--green); color:var(--paper); padding:120px 0 130px; position:relative; overflow:hidden; }
 .rhythm h2 { max-width:12ch; }
 .rhythm h2 span { display:block; color:var(--sage); }
+.rhythm h2 .match { display:block; max-width:24ch; margin:.5em 0 .4em; font-size:.34em; line-height:1.2; letter-spacing:-0.025em; color:#E4EBE6; }
 .promises { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:32px; margin-top:88px; position:relative; z-index:1; }
 .promises > div { padding-top:22px; display:grid; grid-template-rows:subgrid; grid-row:span 3; align-content:start; }
 /* the rule each promise sits under, drawn across as the band comes into view */
@@ -731,7 +761,7 @@ html[data-tier=solo] .app-nav [data-go=qr] { display:none; }
 .promises .key { font-family:'Funnel Display', sans-serif; font-weight:650; font-size:clamp(40px, 3.4vw, 54px); line-height:1; letter-spacing:-0.045em; color:#E4EBE6; white-space:nowrap; margin:14px 0 18px; overflow:hidden; padding-bottom:.1em; }
 .promises .key span { display:inline-block; }
 /* Four promises across: the big line a touch smaller so each fits its column; two by two on smaller screens */
-@media (min-width: 961px) { .promises .key { font-size:clamp(34px, 2.75vw, 46px); } }
+@media (min-width: 961px) { .promises .key { font-size:clamp(30px, 2.4vw, 40px); } }
 @media (min-width: 961px) and (max-width: 1180px) { .promises { grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:44px; } .promises .key { font-size:clamp(40px, 4.4vw, 52px); } }
 @media (max-width: 960px) { .promises .key { font-size:clamp(40px, 12.5vw, 54px); } }
 .promises .sub { font-size:16px; line-height:1.55; color:#CFE0D7; max-width:30em !important; }
@@ -1206,8 +1236,8 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
         <div class="scr scr-home on" data-s="home">
         <button type="button" class="app-photo app-next-go" data-go="me">
           <small id="nextWhen">Tomorrow at 07:00</small><strong id="nextName">Strength</strong><span id="nextWith">with Elena</span>
+          <span class="app-week" id="appWeek"></span>
         </button>
-        <div class="app-week" id="appWeek"></div>
         <div id="appTiles"></div>
         <div class="app-head"><b>Your credits</b><button type="button" data-go="buy">Buy more</button></div>
         <div class="app-card" id="appCard">
@@ -1263,13 +1293,13 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
 
 <section class="rhythm" data-beat="0"><div class="wrap">
   <div class="tala-note"><svg class="tala-loop" width="132" height="132" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#E59A8C"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#A9C2B2"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#A9C2B2" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#A9C2B2"/></svg><p><b>Teentaal:</b> clap, clap, wave, clap. The red beat is sam, where every cycle comes back&nbsp;to.</p></div>
-  <h2>taal means rhythm. <span>Keep your diary in sync.</span></h2>
+  <h2>taal means rhythm. <small class="match">A booking platform that matches your rhythm.</small> <span>Keep your diary in sync.</span></h2>
   <div class="promises" data-swipe="promBeats" tabindex="0" role="region" aria-label="Four promises">
-    <div><h3>Made for you</h3><p class="key"><span>Your app.</span></p>
-      <p class="sub">Designed around how you work, not a template: your sessions, packs, prices, hours and rules, in your name and colours. When the way you work changes, it changes with you, with no waiting on a supplier's roadmap.</p>
+    <div><h3>Tailored to you</h3><p class="key"><span>Your app.</span></p>
+      <p class="sub">Built to your requirements, not a template: your sessions, packs, prices, hours and rules, in your name and colours. When the way you work changes, it changes with you, with no waiting on a supplier's roadmap.</p>
     </div>
-    <div><h3>Your data</h3><p class="key"><span>Yours to keep.</span></p>
-      <p class="sub">Kept in your own accounts, never in a database shared with anyone else. If you leave, it goes with you.</p>
+    <div><h3>For independents</h3><p class="key"><span>Yours to keep.</span></p>
+      <p class="sub">Made for people who work for themselves. Your data is kept in your own accounts, never in a database shared with anyone else, and if you leave, it goes with you.</p>
     </div>
     <div><h3>No subscription</h3><p class="key"><span>£0 a month.</span></p>
       <p class="sub">Once setup is paid, it's yours for good. Pay at the start or spread it over 12 or 24 months. Hosting and email are paid straight to those companies, and the care plan after year one is optional.</p>
@@ -1363,7 +1393,8 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
       <label class="opt fixed"><span class="opt-text"><b>Booking platform</b><small>Web booking, payments and your diary</small></span><span class="opt-price" data-item="base">£950</span><input type="checkbox" role="switch" checked disabled aria-label="Booking platform, always included"><i class="sw" aria-hidden="true"></i></label>
       <label class="opt"><span class="opt-text"><b>Your own app</b><small>App Store and Google Play</small></span><span class="opt-price" data-item="apps">+£500</span><input type="checkbox" role="switch" id="optApps" checked aria-label="Your own app"><i class="sw" aria-hidden="true"></i></label>
       <label class="opt"><span class="opt-text"><b>Care plan</b><small>From year two. Year one is included</small></span><span class="opt-price" id="carePrice">£40<small> a month</small></span><input type="checkbox" role="switch" id="optCare" aria-label="Care plan from year two"><i class="sw" aria-hidden="true"></i></label>
-      <div class="opt fixed run"><span class="opt-text"><b>Hosting and email</b><small>In your name, paid straight to them. Often free for one person</small></span><span class="opt-price">£0 to £20<small> a month</small></span></div>
+      <div class="opt fixed run"><span class="opt-text"><b>Hosting and email</b><small>In your name, paid to third-party providers, not to us. Often free for one person</small></span><span class="opt-price">£0 to £20<small> a month</small></span></div>
+      <div class="opt fixed run"><span class="opt-text"><b>Payment fees</b><small>Taken automatically by Stripe, a third party, from each payment</small></span><span class="opt-price">1.5% + 20p<small> a UK card payment</small></span></div>
       <p class="opt-foot">Want a website or a new look too? <a href="#brand">See your brand, below</a>.</p>
     </div>
     <div class="total" aria-live="polite">
@@ -1371,13 +1402,14 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
       <div class="t-price" id="tSetup">£600</div>
       <span class="t-note" id="tSetupNote">Then £235 a month to us for a year, £3,420 to us in total</span>
       <div class="t-stats">
-        <span><b id="tY1">£3,780</b><span id="tY1Label">year one, all in: £3,420 to us and £360 for hosting and email. Updates and support included.</span></span>
-        <span><b id="tLater">£360</b><span id="tLaterLabel">each year after, all in: hosting and email only, nothing to us</span></span>
+        <span><b id="tY1">£3,780</b><span id="tY1Label">year one, before payment fees: £3,420 to us and £360 for hosting and email. Updates and support included.</span></span>
+        <span><b id="tLater">£360</b><span id="tLaterLabel">each year after, before payment fees: hosting and email only, nothing to us</span></span>
       </div>
       <div class="t-go" data-float-stop><button type="button" class="btn btn-seal" id="callOpen" aria-haspopup="dialog">Arrange a call</button><a class="t-demo to-demo" href="/demo">Or build your demo first</a></div>
     </div>
   </div>
-  <p class="allin">Updates and support for year one are included in setup. The care plan is optional from year two. Prices include VAT.</p>
+  <p class="allin">Updates and support for year one are included in setup. The care plan is optional from year two; without it, changes and fixes are still made for a one-off fee, quoted before we start. Prices include VAT.</p>
+  <p class="allin">Stripe’s standard UK fees, taken by Stripe before each payment reaches your bank: 1.5% + 20p for most UK cards, 1.9% + 20p for business and premium cards, and 1% for Direct Debit (at least 20p, at most £4). Memberships add Stripe Billing’s 0.7%. None of it comes to us.</p>
   <details class="incl"><summary>What's included in setup?</summary>
     <ul class="incl-list">
       <li>Hosting, email and app store accounts in your name, on your own billing</li>
@@ -1450,7 +1482,7 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
 <a class="float-go to-demo" href="/demo"><span class="fg-t"><b>Your own app</b><small>Free demo, ready in a minute</small></span><span class="fg-b">Build your demo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 
 <footer><div class="wrap foot">
-  <div class="foot-brand"><a class="logo" href="#top" aria-label="taal, back to top"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>taal</a><p>Studio software made in London for independent gyms, studios and clubs.</p></div>
+  <div class="foot-brand"><a class="logo" href="#top" aria-label="taal, back to top"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>taal</a><p>Tailored booking software made in London for independent personal trainers and therapists.</p></div>
   <div class="foot-col foot-two"><span class="foot-h">For your studio</span><a href="/gyms">Gyms</a><a href="/wellness">Wellness</a><a href="/yoga-pilates">Yoga and Pilates</a><a href="/dance">Dance</a><a href="/martial-arts">Martial arts</a><a href="/climbing">Climbing</a><a href="/solo" aria-current="page">Trainers and therapists</a></div>
   <div class="foot-col"><span class="foot-h">Before you sign</span><a href="/compare">Compare costs</a><a href="/guides/">Guides</a><a href="/leaving">Leaving taal</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a id="footMail" href="mailto:hello@taal.solutions">Contact</a></div>
 </div></footer>
@@ -1811,7 +1843,9 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     const k = T[kindNow] || T.fitness;
     $('appCard').innerHTML = `<h4>${esc(k.card[0])} <span>${esc(k.card[1])}</span></h4>` + S.rows.map(r => {
       const counted = r.left != null, w = counted ? Math.round(r.left / r.total * 100) : r.w, val = counted ? `${r.left} of ${r.total} left` : r.val;
-      return `<div class="app-row"><span>${esc(r.label)}</span><i style="--w:${w}%"></i><b${r.ok ? ' class="ok"' : ''}>${esc(val)}</b></div>`;
+      // What's left as beats: one per session, solid while it's still yours (unlimited: three solid).
+      const beats = counted ? Array.from({ length: Math.min(r.total, 8) }, (_, i) => `<i class="${i < r.left ? 'on' : ''}"></i>`).join('') : '<i class="on"></i><i class="on"></i><i class="on"></i>';
+      return `<div class="app-row"><span>${esc(r.label)}</span><em aria-hidden="true">${beats}</em><b${r.ok ? ' class="ok"' : ''}>${esc(val)}</b></div>`;
     }).join('');
   }
   const upcoming = () => [...S.booked].map(key => ses(...parse(key))).sort((x, y) => x.d - y.d || x.time.localeCompare(y.time));
@@ -1822,9 +1856,12 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     $('nextName').classList.toggle('long', ($('nextName').textContent || '').length > 11);
     // The week as beats: done earlier in the week, a ring for each booked day.
     const dow = (D.getDay() + 6) % 7, booked = new Set(upcoming().map(x => (dow + x.d))), done = dow > 1 ? dow - 2 : -1;
-    const marks = [...'MTWTFSS'].map((l, i) => `<span class="${i === dow ? 'today' : ''}"><i class="${i === done ? 'done' : booked.has(i) ? 'ring' : ''}"></i>${l}</span>`).join('');
+    // The week as a cycle of seven beats on the photo: filled once you've been, a ring while booked, today pulsing.
+    const marks = [...'MTWTFSS'].map((l, i) => `<i style="--i:${i}" class="${i === done ? 'done' : booked.has(i) ? 'ring' : i === dow ? 'now' : ''}"></i>`).join('');
     const nb = [...booked].filter(i => i < 7).length;
-    $('appWeek').innerHTML = `<div aria-hidden="true">${marks}</div><p>Your week<br>${[done >= 0 ? '1 done' : '', nb ? nb + ' booked' : ''].filter(Boolean).join(', ') || 'Nothing yet'}</p>`;
+    $('appWeek').innerHTML = `${marks}<b>${[done >= 0 ? '1 done' : '', nb ? nb + ' booked' : ''].filter(Boolean).join('<br>') || 'Your<br>week'}</b>`;
+    // The photo follows the next booking: its class's picture, else the studio's.
+    if (n && n.img) go.style.setProperty('--ph', `url('img/app/${n.img}.svg')`); else go.style.removeProperty('--ph');
   }
   function pill(x) {
     const key = keyOf(x);
@@ -2203,13 +2240,13 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
       ? 'Then ' + gbp(c.p.monthly) + ' a month to us for ' + (c.months === 24 ? 'two years' : 'a year') + ', ' + gbp(c.setup) + ' to us in total'
       : 'In two parts: half when you sign, half when you go live') + (founding() ? ', with 30% off' : '');
     // Hosting and email are on top of our fees and go to those companies, so the bar says which part is which.
-    const run = RUNNING * 12, after = (c.months === 24 ? 'each year after year two' : 'each year after') + ', all in';
+    const run = RUNNING * 12, after = (c.months === 24 ? 'each year after year two' : 'each year after') + ', before payment fees';
     if (SOLO) {
       const later = (c.months === 24 ? 'each year after year two' : 'each year after') + ', to us';
       $('tY1Label').textContent = 'year one, to us. Updates and support included. Hosting and email depend on your size, and are often free for one person.';
       $('tLaterLabel').textContent = c.care ? later + ': the care plan (' + gbp(c.care / 12) + ' a month)' : later + ': nothing';
     } else {
-    $('tY1Label').textContent = 'year one, all in: ' + gbp(c.y1 - run) + ' to us and ' + gbp(run) + ' for hosting and email. Updates and support included.';
+    $('tY1Label').textContent = 'year one, before payment fees: ' + gbp(c.y1 - run) + ' to us and ' + gbp(run) + ' for hosting and email. Updates and support included.';
     $('tLaterLabel').textContent = c.care
       ? after + ': ' + gbp(c.care) + ' care plan to us (' + gbp(c.care / 12) + ' a month) and ' + gbp(run) + ' for hosting and email'
       : after + ': hosting and email only, nothing to us';

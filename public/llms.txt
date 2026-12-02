@@ -67,7 +67,7 @@ Fast. You can build a working demo yourself in about a minute, and we build your
 
 ### Can you change it when our studio changes?
 
-Yes. It's your system, so it changes when you do, not when a supplier gets round to it. Small changes are included for the first 12 months and on the care plan: new class types, prices, wording and how booking works. Bigger features, like a new module or connecting another service, get a fixed quote before we start. And if we ever can't look after it, you get the full source code, so any developer can.
+Yes. It's your system, so it changes when you do, not when a supplier gets round to it. Small changes are included for the first 12 months and on the care plan, up to two hours of work a month: new class types, prices, booking rules, wording and settings. Bigger features, like a new module or connecting another service, get a fixed quote before we start. And if we ever can't look after it, you get the full source code, so any developer can.
 
 ### Can you move us from our current system?
 

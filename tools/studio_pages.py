@@ -74,7 +74,7 @@ def footer(current='', demo='demo.html', pill=True):
     studios = ''.join(a(f, label) for f, _, label, *_ in KINDS) + a('solo.html', 'Trainers and therapists')
     before = a('compare.html', 'Compare costs') + a('/guides/', 'Guides') + a('leaving.html', 'Leaving taal') + a('privacy.html', 'Privacy') + a('terms.html', 'Terms') + '<a class="mail" href="mailto:hello@taal.solutions">Contact</a>'
     return ((PILL.format(href=demo) if pill else '') + f'<footer><div class="wrap foot">\n'
-            f'  <div class="foot-brand"><a class="logo" href="index.html" aria-label="taal home">{MARK.format(s=20, cls='')}taal</a><p>Studio software made in London for independent gyms, studios and clubs.</p></div>\n'
+            f'  <div class="foot-brand"><a class="logo" href="index.html" aria-label="taal home">{MARK.format(s=20, cls='')}taal</a><p>Tailored studio software made in London for independent gyms, studios and clubs.</p></div>\n'
             f'  <div class="foot-col foot-two"><span class="foot-h">For your studio</span>{studios}</div>\n'
             f'  <div class="foot-col"><span class="foot-h">Before you sign</span>{before}</div>\n'
             '</div></footer>\n'
@@ -247,9 +247,13 @@ SOLO_FEATURES = f'''<section class="features" id="features" data-beat="2"><div c
       <b><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>one app</b>
     </div>
   </div>
+  <div class="also">
+    <div><h3>Runs itself</h3><p>The admin you'd do between sessions happens on its own: clients pay when they book, reminders go before every session, your cancellation rules apply themselves and packs count down by themselves.</p></div>
+    <div><h3>Easy to use, with Ask</h3><p>Simple screens you'll know your way round in minutes, on a phone or a computer. Ask, the AI assistant built in, answers your clients' questions from what their own screens show, any time, and takes them to the right place.</p></div>
+  </div>
   <div class="tabs" role="tablist" aria-label="Features by who uses them">
     <button role="tab" id="t-members" aria-controls="p-members" aria-selected="true" data-t="People">Clients</button>
-    <button role="tab" id="t-team" aria-controls="p-team" aria-selected="false" tabindex="-1">You</button>
+    <button role="tab" id="t-team" aria-controls="p-team" aria-selected="false" tabindex="-1" data-t="Self">PT</button>
   </div>
 
   <div role="tabpanel" id="p-members" aria-labelledby="t-members">
@@ -303,7 +307,10 @@ def category_page(file, key, label, studio, team, brand, plural=None):
     subs = [
         # The page is for one kind of studio, so the phone stays on it.
         (r're:\n      <div class="kinds" role="radiogroup".*?</div>', ''),
-        ('<h2>taal means rhythm. <span>Keep your studio in sync.</span></h2>', f'<h2>taal means rhythm. <span>{w["sync"]}</span></h2>'),
+        ('<h2>taal means rhythm. <small class="match">A booking platform that matches your rhythm.</small> <span>Keep your studio in sync.</span></h2>', f'<h2>taal means rhythm. <small class="match">A booking platform that matches your rhythm.</small> <span>{w["sync"]}</span></h2>'),
+        # the homepage tabs always say Clients and The studio; each type page uses its own words
+        ('<button role="tab" id="t-members" aria-controls="p-members" aria-selected="true">Clients</button>', f'<button role="tab" id="t-members" aria-controls="p-members" aria-selected="true" data-t="People">{e(c["People"])}</button>'),
+        ('<button role="tab" id="t-studio" aria-controls="p-studio" aria-selected="false" tabindex="-1">The studio</button>', f'<button role="tab" id="t-studio" aria-controls="p-studio" aria-selected="false" tabindex="-1" data-t="Place">{e(c["Place"])}</button>'),
         ('<span class="ic">H</span><div><b>Haven</b><span>A space opened in Reformer at 18:30. Tap to book.</span></div>', f'<span class="ic">{name[0]}</span><div><b>{name}</b><span>{e(text)}</span></div>'),
         ('<label class="name" for="studioName">Try it with your studio</label>', f'<label class="name" for="studioName">Try it with your {w["noun"]}</label>'),
         ('placeholder="Your studio\'s name"', f'placeholder="Your {w["noun"]}\'s name"'),
@@ -368,11 +375,15 @@ def solo_page():
         ('<span>Your own<br class="m-br"> booking app.</span><span>In your brand.</span><span class="h1-tag">That you own.</span>', '<span>Your own<br class="m-br"> booking platform.</span><span class="h1-tag">Just for you.</span>'),
         ('<p>Pay once from £1,900, or spread it over 12 or 24&nbsp;months.', f'<p>Pay once from {_g(P["base"])}, or spread it over 12 or 24&nbsp;months.'),
         ('<p class="swap">Replaces the likes of Mindbody, Glofox and&nbsp;TeamUp.</p>', '<p class="swap">Replaces booking links, payment requests and reminder&nbsp;texts.</p>'),
-        ('<h2>taal means rhythm. <span>Keep your studio in sync.</span></h2>', '<h2>taal means rhythm. <span>Keep your diary in sync.</span></h2>'),
+        ('<h2>taal means rhythm. <small class="match">A booking platform that matches your rhythm.</small> <span>Keep your studio in sync.</span></h2>', '<h2>taal means rhythm. <small class="match">A booking platform that matches your rhythm.</small> <span>Keep your diary in sync.</span></h2>'),
         ('<span class="ic">H</span><div><b>Haven</b><span>A space opened in Reformer at 18:30. Tap to book.</span></div>', '<span class="ic">S</span><div><b>Sam Lee PT</b><span>A 7am slot opened on Thursday. Tap to book.</span></div>'),
-        ('<p class="sub">Kept in your own accounts, never in a database shared with other studios. If you leave, it goes with you.</p>', '<p class="sub">Kept in your own accounts, never in a database shared with anyone else. If you leave, it goes with you.</p>'),
-        ('<p class="sub">Your name and colours on their phones, built around how you run things.', '<p class="sub">Your name and colours on your clients\' phones, built around how you work.'),
-        ('When your studio changes, it changes with you,', 'When the way you work changes, it changes with you,'),
+        ('<p class="sub">Made for independent businesses, not chains. Your data is kept in your own accounts, never in a database shared with other studios, and if you leave, it goes with you.</p>',
+         '<p class="sub">Made for people who work for themselves. Your data is kept in your own accounts, never in a database shared with anyone else, and if you leave, it goes with you.</p>'),
+        ('<p class="sub">Built to your requirements, not a template: your classes, memberships, prices, rota and pay, in your name and colours. When your studio changes, it changes with you,',
+         '<p class="sub">Built to your requirements, not a template: your sessions, packs, prices, hours and rules, in your name and colours. When the way you work changes, it changes with you,'),
+        ('<p>Tailored studio software made in London for independent gyms, studios and clubs.</p>', '<p>Tailored booking software made in London for independent personal trainers and therapists.</p>'),
+        # two tabs here, so the bar splits in two on a phone
+        ('  .tabs { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); width:100%; margin:32px 0 28px; }', '  .tabs { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); width:100%; margin:32px 0 28px; } /* two tabs here: clients and you */'),
         ('<label class="name" for="studioName">Try it with your studio</label>', '<label class="name" for="studioName">Try it with your name</label>'),
         ('placeholder="Your studio\'s name"', 'placeholder="Your business name"'),
         ('<span>Your custom demo has more features, plus the staff and owner&nbsp;side.</span>', '<span>Your custom demo has more features, plus your side of&nbsp;it.</span>'),
@@ -390,8 +401,8 @@ def solo_page():
         ('<b>Your own apps</b><small>App Store and Google Play</small></span><span class="opt-price" data-item="apps">+£1,000</span><input type="checkbox" role="switch" id="optApps" checked aria-label="Your own apps">',
          f'<b>Your own app</b><small>App Store and Google Play</small></span><span class="opt-price" data-item="apps">+{_g(P["apps"])}</span><input type="checkbox" role="switch" id="optApps" checked aria-label="Your own app">'),
         (r're:\n      <label class="opt"><span class="opt-text"><b>Studio website</b>.*?</label>', ''),
-        ('<b>Hosting and email</b><small>Separate from our fees: paid straight to them from your own accounts</small></span><span class="opt-price">about £30<small> a month</small></span>',
-         '<b>Hosting and email</b><small>In your name, paid straight to them. Often free for one person</small></span><span class="opt-price">£0 to £20<small> a month</small></span>'),
+        ('<b>Hosting and email</b><small>Paid to third-party providers from your own accounts, not to us</small></span><span class="opt-price">about £30<small> a month</small></span>',
+         '<b>Hosting and email</b><small>In your name, paid to third-party providers, not to us. Often free for one person</small></span><span class="opt-price">£0 to £20<small> a month</small></span>'),
         ('<p class="opt-foot">Up to 2,000 active clients. Bigger than that? We\'ll quote.</p>', '<p class="opt-foot">Want a website or a new look too? <a href="#brand">See your brand, below</a>.</p>'),
         (r're:<ul class="incl-list">.*?\n    </ul>', f'<ul class="incl-list">{incl}\n    </ul>'),
         ('</div></section>\n\n<section class="save-band"', '</div></section>\n\n' + brand + '<section class="save-band"'),

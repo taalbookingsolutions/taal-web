@@ -28,3 +28,6 @@ Every change to this project is checked against this list before it ships. The f
 - Business name and address: `COMPANY_NAME` and `BUSINESS_ADDRESS` in `wrangler.jsonc`
 - Sales partners see only the studios that came through their own link, and nothing a studio asked to keep from them (`partner_hidden`): `src/partners.js`, explained under Sales partners in `public/privacy.html`. Prospect lists ask the partner to confirm the details are theirs to share.
 - Member exports are checked in the studio's own browser before upload (`public/js/member-check.js`): health columns and anything like card, bank or login details are left out and never sent; the studio can leave out other columns too.
+- Someone's own data, as a download or deleted, from their lead in admin (`person` in `src/clients.js`): leads, journey page, overview, messages and email log; an unsubscribe and a client's contract records are kept.
+- Brand colours on studio pages and overviews are darkened until white text on them, and them as text, pass WCAG AA (`public/js/brand-theme.js`, `shades` in `src/overview.js`).
+- Savings in the tailored overview only show when real, count the care plan and leave card fees out of both sides (`savings` in `src/overview.js`).

@@ -9,7 +9,7 @@
  * GET  /api/admin/overview?email=    what's saved, to fill the form in again
  */
 import { quote, payLine, cleanOrder, gbp, PLANS } from './prices.js';
-import { esc, layout, button, sendEmail } from './mail.js';
+import { esc, frame, button, sendEmail, isUnsubscribed } from './mail.js';
 import { journeyByToken, journeyToken, touchJourney, journeyUrl } from './journey.js';
 
 const origin = (env) => (env.PUBLIC_URL || 'https://taal.solutions').replace(/\/$/, '');
@@ -57,14 +57,16 @@ export async function overviewRoutes(request, env, url) {
       if (!j || !j.tailored || !j.tailored.prepared_at) return json({ error: 'Save the overview first.' }, 400);
       const link = `${origin(env)}/overview/${j.token}`;
       const first = (j.name || '').split(' ')[0] || 'there';
-      const html = layout(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
+      const html = frame(env, `<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">Thanks for your time on the call. Here's an overview made for ${esc(j.studio || 'your studio')}: what we talked about, how your app would work and what it would cost.</p>
 <p style="margin:0 0 24px">${button(link, 'Open your overview')}</p>
 <p style="margin:0 0 16px">You can save it as a PDF from the page. When you're ready, reply to this email and I'll send your agreement to sign online.</p>
 <p style="margin:0 0 6px"><a href="${esc(journeyUrl(env, j.token))}" style="color:#0F5C57;font-weight:600">Your taal page</a> shows where you are and what comes next.</p>
 <p style="margin:24px 0 0">Tim<br><span style="color:#55625F">Founder, taal</span></p>`);
       const text = `Hi ${first},\n\nThanks for your time on the call. Here's an overview made for ${j.studio || 'your studio'}: what we talked about, how your app would work and what it would cost.\n\nYour overview: ${link}\n\nYou can save it as a PDF from the page. When you're ready, reply to this email and I'll send your agreement to sign online.\n\nYour taal page: ${journeyUrl(env, j.token)}\n\nTim\nFounder, taal`;
-      const sent = await sendEmail(env, { to: j.email, replyTo: env.CONTACT_EMAIL, subject: `Your overview: ${j.studio || 'taal'}`, html, text });
+      // A follow-up after a call: it carries the unsubscribe link, and never goes to anyone who unsubscribed.
+      if (await isUnsubscribed(env, j.email)) return json({ error: 'They unsubscribed from follow-ups, so this wasn’t sent. Share the link with them yourself if they ask for it.' }, 409);
+      const sent = await sendEmail(env, { to: j.email, replyTo: env.CONTACT_EMAIL, subject: `Your overview: ${j.studio || 'taal'}`, html, text, marketing: true });
       if (!sent) return json({ error: 'The email could not be sent just now. Try again in a minute.' }, 502);
       await touchJourney(env, { email, tailored: { sent_at: new Date().toISOString() } });
       return json({ ok: true, url: link });
@@ -75,13 +77,14 @@ export async function overviewRoutes(request, env, url) {
   return json({ error: 'Not found' }, 404);
 }
 
-/** A readable colour on their brand colour, and a pale tint of it. */
+/** Their brand colour, darkened if it must be so white text on it is readable (WCAG AA), and a pale tint of it. */
 function shades(hex) {
-  const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#0F5C57';
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const light = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6;
-  const mix = (t) => `#${[r, g, b].map((c) => Math.round(c + (255 - c) * t).toString(16).padStart(2, '0')).join('')}`;
-  return { brand: h, on: light ? '#13201E' : '#FFFFFF', tint: mix(0.9), soft: mix(0.75) };
+  let [r, g, b] = [1, 3, 5].map((i) => parseInt((/^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#0F5C57').slice(i, i + 2), 16));
+  const lum = (x) => x.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (let i = 0; i < 30 && 1.05 / (lum([r, g, b]) + 0.05) < 4.7; i++) [r, g, b] = [r, g, b].map((v) => v * 0.92);
+  const hx = (x) => `#${x.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  const mix = (t) => hx([r, g, b].map((c) => c + (255 - c) * t));
+  return { brand: hx([r, g, b]), on: '#FFFFFF', tint: mix(0.9), soft: mix(0.75) };
 }
 
 const INCLUDED = {
@@ -89,7 +92,7 @@ const INCLUDED = {
     'Waitlists that fill themselves, reminders and cancellation rules for each class', 'Back office: timetable, rooms, team diaries, rota and pay, member notes and messages',
     'Reports on revenue, attendance and members at risk, and Ask, the built-in assistant', 'Your members, memberships and credits moved across, and your team trained'],
   solo: ['Clients book your free times, buy packs and pay by card', 'Your cancellation window, reminders and bookings in your phone’s calendar',
-    'Health forms, private notes, and workouts or treatment notes', 'Messages in the app, gift cards and your own link to share', 'Your clients and what they have left moved across'],
+    'Health forms, private notes and workouts or treatment notes', 'Messages in the app, gift cards and your own link to share', 'Your clients and what they have left moved across'],
 };
 
 /**
@@ -142,14 +145,17 @@ function timingLine(t) {
   return TIMING[t.when] || '';
 }
 /** What switching saves, worked out from what they pay now: only shown when it's a real saving. */
-export function savings(t, q) {
+export function savings(t, q, care = false) {
   const cost = Number(t.cost) || 0;
   const run = RUNNING[q.tier] || 30;
   const monthly = cost - run;
   if (!(cost > 0) || monthly <= 0) return null;
   const payback = Math.ceil(q.total / monthly);
-  const three = monthly * 36 - q.total;
-  return { cost, run, monthly, payback, three, year: cost * 12 };
+  // Over three years, counting the care plan for years two and three if they're taking it. Card fees are left out of
+  // both sides: they pay those either way.
+  const three = monthly * 36 - q.total - (care ? q.care * 24 : 0);
+  if (three <= 0) return null;
+  return { cost, run, monthly, payback, three, year: cost * 12, care: !!care };
 }
 
 function page(j, env) {
@@ -157,7 +163,7 @@ function page(j, env) {
   const q = quote(t.order);
   const solo = q.tier === 'solo';
   const c = shades(j.brand && j.brand.colour);
-  const needs = needLines(t, solo), now = nowLine(t), timing = timingLine(t), save = savings(t, q);
+  const needs = needLines(t, solo), now = nowLine(t), timing = timingLine(t), save = savings(t, q, t.order && t.order.care);
   const headFont = { elegant: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", bold: "'Arial Black', Arial, sans-serif" }[(j.brand && j.brand.font) || ''] || "'Funnel Display', sans-serif";
   const studio = j.studio || 'Your studio';
   const when = t.call_at ? new Date(t.call_at) : new Date(t.prepared_at);
@@ -185,7 +191,7 @@ header i { margin-left:auto; font-style:normal; }
 footer { position:absolute; left:16mm; right:16mm; bottom:9mm; display:flex; justify-content:space-between; font-size:8.5pt; color:#55625F; border-top:1px solid #D3DAD3; padding-top:3mm; }
 h1, h2, h3 { font-family:${headFont}; letter-spacing:-0.02em; margin:0; }
 .cover { margin:10mm -16mm 0; padding:14mm 16mm 12mm; background:${c.brand}; color:${c.on}; }
-.cover small { display:block; font-size:10pt; opacity:.8; margin-bottom:4mm; }
+.cover small { display:block; font-size:10pt; margin-bottom:4mm; }
 .cover h1 { font-size:34pt; line-height:1; font-weight:650; }
 h2 { font-size:19pt; margin:9mm 0 4mm; }
 h3 { font-size:12pt; margin:0 0 2mm; }
@@ -217,7 +223,8 @@ tr.tot td { border-bottom:0; font-family:'Funnel Display', sans-serif; font-size
 @media print { html { background:#fff; } .bar { display:none; } .pg { margin:0; box-shadow:none; page-break-after:always; } }
 @media screen and (max-width:820px) { .pg { width:auto; height:auto; min-height:0; margin:12px; padding:20px 18px 60px; } .two { grid-template-columns:1fr; } .cover { margin:16px -18px 0; padding:22px 18px; } .cover h1 { font-size:30px; } footer { left:18px; right:18px; } }
 </style></head><body>
-<div class="bar"><button type="button" onclick="window.print()">Save as PDF</button><a href="/client/${esc(j.token)}">Your taal page</a></div>
+<nav class="bar" aria-label="This overview"><button type="button" onclick="window.print()">Save as PDF</button><a href="/client/${esc(j.token)}">Your taal page</a></nav>
+<main>
 
 <section class="pg">${head(1)}
   <div class="cover"><small>After our call on ${esc(day)}</small><h1>Your own app,<br>made for ${esc(studio)}</h1></div>
@@ -252,7 +259,8 @@ tr.tot td { border-bottom:0; font-family:'Funnel Display', sans-serif; font-size
   <p style="margin:0 0 4mm">${esc(PLANS[q.plan])}${q.founding ? ', with the showcase studio offer: 30% off setup, in return for a short case study' : ''}.</p>
   <table>${rows}<tr class="tot"><td>${q.months ? 'In total' : 'Paid once'}</td><td>${gbp(q.total)}</td></tr></table>
   <p style="margin:3mm 0 6mm">${esc(payLine(q))}. Prices include VAT and don't change.</p>
-  ${save ? `<div class="save"><div><b>${gbp(save.cost)}</b><span>a month now${now ? `, ${esc(now.split(',')[0])}` : ''}</span></div><div><b>${gbp(save.run)}</b><span>a month with taal, after setup</span></div><div><b>${save.payback} months</b><span>for setup to pay for itself</span></div><div><b>${gbp(Math.max(0, save.three))}</b><span>kept over three years</span></div></div>` : ''}
+  ${save ? `<div class="save"><div><b>${gbp(save.cost)}</b><span>a month now${now ? `, ${esc(now.split(',')[0])}` : ''}</span></div><div><b>${gbp(save.run)}</b><span>a month running costs after setup, paid to the providers</span></div><div><b>${save.payback} months</b><span>for setup to pay for itself</span></div><div><b>${gbp(save.three)}</b><span>kept over three years</span></div></div>
+  <p class="small" style="margin:-4mm 0 6mm">Worked out from what you told us you pay now. Over three years it counts setup${save.care ? ' and the care plan from year two' : ''}. Card fees are left out of both, as you pay them either way.</p>` : ''}
   <div class="two">
     <div class="box"><h3>Running costs</h3><p style="margin:0">${solo ? 'Paid straight to your own providers, never to us: often free for one person, sometimes about £5 to £20 a month.' : 'About £30 a month for hosting and email, paid straight to those providers from accounts in your name.'} Card payments go through Stripe at their standard rates, taken automatically.</p></div>
     <div class="box"><h3>After year one</h3><p style="margin:0">The care plan is optional: ${gbp(q.care)} a month for updates, fixes and help, stopped any year with 30 days' notice. Without it, changes are a one-off fee, quoted first.</p></div>
@@ -260,6 +268,7 @@ tr.tot td { border-bottom:0; font-family:'Funnel Display', sans-serif; font-size
   <div class="next"><h3>Next step</h3><p style="margin:0">Reply to the email this came with, and we'll send your agreement to sign online. Your app is ready to try within about four weeks of your details.</p></div>
   ${foot}
 </section>
+</main>
 </body></html>`;
 }
 

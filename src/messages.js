@@ -9,7 +9,7 @@
  * POST /api/admin/thread             { email, text, link }  write to them
  */
 import { journeyToken } from './journey.js';
-import { layout, button, esc, sendEmail } from './mail.js';
+import { frame, button, esc, sendEmail } from './mail.js';
 
 const YEAR = 365 * 86400;
 const norm = (e) => String(e || '').trim().toLowerCase();
@@ -67,12 +67,16 @@ export async function threadRoutes(request, env, url) {
   const page = /^https:\/\/[^\s]+\/client\/[a-f0-9]{32}$/.test(String(b.page || '')) ? String(b.page) : jt ? `${site}/client/${jt}` : '';
   const messages = await addMessage(env, email, 'taal', text);
   const first = String(b.name || '').split(' ')[0] || 'there';
-  const html = layout(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
+  const html = frame(env, `<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <div style="margin:0 0 20px;padding:14px 16px;border-left:3px solid #0F5C57;background:#F7F8F4;white-space:pre-wrap">${esc(text)}</div>
 ${page ? `<p style="margin:0 0 20px">${button(page, 'Reply on your taal page')}</p>` : ''}
 <p style="margin:0;color:#55625F;font-size:14px">Or just reply to this email.</p>
 <p style="margin:20px 0 0">Tim<br><span style="color:#55625F">Founder, taal</span></p>`);
-  await sendEmail(env, { to: email, replyTo: env.CONTACT_EMAIL, subject: 'A message from taal', html, text: `Hi ${first},\n\n${text}\n\n${page ? `Reply on your taal page: ${page}\n` : ''}Or just reply to this email.\n\nTim\nFounder, taal` });
+  // To someone who isn't a client yet, a message you start is a follow-up: it carries the unsubscribe link. A reply to
+  // something they wrote, or anything to a client, always goes.
+  const replying = messages.length > 1 && messages[messages.length - 2].from === 'them';
+  const client = b.client === true || !!(env.CLIENTS && jt && (await env.CLIENTS.get(`token:${jt}`)));
+  await sendEmail(env, { to: email, replyTo: env.CONTACT_EMAIL, subject: 'A message from taal', html, marketing: !replying && !client, text: `Hi ${first},\n\n${text}\n\n${page ? `Reply on your taal page: ${page}\n` : ''}Or just reply to this email.\n\nTim\nFounder, taal` });
   return json({ ok: true, messages, emails: await emailsFor(env, email) });
 }
 

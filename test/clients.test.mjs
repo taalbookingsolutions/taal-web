@@ -413,7 +413,7 @@ test('the tailored overview is written from ticks, in the colours of their demo,
   const res = await adminPost('overview', { email: 'sam@lift.test', system: 'Glofox', cost: 320, when: 'contract', month: '2027-03', picks: ['app', 'dd', 'team', 'nonsense'], order: { apps: true, plan: '12' } });
   assert.equal(res.status, 200);
   const page = await (await call(new URL((await res.json()).url).pathname)).text();
-  assert.match(page, /#C2410C/);
+  assert.match(page, /\.cover \{[^}]*background:#c2410c/i);
   assert.match(page, /Glofox, about £320 a month/);
   assert.match(page, /When your current contract ends, in March 2027/);
   assert.match(page, /Memberships by Direct Debit/);
@@ -421,4 +421,21 @@ test('the tailored overview is written from ticks, in the colours of their demo,
   assert.match(page, /for setup to pay for itself/);
   assert.deepEqual(orderFromPicks('Booking system and your own apps, over 24 months, with the care plan', 'trainer'), { tier: 'solo', apps: true, site: false, plan: '24', founding: false, care: true });
   assert.equal(savings({ cost: 25 }, quote({ apps: true })), null);
+});
+
+test('someone can have a copy of everything held about them, or have it deleted', async () => {
+  const H = { authorization: 'Bearer ' + env.ADMIN_KEY };
+  await env.ENQUIRIES.put('lead:x1', JSON.stringify({ name: 'Ana' }), { metadata: { type: 'demo', email: 'ana@flow.test', studio: 'Flow' } });
+  await env.ENQUIRIES.put('msg:ana@flow.test', JSON.stringify([{ at: '2026-12-01T00:00:00Z', from: 'them', text: 'Hi' }]));
+  await env.ENQUIRIES.put('unsub:ana@flow.test', '2026-12-01');
+  const out = await (await call('/api/admin/clients/person?email=ana@flow.test', { headers: H })).json();
+  assert.equal(out.leads.length, 1);
+  assert.equal(out.messages[0].text, 'Hi');
+  assert.equal(out.unsubscribed, true);
+  const del = await (await call('/api/admin/clients/person?email=ana@flow.test', { method: 'DELETE', headers: H })).json();
+  assert.equal(del.deleted, 1);
+  assert.equal(await env.ENQUIRIES.get('lead:x1'), null);
+  assert.equal(await env.ENQUIRIES.get('msg:ana@flow.test'), null);
+  assert.ok(await env.ENQUIRIES.get('unsub:ana@flow.test'));
+  assert.equal((await call('/api/admin/clients/person?email=ana@flow.test')).status, 401);
 });

@@ -130,7 +130,7 @@ function stageOf(r) {
   return { key: 'demo', label: 'Made a demo' };
 }
 
-/** What a studio pays, when, and the partner's share of each payment. */
+/** What a studio pays and when, and the partner's share of each payment. */
 export function clientPart(c, rate) {
   const q = quote(c.order || {});
   const inv = (ref) => (c.invoices || []).find((i) => i.ref === ref);

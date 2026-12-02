@@ -19,12 +19,11 @@
     const white = [255, 255, 255];
     let c = rgb(b.colour);
     // Dark enough to carry white text and to be read as text on white.
-    for (let i = 0; i < 20 && contrast(c, white) < 4.6; i++) c = mix(c, [0, 0, 0], 0.08);
-    const brand = rgb(b.colour);
-    const lightBrand = contrast(brand, white) < 3;
+    for (let i = 0; i < 30 && contrast(c, white) < 5.6; i++) c = mix(c, [0, 0, 0], 0.08);
     return {
+      // The band carries white text, so it is the readable shade too, never a lighter one.
       ink: hex(c), deep: hex(mix(c, [0, 0, 0], 0.25)), tint: hex(mix(c, white, 0.88)),
-      band: hex(lightBrand ? c : brand), on: '#FFFFFF',
+      band: hex(c), on: '#FFFFFF',
       accent: /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : hex(mix(c, white, 0.6)),
       head: FONTS[b.font] || '', weight: b.font === 'bold' ? 800 : b.font === 'elegant' ? 600 : 650,
     };

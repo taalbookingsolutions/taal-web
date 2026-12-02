@@ -92,7 +92,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
 .cband .mark.img { background:transparent; }
 .cband .mark img { width:100%; height:100%; object-fit:contain; }
 .cband b { font-family:var(--head), 'Funnel Display', sans-serif; font-weight:var(--headw, 650); font-size:24px; letter-spacing:-0.01em; }
-.cband small { display:block; opacity:.85; font-size:13.5px; }
+.cband small { display:block; font-size:13.5px; }
 .cband .cbtn { margin-left:auto; background:#fff; color:var(--green); border-radius:999px; padding:9px 16px; font-weight:600; text-decoration:none; white-space:nowrap; }
 .branded h2, .branded h3 { font-family:var(--head), 'Funnel Display', sans-serif; font-weight:var(--headw, 650); }
 .branded .tag { background:var(--tint); color:var(--green); font-family:'Funnel Sans', sans-serif; font-weight:600; }
@@ -110,6 +110,7 @@ details.ord .grid input { margin-top:0; }
 .feed .tag { justify-self:start; }
 .needs { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px 14px; }
 .needs label[hidden] { display:none; }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -214,12 +215,21 @@ details.ord .grid input { margin-top:0; }
     // The agreement starts from the overview's order when there is one, so the price they saw is the price they sign.
     $('lOffer').onclick = async () => { let ord = null; try { const r = await req('overview?email=' + encodeURIComponent(x.email || '')); ord = r.tailored && r.tailored.prepared_at ? r.tailored.order : null; } catch (e) { ord = null; } showNew({ ...x, order: ord }); };
     $('lTail').onclick = () => tailored(row, x);
+    // Their rights: a copy of everything held about them, or all of it deleted.
+    row.querySelector('.cols > div').insertAdjacentHTML('beforeend', `<div class="actions" style="margin-top:10px"><button class="ghost sm" id="lExport">Download their data</button><button class="ghost sm" id="lErase">Delete their data</button></div>`);
+    $('lExport').onclick = async () => {
+      try { const r = await fetch('/api/admin/clients/person?email=' + encodeURIComponent(x.email || ''), { headers: { authorization: 'Bearer ' + key } }); if (!r.ok) throw new Error((await r.json()).error || 'Failed'); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'taal-data-' + (x.email || 'lead') + '.json'; a.click(); } catch (e) { $('lMsg').textContent = e.message; }
+    };
+    $('lErase').onclick = async () => {
+      if (!confirm('Delete everything held about ' + x.email + '? Their leads, page, overview, messages and email log go for good. This can\'t be undone.')) return;
+      try { const r = await req('clients/person?email=' + encodeURIComponent(x.email || ''), { method: 'DELETE' }); alert('Deleted.' + (r.kept ? ' ' + r.kept : '')); showLeads(); } catch (e) { $('lMsg').textContent = e.message; }
+    };
     const tp = document.createElement('div'); tp.className = 'panel'; tp.style.marginTop = '14px';
     row.querySelector('td').append(tp);
     threadPanel(tp, { email: x.email, name: x.name });
   }
 
-  /** Calls from the leads the website keeps: booked, held, cancelled, and what came of them. */
+  /** Calls from the leads the website keeps: booked, held and cancelled, and what came of them. */
   function callStats(all, cls) {
     const now = Date.now(), since = now - 90 * 864e5;
     const calls = all.filter(x => x.type === 'call' && x.booked && x.call_at);
@@ -315,10 +325,10 @@ details.ord .grid input { margin-top:0; }
   /* ---------- Messages with them, and every email they've been sent ---------- */
   async function threadPanel(el, who) {
     if (!el || !who.email) return;
-    el.innerHTML = '<h3 style="margin-top:0">Messages and emails</h3><p class="mute">Loading…</p>';
+    el.innerHTML = '<h2 style="margin:0 0 8px;font-size:17px">Messages and emails</h2><p class="mute">Loading…</p>';
     const draw = (d) => {
       const items = [...d.messages.map(m => ({ ...m, k: 'm' })), ...d.emails.map(e => ({ ...e, k: 'e' }))].sort((a, b) => a.at.localeCompare(b.at));
-      el.innerHTML = `<h3 style="margin-top:0">Messages and emails</h3>
+      el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Messages and emails</h2>
         <div class="thread">${items.length ? items.map(i => i.k === 'm'
           ? `<div class="m ${i.from === 'taal' ? 'taal' : ''}"><small>${i.from === 'taal' ? 'You' : esc(who.name || 'Them')}, ${esc(when(i.at))}</small>${esc(i.text)}</div>`
           : `<div class="e">Email sent ${esc(when(i.at))}: ${esc(i.subject)}</div>`).join('') : '<p class="mute">Nothing yet.</p>'}</div>
@@ -328,7 +338,7 @@ details.ord .grid input { margin-top:0; }
       el.querySelector('.tsend').onclick = async () => {
         const text = el.querySelector('.tw').value.trim();
         if (!text) return;
-        try { draw(await post('thread', { email: who.email, name: who.name, page: who.page, text })); } catch (e) { el.querySelector('.tm').textContent = e.message; }
+        try { draw(await post('thread', { email: who.email, name: who.name, page: who.page, client: !!who.client, text })); } catch (e) { el.querySelector('.tm').textContent = e.message; }
       };
     };
     try { draw(await req('thread?email=' + encodeURIComponent(who.email))); } catch (e) { el.innerHTML = `<p class="msg">${esc(e.message)}</p>`; }
@@ -357,7 +367,7 @@ details.ord .grid input { margin-top:0; }
     const br = r.brand || {};
     const swatch = br.colour ? `<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${esc(br.colour)};vertical-align:-2px"></span> ${esc(br.colour)}${br.font ? `, ${esc(br.font)} type` : ''}` : 'taal green (they haven’t built a demo)';
     const sys = saved ? saved.system || '' : '';
-    box.innerHTML = `<h3 style="margin-top:0">Tailored overview for ${esc(r.studio || x.studio)}</h3>
+    box.innerHTML = `<h2 style="margin-top:0;font-size:17px">Tailored overview for ${esc(r.studio || x.studio)}</h2>
       <p class="mute" style="margin-top:-4px">Tick what came up on the call; the overview writes itself from the ticks, in their colours from their demo: ${swatch}.${saved && saved.sent_at ? ` Sent ${esc(date(saved.sent_at))}.` : ''}</p>
       <div class="grid">
         <label class="f">What they use now<select id="tSys"><option value="">Not covered</option>${rub.systems.map(v => `<option ${sys === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="Other" ${sys === 'Other' ? 'selected' : ''}>Something else</option></select></label>
@@ -375,7 +385,7 @@ details.ord .grid input { margin-top:0; }
         <label class="c" id="tSiteBox" ${solo ? 'hidden' : ''}><input type="checkbox" id="tSite" ${o.site ? 'checked' : ''}> Website</label>
         <label class="c"><input type="checkbox" id="tCare" ${o.care ? 'checked' : ''}> Care plan</label>
         <label class="c"><input type="checkbox" id="tFound" ${o.founding ? 'checked' : ''}> Showcase offer</label>
-        <select id="tPlan"><option value="once" ${o.plan === 'once' ? 'selected' : ''}>Pay once</option><option value="12" ${o.plan === '12' ? 'selected' : ''}>Over 12 months</option><option value="24" ${o.plan === '24' ? 'selected' : ''}>Over 24 months</option></select>
+        <select id="tPlan" aria-label="How they pay"><option value="once" ${o.plan === 'once' ? 'selected' : ''}>Pay once</option><option value="12" ${o.plan === '12' ? 'selected' : ''}>Over 12 months</option><option value="24" ${o.plan === '24' ? 'selected' : ''}>Over 24 months</option></select>
       </div>
       <label class="f" style="margin-top:12px">A line from you <span class="mute">(optional, on the first page)</span><textarea id="tNote" style="min-height:60px">${esc(saved ? saved.note : '')}</textarea></label>
       <div class="actions" style="margin-top:12px"><button id="tSave">Save and preview</button><button class="green" id="tSend">Send it to them</button>${link && saved ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="align-self:center">Open the last saved one</a>` : ''}</div>
@@ -479,7 +489,7 @@ details.ord .grid input { margin-top:0; }
     const icon = { demo: 'Demo', call: 'Call', client: 'Client', request: 'Change', partner: 'Partner' };
     const groups = {};
     events.forEach(e => { const d = new Date(e.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); (groups[d] = groups[d] || []).push(e); });
-    $('view').innerHTML = events.length ? Object.entries(groups).map(([d, list]) => `<div class="panel"><h3 style="margin-top:0">${esc(d)}</h3><div class="feed">${list.map(e => `<div class="${e.id || e.code ? 'go' : ''}" ${e.id ? `data-client="${esc(e.id)}"` : e.code ? `data-partner="${esc(e.code)}"` : ''}>
+    $('view').innerHTML = events.length ? Object.entries(groups).map(([d, list]) => `<div class="panel"><h2 style="margin:0 0 8px;font-size:17px">${esc(d)}</h2><div class="feed">${list.map(e => `<div class="${e.id || e.code ? 'go' : ''}" ${e.id ? `data-client="${esc(e.id)}"` : e.code ? `data-partner="${esc(e.code)}"` : ''}>
       <span class="mute">${esc(new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}</span><span class="tag ${e.kind === 'request' ? 'you' : e.kind === 'demo' || e.kind === 'call' ? 'wait' : ''}">${icon[e.kind] || ''}</span>
       <span><b>${esc(e.who || '')}</b>${e.example ? ' <span class="mute">(example)</span>' : ''} ${esc(e.what)}${e.ref ? ` <span class="ref">${esc(e.ref)}</span>` : ''}</span></div>`).join('')}</div></div>`).join('')
       : '<div class="panel"><p class="mute" style="margin:0">Nothing yet. Demos, calls and every step your clients take show here.</p></div>';
@@ -601,7 +611,7 @@ details.ord .grid input { margin-top:0; }
     return `<div class="panel"><div class="calls-head"><h3 style="margin:0">Contract and payments</h3><span class="mute">${c.stripe ? (c.example ? 'Example: Stripe is never used' : 'Stripe connected: invoices and Direct Debits go automatically') : 'Stripe not connected: send invoices by hand'}</span></div>
       <p style="margin:8px 0 12px">${esc(c.pay_line)}${q0(c)}</p>
       <div class="stats" style="margin:0 0 12px"><div><b>${gbp(sc.total)}</b><span>In total</span></div><div><b>${gbp(sc.paid)}</b><span>Paid so far</span></div><div><b>${gbp(sc.left)}</b><span>Still to pay</span></div></div>
-      ${sc.rows.length ? `<table class="sched"><thead><tr><th>When</th><th>What</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${schedRows(sc)}</tbody></table>` : ''}
+      ${sc.rows.length ? `<table class="sched"><thead><tr><th>When</th><th>What</th><th>Amount</th><th>Status</th><th><span class="vh">Record</span></th></tr></thead><tbody>${schedRows(sc)}</tbody></table>` : ''}
       ${!c.go_live && !c.live_at && c.signed ? '<p class="mute" style="margin:8px 0 0">Set a go-live date under Order to date the later payments.</p>' : ''}
       ${inv ? `<details style="margin-top:12px"><summary class="mute">Invoices and payment links (${(c.invoices || []).length})</summary><table style="margin-top:8px">${inv}</table></details>` : ''}
       ${editor}</div>`;
@@ -686,7 +696,7 @@ details.ord .grid input { margin-top:0; }
           ${c.party ? `<dt>Legal name</dt><dd>${esc(c.party.legal_name)}${c.party.company_number ? ` (${esc(c.party.company_number)})` : ''}</dd><dt>Address</dt><dd>${esc(c.party.address)}</dd>` : ''}
           <dt>Signed</dt><dd>${c.signed ? `${esc(c.signed.name)}, ${when(c.signed.at)}` : 'Not yet'}${c.countersigned ? `<br>Countersigned ${when(c.countersigned.at)}` : ''} ${c.signed ? `<a href="${esc(c.agreement_url)}" target="_blank" rel="noopener">Agreement</a>` : ''}</dd>
           <dt>Partner</dt><dd>${esc(c.ref || '')}</dd>
-          <dt>Go-live date</dt><dd><input type="date" id="goLive" value="${esc(c.go_live || '')}" style="padding:4px 8px"></dd>
+          <dt>Go-live date</dt><dd><input type="date" id="goLive" aria-label="Go-live date" value="${esc(c.go_live || '')}" style="padding:4px 8px"></dd>
         </dl></div>
         <div class="panel"><h3 style="margin-top:0">Move their members</h3>
           <p class="mute" style="margin:0 0 8px">${files.some(f => f.section === 'members') ? `Their export: ${esc(files.filter(f => f.section === 'members').at(-1).name)}.` : 'No member export uploaded yet.'} The import opens in their own back office with it loaded, the columns and plans matched and the preview run. Check it, then press Import. Paid-up members then confirm in the app to carry on.</p>
@@ -713,13 +723,13 @@ details.ord .grid input { margin-top:0; }
         <div class="panel"><h3 style="margin-top:0">Use a different demo</h3><p class="mute" style="margin:0 0 8px">If you've changed one by hand, paste its address ending to review that one.</p><div class="actions"><input id="slug" placeholder="flow-yoga-k3x9p"><button class="ghost" id="aSlug">Use it</button></div></div>
         ${(c.requests || []).length ? `<div class="panel"><h3 style="margin-top:0">Change requests</h3>${c.requests.slice().reverse().map(r => `<p style="margin:0 0 10px;white-space:pre-wrap"><span class="mute">${when(r.at)}</span><br>${esc(r.text)}</p>`).join('')}</div>` : ''}
         <div class="panel" id="thr"></div>
-        <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
-        <div class="panel"><h3 style="margin-top:0">History</h3><div class="log">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
+        <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes" aria-label="Your notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
+        <div class="panel"><h3 style="margin-top:0">History</h3><div class="log" tabindex="0" aria-label="History">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
       </div></div>`;
       brandView(c);
       wirePlan(c, id, act, render);
       const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-      threadPanel($('thr'), { email: c.email, name: c.name, page: c.portal_url });
+      threadPanel($('thr'), { email: c.email, name: c.name, page: c.portal_url, client: true });
       on('back', e => { e.preventDefault(); showClients(); });
       on('copy', () => navigator.clipboard.writeText(c.portal_url).then(() => { $('cMsg').textContent = 'Portal link copied.'; }));
       on('aResend', () => act({ do: 'resend' }, 'Agreement emailed again.'));

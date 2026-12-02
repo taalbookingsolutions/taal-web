@@ -68,8 +68,8 @@ header.top { display:flex; justify-content:space-between; align-items:center; ga
 @media (max-width:480px) { body.branded header.top .help { font-size:12.5px; } }
 body.branded h1, body.branded h2, body.branded h3, body.branded .brandlogo { font-family:var(--head, 'Funnel Display'), sans-serif; font-weight:var(--headw, 650); }
 body.branded .hello { background:var(--band); color:#fff; border-radius:24px; padding:34px 30px 20px; margin-top:4px; }
-body.branded .hello .next { color:rgba(255,255,255,.9); }
-body.branded .hello .track li { color:rgba(255,255,255,.78); }
+body.branded .hello .next, body.branded .hello .next b, body.branded .hello a { color:#fff; }
+body.branded .hello .track li { color:#fff; }
 body.branded .hello .track li::before { background:rgba(255,255,255,.28); }
 body.branded .hello .track li.done::before { background:var(--accent); }
 body.branded .hello .track li.now::before { background:linear-gradient(90deg, var(--accent) 50%, rgba(255,255,255,.28) 50%); }
@@ -688,7 +688,7 @@ ${c.studio}`;
     return `<section class="card" id="review"><h2>Review your app${c.approved ? ' <span class="chip">Approved</span>' : ''}</h2>
       <p class="lede">${c.approved ? `You approved it on ${esc(date(c.approved.at))}. We're getting it ready to go live.` : 'Try it as a member, then switch to staff and owner with the bar at the top. It has sample members and bookings so everything works.'}</p>
       <p style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px"><a class="btn" href="${esc(c.demo.member_url)}" target="_blank" rel="noopener">Open your app</a><a class="btn ghost" href="${esc(c.demo.admin_url)}" target="_blank" rel="noopener">Open the back office</a></p>
-      ${c.approved ? '' : `<label class="f"><span>Anything to change?</span><textarea id="reqText" placeholder="Be as specific as you like: what, where, and how it should be."></textarea><small>Your first round of changes is included.</small></label>
+      ${c.approved ? '' : `<label class="f"><span>Anything to change?</span><textarea id="reqText" placeholder="Be as specific as you like: what, where and how it should be."></textarea><small>Your first round of changes is included.</small></label>
       <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="sendReq">Send changes</button><button class="btn" type="button" id="approve">Approve it</button></p><p class="msg" id="revMsg" role="status"></p>`}
       ${reqs ? `<h3 style="font-size:17px;margin:22px 0 10px">What you've asked for</h3>${reqs}` : ''}</section>`;
   }
@@ -850,7 +850,7 @@ ${c.studio}`;
       const kept = a.cols.filter(c => c.keep).length;
       const why = c => c.secret ? 'Left out: looks like card, bank or login details, which never move' : c.health ? 'Left out: health details. Members tell you these themselves in the new app' : c.empty ? 'Empty' : c.label ? `Read as ${c.label.toLowerCase()}` : 'Kept as it is';
       box.innerHTML = `<div class="mcheck">
-        <p><b>Checked on your device. Nothing has been sent yet.</b></p>
+        <p><b>Checked on your device. Nothing has been sent yet.</b> When you send it, it's used only to move your members, as your agreement with us sets out.</p>
         <p>${a.members} member${a.members === 1 ? '' : 's'}, ${a.withEmail} with their own email address. ${kept} of ${a.cols.length} columns will be sent.</p>
         ${a.warnings.map(w => `<p class="warn">${esc(w)}</p>`).join('')}
         <table class="mcols"><thead><tr><th scope="col">Send</th><th scope="col">Column</th><th scope="col">What it is</th><th scope="col" class="hide-sm">Example</th></tr></thead><tbody>

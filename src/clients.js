@@ -66,6 +66,7 @@ export async function clients(request, env, url) {
       if (path === '/api/admin/clients' && request.method === 'POST') return await offer(request, env);
       if (path === '/api/admin/clients/example' && request.method === 'POST') return await makeExample(env);
       if (path === '/api/admin/clients/activity' && request.method === 'GET') return json({ events: await activity(env) });
+      if (path === '/api/admin/clients/person') return await person(request, env, url);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/files\/([a-z0-9]+)$/))) return await fileOut(env, m[1], m[2], true);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)\/import-link$/)) && request.method === 'POST') return await importLink(env, m[1]);
       if ((m = path.match(/^\/api\/admin\/clients\/([a-z0-9]+)$/))) {
@@ -1188,7 +1189,7 @@ ${p('Anything not working as it should, or a small change you need: just reply t
   return { html, text: `Hi ${firstName(c)}, congratulations: ${c.studio} is live. Your 12 months of updates and support start today.\n\n${money.join('\n')}\n\nAnything not working, or a small change you need: just reply.\n\n${portalUrl(env, c)}\n\nTim\nFounder, taal` };
 }
 
-/** What's happened lately, newest first: demos, calls, and every step a client or you took, with partner lists. */
+/** What's happened lately, newest first: demos and calls, every step a client or you took, with partner lists. */
 async function activity(env, limit = 80) {
   const ev = [];
   if (env.ENQUIRIES) for (const k of await listAll(env.ENQUIRIES, 'lead:')) {
@@ -1208,6 +1209,36 @@ async function activity(env, limit = 80) {
     if (m.at) ev.push({ at: m.at, who: k.name.split(':')[1], what: `Sent a list of ${m.n || 'some'} studios to approach${m.status === 'waiting' ? ', waiting for you' : ''}`, kind: 'partner', code: k.name.split(':')[1] });
   }
   return ev.filter((e) => e.at).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, limit);
+}
+
+/**
+ * Someone's right of access and right to erasure: everything held about one email address as a download, or deleted.
+ * Their leads, their journey page, their overview, messages and the log of emails sent. An unsubscribe is kept, so it
+ * goes on being honoured. A client's agreement and payment records stay: they're kept for six years by law.
+ */
+async function person(request, env, url) {
+  const email = String(url.searchParams.get('email') || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fail(400, 'Give their email address.');
+  const leads = [];
+  if (env.ENQUIRIES) for (const k of await listAll(env.ENQUIRIES, 'lead:')) if ((k.metadata?.email || '').toLowerCase() === email) leads.push(k);
+  const jt = await journeyToken(env, email);
+  const journey = jt ? await journeyByToken(env, jt) : null;
+  const clientsHeld = [];
+  for (const k of await listAll(env.CLIENTS, 'client:')) if ((k.metadata?.email || '').toLowerCase() === email) clientsHeld.push(k.name.slice(7));
+  if (request.method === 'GET') {
+    const out = { email, exported_at: new Date().toISOString(), leads: [], journey, messages: await messagesFor(env, email), emails_sent: JSON.parse((await env.ENQUIRIES.get(`elog:${email}`)) || '[]'), unsubscribed: !!(await env.ENQUIRIES.get(`unsub:${email}`)), clients: [] };
+    for (const k of leads) out.leads.push({ id: k.name.slice(5), ...(k.metadata || {}), record: JSON.parse((await env.ENQUIRIES.get(k.name)) || 'null') });
+    for (const id of clientsHeld) { const c = await load(env, id); if (c) out.clients.push(view(c, env)); }
+    return new Response(JSON.stringify(out, null, 2), { headers: { 'content-type': 'application/json', 'content-disposition': `attachment; filename="taal-data-${email.replace(/[^a-z0-9.@-]/g, '')}.json"`, 'cache-control': 'no-store' } });
+  }
+  if (request.method === 'DELETE') {
+    for (const k of leads) await env.ENQUIRIES.delete(k.name);
+    if (jt && !clientsHeld.length) { await env.ENQUIRIES.delete(`jy:${jt}`); await env.ENQUIRIES.delete(`jye:${email}`); }
+    await env.ENQUIRIES.delete(`msg:${email}`);
+    await env.ENQUIRIES.delete(`elog:${email}`);
+    return json({ ok: true, deleted: leads.length, kept: clientsHeld.length ? 'Their agreement and payment records stay, as the law requires. Everything else is gone.' : '' });
+  }
+  fail(405, 'Method not allowed');
 }
 
 /* ---------- An example client, to see the portal from both sides ---------- */

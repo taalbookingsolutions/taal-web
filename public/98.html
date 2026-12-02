@@ -149,6 +149,16 @@ body.dragging iframe{pointer-events:none}
 .ln.run span{width:auto}
 .calc .pay{display:flex;flex-wrap:wrap;gap:4px 14px}
 .calc .pay label{margin:0}
+.calc > *{flex:none !important}
+.calc .ln{min-height:30px;margin:2px 0}
+.calc .lcd small,.calc .lcd b,.calc .lcd span{max-width:56%}
+.calc .lcd b{font-size:clamp(34px,10vw,44px)}
+.calc .yr{width:38%}
+.ln select{-webkit-appearance:none;appearance:none;border-radius:0;padding-right:22px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='22'%3E%3Crect width='16' height='22' fill='%23C0C0C0'/%3E%3Cpath d='M0 0h15v1H1v20H0z' fill='%23fff'/%3E%3Cpath d='M15 0h1v22H0v-1h15z' fill='%23000'/%3E%3Cpath d='M4 9h8l-4 4z' fill='%23000'/%3E%3C/svg%3E") right 2px center/16px 18px no-repeat}
+.ln input[type=number]{border-radius:0;-webkit-appearance:none;appearance:none}
+.calc input[type=radio]{-webkit-appearance:none;appearance:none;width:13px;height:13px;margin:0 4px 0 0;border-radius:50%;vertical-align:-2px;background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000,inset -2px -2px #DFDFDF}
+.calc input[type=radio]:checked{background:radial-gradient(circle,#000 2px,#fff 2.5px)}
+.calc input[type=radio]:focus-visible{outline:1px dotted #000;outline-offset:2px}
 .calc .fine{color:#2A2A2A;line-height:1.45;font-size:11px}
 .fold button.it{color:#000}
 .fold button.it:focus span,.fold button.it:active span{background:var(--deep);color:#fff}
@@ -347,7 +357,7 @@ var MAX8 = '<svg class="px" viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8
 /* The read me, as data: laid out in columns on a computer, and as label then text on a phone. */
 var RM = [
   ['h','taal 98: read me'],
-  ['p','Best on a laptop or desktop. Double-click anything to open it. Drag the icons about, and right-click the desktop for another wallpaper or the screen saver.'],
+  ['p','Best on a laptop or desktop. Double-click (or double-tap) anything to open it. Drag the icons about, drop one on the Recycle Bin and empty it to clear it away, and right-click the desktop for another wallpaper or the screen saver. Log off and Shut down are in the Start menu.'],
   ['s','On the desktop'],
   ['r','Studio website','taal.solutions, for gyms, studios and clubs.'],
   ['r','PT website','taal.solutions/solo, for personal trainers and therapists.'],
@@ -418,7 +428,7 @@ var APPS = {
   logoff:{t:'Log Off taal 98', i:'key', k:'logoff', w:360, h:170},
   shut:  {t:'Shut Down taal 98', i:'shut', k:'dialog', w:360, h:220}
 };
-var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['pt','PT demo'],['ther','Therapist demo'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt'],['logoff','Log off'],['shut','Shut down'],['bin','Recycle Bin']];
+var DESK = [['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['pt','PT demo'],['ther','Therapist demo'],['prop','Sales partner proposal.pdf'],['readme','Read me.txt'],['bin','Recycle Bin']];
 /* What a sale pays: the price in full, paid once or over 12 or 24 months. A partner earns 20% of it. */
 var EARN = {
   studio: [['Booking system', [1900, 2200, 2460]], ['With their own apps', [2900, 3420, 3760]], ['Apps and a website', [3700, 4400, 4800]]],
@@ -462,7 +472,7 @@ function layout(reset){
     var p = (!small() && store.pos[d[0]]) || null;
     if (!p){
       p = cellPos(i);
-      // The bin sits bottom right, as it should; shut down and log off stay together in the first column.
+      // The bin sits bottom right, as it should.
       if (d[0] === 'bin' && !small()) p = [desk.clientWidth - CW - 4, desk.clientHeight - CH - 4];
     }
     p = [Math.min(p[0], desk.clientWidth - CW), Math.min(p[1], desk.clientHeight - CH)];
@@ -501,7 +511,8 @@ function dragIcon(b){
       return;
     }
     var now = Date.now();
-    if (now - lastTap < 450 || small()){ open(b.dataset.id); lastTap = 0; } else lastTap = now;
+    // Like Windows: one click selects, a double-click (or double-tap) opens.
+    if (now - lastTap < 450){ open(b.dataset.id); lastTap = 0; } else lastTap = now;
   });
   b.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); open(b.dataset.id); } });
 }
@@ -514,7 +525,8 @@ function binIt(id){
   store.binEmpty = false; save(); icons[id].hidden = true; select(null); setBin(); if (wins.bin) refillBin();
 }
 function restore(id){ store.binned = store.binned.filter(function(x){ return x !== id; }); save(); icons[id].hidden = false; layout(false); setBin(); if (wins.bin) refillBin(); }
-store.binned.forEach(function(id){ if (icons[id]) icons[id].hidden = true; });
+store.gone = store.gone || [];
+store.binned.concat(store.gone).forEach(function(id){ if (icons[id]) icons[id].hidden = true; });
 
 /* ── windows ── */
 var wins = {}, zTop = 10, cascade = 0;
@@ -635,7 +647,7 @@ function wireRestore(w){
   });
   Array.prototype.forEach.call(w.querySelectorAll('[data-restore]'), function(b){
     var last = 0;
-    b.addEventListener('click', function(e){ var now = Date.now(); if (e.detail === 0 || now - last < 450 || small()){ restore(b.dataset.restore); last = 0; } else last = now; });
+    b.addEventListener('click', function(e){ var now = Date.now(); if (e.detail === 0 || now - last < 450){ restore(b.dataset.restore); last = 0; } else last = now; });
   });
 }
 function wire(id, w){
@@ -673,9 +685,10 @@ function wire(id, w){
   wireRestore(w);
   var em = w.querySelector('[data-empty]');
   if (em) em.onclick = function(){
-    var list = w.querySelector('[data-binlist]'), its = list.querySelectorAll('.it:not([data-restore])');
+    var list = w.querySelector('[data-binlist]'), its = list.querySelectorAll('.it');
     Array.prototype.forEach.call(its, function(x, n){ setTimeout(function(){ x.classList.add('gone'); }, n * 90); });
-    setTimeout(function(){ store.binEmpty = true; save(); refillBin(); setBin(); }, its.length * 90 + 520);
+    // What you dragged in is deleted for good: it leaves the desktop (the Start menu still has it).
+    setTimeout(function(){ store.binEmpty = true; store.gone = store.gone.concat(store.binned.filter(function(id){ return store.gone.indexOf(id) < 0; })); store.binned = []; save(); refillBin(); setBin(); }, its.length * 90 + 520);
   };
   var ea = w.querySelector('[data-earn]');
   if (ea) ea.onclick = function(){ open('earn'); };

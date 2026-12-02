@@ -905,6 +905,10 @@ dialog.callbox::backdrop { background:rgb(19 32 30 / .55); }
 .callbox .cb-lede { color:var(--mute); font-size:15px; margin-top:-4px; }
 .callbox .cb-pick { background:var(--tint, #E3E9E3); border-radius:14px; padding:12px 14px; font-size:14px; color:var(--ink); }
 .callbox .cb-pick b { display:block; font-size:12px; font-weight:600; color:var(--green); margin-bottom:2px; }
+.callbox .cb-edit { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.callbox .cb-edit button { font:inherit; font-size:12.5px; font-weight:600; padding:5px 10px; border-radius:999px; border:1.5px solid var(--rule); background:#fff; color:var(--ink); cursor:pointer; }
+.callbox .cb-edit button[aria-pressed="true"] { background:var(--green); border-color:var(--green); color:var(--paper); }
+.callbox .cb-edit .cb-gap { flex-basis:100%; height:0; }
 .callbox .cb-cal { min-height:420px; margin:0 -10px; position:relative; }
 .callbox .cb-wait { position:absolute; inset:0; display:grid; place-items:center; color:var(--mute); font-size:14px; }
 .callbox .cb-ask { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:14px; padding:24px; text-align:center; color:var(--mute); font-size:14px; line-height:1.55; }
@@ -929,16 +933,16 @@ dialog.callbox { width:min(820px, calc(100% - 28px)); }
 .callbox .cb-x { position:absolute; top:20px; right:20px; width:38px; height:38px; border-radius:50%; border:0; background:transparent; color:var(--ink); font-size:26px; line-height:1; cursor:pointer; }
 .callbox .cb-x:hover { background:var(--tint, #E3E9E3); }
 /* Booking a call in taal: a day, a time, your details, done */
-.callbox .tb { display:grid; gap:16px; padding:2px 10px 4px; }
+.callbox .tb { display:grid; gap:12px; padding:2px 10px 4px; }
 .callbox .tb-days { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 8px; margin:0 -2px; scroll-snap-type:x proximity; scrollbar-width:thin; }
-.callbox .tb-day { flex:0 0 auto; scroll-snap-align:start; display:grid; justify-items:center; gap:2px; min-width:64px; padding:10px 8px; border-radius:16px; border:1.5px solid var(--rule); background:#fff; color:var(--ink); font:inherit; cursor:pointer; }
+.callbox .tb-day { flex:0 0 auto; scroll-snap-align:start; display:grid; justify-items:center; gap:0; min-width:54px; padding:6px 6px; border-radius:14px; border:1.5px solid var(--rule); background:#fff; color:var(--ink); font:inherit; cursor:pointer; }
 .callbox .tb-day small { font-size:12px; color:var(--mute); }
-.callbox .tb-day b { font-family:'Funnel Display', 'Funnel Sans', sans-serif; font-size:22px; font-weight:600; line-height:1.05; }
+.callbox .tb-day b { font-family:'Funnel Display', 'Funnel Sans', sans-serif; font-size:18px; font-weight:600; line-height:1.05; }
 .callbox .tb-day:hover { border-color:var(--green); }
 .callbox .tb-day[aria-pressed="true"] { background:var(--green); border-color:var(--green); color:var(--paper); }
 .callbox .tb-day[aria-pressed="true"] small { color:var(--sage); }
-.callbox .tb-times { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; }
-.callbox .tb-time { padding:12px 8px; border-radius:999px; border:1.5px solid var(--rule); background:#fff; color:var(--ink); font:inherit; font-weight:600; font-size:15px; cursor:pointer; }
+.callbox .tb-times { display:grid; grid-template-columns:repeat(auto-fill, minmax(66px, 1fr)); gap:6px; }
+.callbox .tb-time { padding:6px 4px; border-radius:999px; border:1.5px solid var(--rule); background:#fff; color:var(--ink); font:inherit; font-weight:600; font-size:14px; cursor:pointer; }
 .callbox .tb-time:hover { border-color:var(--green); color:var(--green); }
 .callbox .tb-note { margin:0; font-size:13px; color:var(--mute); }
 .callbox .tb-form { display:grid; gap:12px; }
@@ -1149,6 +1153,8 @@ footer { padding:64px 0 72px; font-size:14px; color:var(--mute); border-top:1px 
 .opt::before { content:''; position:absolute; left:0; top:50%; width:10px; height:10px; margin-top:-5px; border-radius:50%; box-shadow:inset 0 0 0 1.6px var(--green); transition:background .25s, box-shadow .25s; }
 .opt:has(input:checked)::before { background:var(--green); box-shadow:none; }
 .opt.fixed:has(input:checked)::before { background:var(--seal); }
+/* Running costs on a phone: what it is on one line, what it costs under it, so neither is squeezed */
+@media (max-width:560px) { .opt.run { grid-template-columns:minmax(0,1fr); row-gap:6px; padding-right:2px; } .opt.run .opt-price { text-align:left; white-space:normal; } .opt.run::before { top:26px; margin-top:0; } }
 .opt.run { outline:0; border-bottom:1px dashed var(--hair); padding-right:58px; }
 .opt.run::before { box-shadow:inset 0 0 0 1.6px var(--mute); background:transparent; }
 .opt:has(input:focus-visible) { outline-offset:0; border-radius:8px; }
@@ -2352,7 +2358,9 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     const spread = mode === 'spread' || mode === 'spread24';
     const care = $('optCare').checked ? ', with the care plan' : '';
     const offer = $('founding') && $('founding').getAttribute('aria-pressed') === 'true' ? ', showcase studio offer' : '';
-    const cost = spread ? $('tSetup').textContent + ' to start. ' + $('tSetupNote').textContent : $('tSetup').textContent + ' once';
+    // the final figure, not one caught mid-count while the price animates
+    const v = $('tSetup').dataset.v, setup = v ? '£' + Math.round(+v).toLocaleString('en-GB') : $('tSetup').textContent;
+    const cost = spread ? setup + ' to start. ' + $('tSetupNote').textContent : setup + ' once';
     return list + (mode === 'spread24' ? ', over 24 months' : spread ? ', over 12 months' : ', paid once') + care + offer + '. ' + cost + '.';
   }
   // Cal.com's embed loader (from their docs), loaded only when someone opens the dialog
@@ -2412,7 +2420,7 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
         go.disabled = true; go.textContent = 'Booking…';
         try {
           const res = await fetch('/api/call/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-            start, name: f.name.value, email: f.email.value, studio: f.studio.value, phone: f.phone.value, note: f.note.value, website: f.website.value, package: pick, ref: partner(),
+            start, name: f.name.value, email: f.email.value, studio: f.studio.value, phone: f.phone.value, note: f.note.value, website: f.website.value, package: typeof pick === 'function' ? pick() : pick, ref: partner(),
           }) });
           const b = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(b.error || 'That time could not be booked. Please pick another.');
@@ -2453,11 +2461,31 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     }
   }
 
+  // What they picked in the pricing section, changeable here: each button sets the same choice on the page.
+  function pickBox(onChange) {
+    const box = $('cbPick');
+    const draw = () => {
+      const solo = document.documentElement.dataset.tier === 'solo';
+      const pay = (document.querySelector('input[name=pay]:checked') || {}).value;
+      const opt = (id, label) => $(id) ? `<button type="button" data-opt="${id}" aria-pressed="${$(id).checked}">${label}</button>` : '';
+      box.innerHTML = '<b>You picked</b><span class="cb-sum"></span><div class="cb-edit" aria-label="Change what you picked">'
+        + [['once', 'Pay once'], ['spread', '12 months'], ['spread24', '24 months']].map(([v, l]) => `<button type="button" data-pay="${v}" aria-pressed="${pay === v}">${l}</button>`).join('')
+        + '<i class="cb-gap"></i>' + opt('optApps', solo ? 'Own app' : 'Own apps') + opt('optSite', 'Website') + opt('optCare', 'Care plan')
+        + ($('founding') ? `<button type="button" data-found aria-pressed="${$('founding').getAttribute('aria-pressed') === 'true'}">Showcase offer</button>` : '') + '</div>';
+      box.querySelector('.cb-sum').textContent = picked();
+      box.querySelectorAll('[data-pay]').forEach((b) => b.addEventListener('click', () => { const r = document.querySelector(`input[name=pay][value="${b.dataset.pay}"]`); if (r) r.click(); after(); }));
+      box.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => { if (!$(b.dataset.opt).disabled) $(b.dataset.opt).click(); after(); }));
+      box.querySelector('[data-found]')?.addEventListener('click', () => { $('founding').click(); after(); });
+    };
+    // the page works out the new prices first, then the box shows them
+    const after = () => requestAnimationFrame(() => { draw(); if (onChange) onChange(picked()); });
+    draw();
+    box.hidden = false;
+  }
+
   open.addEventListener('click', () => {
-    const pick = picked();
-    $('cbPick').innerHTML = '<b>You picked</b>';
-    $('cbPick').append(pick);
-    $('cbPick').hidden = false;
+    let pick = picked();
+    let mode = '';
     const config = { layout: 'month_view', theme: 'light', notes: 'Looking at: ' + pick };
     const ref = new URLSearchParams(location.search).get('ref');
     if (ref && /^[a-z0-9][a-z0-9-]{1,29}$/i.test(ref)) config['metadata[ref]'] = ref.toLowerCase(); // the partner who sent them
@@ -2466,11 +2494,19 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     const direct = new URL('https://cal.com/' + CAL);
     Object.entries(config).forEach(([k, v]) => { if (k !== 'layout' && k !== 'theme') direct.searchParams.set(k, v); });
     $('cbDirect').href = direct.toString();
+    pickBox((p) => {
+      pick = p;
+      config.notes = 'Looking at: ' + p;
+      direct.searchParams.set('notes', config.notes);
+      $('cbDirect').href = direct.toString();
+      // Cal.com's calendar carries the notes, so it's drawn again with the new ones (only once it's showing)
+      if (mode === 'cal' && $('cbCal').querySelector('[id^="cbCal"]')) cal(config);
+    });
     // taal's own times when they're switched on (or ?try=taal to check them), otherwise Cal.com
     $('cbCal').innerHTML = '<p class="cb-wait">Loading times…</p>';
     const q = here.get('try') === 'taal' ? '?try=taal' : '';
     fetch('/api/call/slots' + q).then((r) => r.json()).catch(() => ({ mode: 'cal' }))
-      .then((b) => (b && b.mode === 'taal' ? taal(b.days || [], pick) : cal(config)));
+      .then((b) => { mode = b && b.mode === 'taal' ? 'taal' : 'cal'; return mode === 'taal' ? taal(b.days || [], () => pick) : cal(config); });
     box.showModal();
     box.scrollTop = 0; $('cbTitle').focus({ preventScroll: true });
   });

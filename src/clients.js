@@ -598,6 +598,23 @@ async function act(request, env, c) {
     inv.payments = Math.max(0, Math.min(ref === 'plan' ? q.months : 600, (inv.payments || 0) + n));
     return done(n > 0 ? `${inv.label}: payment ${inv.payments} recorded by hand` : `${inv.label}: a payment taken off (now ${inv.payments})`);
   }
+  if (what === 'requests_done') {
+    // Changes they asked for, done: marked on their page, and one email listing them, with a line from you.
+    const ats = new Set((Array.isArray(b.ats) ? b.ats : []).map(String));
+    const finished = (c.requests || []).filter((r) => ats.has(r.at) && !r.done_at);
+    if (!finished.length) fail(400, 'Tick the changes that are done.');
+    const at = new Date().toISOString();
+    const reply = String(b.reply || '').trim().slice(0, 1500);
+    for (const r of finished) { r.done_at = at; if (reply) r.reply = reply; }
+    if (b.tell !== false) await sendEmail(env, { to: c.email, replyTo: env.CONTACT_EMAIL, subject: finished.length === 1 ? `Done: your change to ${c.studio}` : `Done: ${finished.length} changes to ${c.studio}`, ...changesDoneEmail(env, c, finished, reply) });
+    return done(`${finished.length} change${finished.length === 1 ? '' : 's'} marked done${b.tell !== false ? ' and emailed' : ''}`);
+  }
+  if (what === 'request_reopen') {
+    const r = (c.requests || []).find((x) => x.at === String(b.at));
+    if (!r) fail(404, 'No such request');
+    delete r.done_at; delete r.reply;
+    return done('Change reopened');
+  }
   if (what === 'note') { c.notes = String(b.notes || '').slice(0, 5000); return done(); }
   if (what === 'go_live') { c.go_live = String(b.date || '').slice(0, 10); return done(c.go_live ? `Go-live date set: ${c.go_live}` : ''); }
   if (what === 'app_url') {
@@ -1162,6 +1179,17 @@ ${small('Your first round of changes is included. Approving it is what starts go
   return { html, text: `Hi ${firstName(c)},\n\n${again ? `We've made the changes you asked for in ${c.studio}.` : `Here's ${c.studio}, built from what you sent us.`} Try it as a member, then as staff and as the owner. Then approve it or tell us what to change in your portal: ${link}\n\n${c.demo ? `Your app: ${c.demo.member_url}\nThe back office: ${c.demo.admin_url}\n\n` : ''}Tim\nFounder, taal` };
 }
 
+function changesDoneEmail(env, c, done, reply) {
+  const link = `${portalUrl(env, c)}#review`;
+  const list = `<ul style="margin:0 0 18px;padding-left:20px">${done.map((r) => `<li style="margin:0 0 6px">${esc(r.text.length > 300 ? r.text.slice(0, 300) + '…' : r.text)}</li>`).join('')}</ul>`;
+  const html = frame(env, `${heading(done.length === 1 ? 'Your change is done' : 'Your changes are done')}
+${p(`Hi ${esc(firstName(c))}, ${done.length === 1 ? "here's what you asked for, now in" : "here's what you asked for, all now in"} ${esc(c.studio)}:`)}
+${list}${reply ? `<div style="margin:0 0 18px;padding:12px 14px;border-left:3px solid #0F5C57;background:#F7F8F4;white-space:pre-wrap">${esc(reply)}</div>` : ''}
+${c.demo ? `<p style="margin:0 0 14px">${button(c.demo.member_url, 'See it in your app')}</p>` : ''}
+${small(`Your page shows every change and where it's up to: <a href="${esc(link)}" style="color:#0F5C57">your taal page</a>.`)}${sign}`, 'What you asked for is in your app');
+  return { html, text: `Hi ${firstName(c)},\n\nDone in ${c.studio}:\n${done.map((r) => `- ${r.text}`).join('\n')}${reply ? `\n\n${reply}` : ''}\n\n${c.demo ? `See it: ${c.demo.member_url}\n` : ''}Your page: ${link}\n\nTim\nFounder, taal` };
+}
+
 function approvedEmail(env, c) {
   const left = accountsFor(c).filter((a) => !c.accounts?.[a]).map((a) => ACCOUNT_NAMES[a]);
   const html = frame(env, `${heading('Approved: thank you')}
@@ -1348,7 +1376,7 @@ function waitingOn(c) {
   if (c.signed && !c.countersigned) return 'You: to countersign';
   if ((c.stage === 'signed' || c.stage === 'building') && !c.brief_submitted && !c.demo) return 'Them: their details';
   if (c.stage === 'building') return 'You: build the demo';
-  if (c.stage === 'review') return (c.requests || []).some((r) => r.at > c.review_sent) ? 'You: their changes' : 'Them: to review';
+  if (c.stage === 'review') return (c.requests || []).some((r) => !r.done_at && r.at > c.review_sent) ? 'You: their changes' : 'Them: to review';
   if (c.stage === 'approved') return 'You: go-live';
   return '';
 }

@@ -439,3 +439,21 @@ test('someone can have a copy of everything held about them, or have it deleted'
   assert.ok(await env.ENQUIRIES.get('unsub:ana@flow.test'));
   assert.equal((await call('/api/admin/clients/person?email=ana@flow.test')).status, 401);
 });
+
+test('changes they asked for are ticked off, shown on their page, and they are told in one email', async () => {
+  const c = (await (await adminPost('clients/example', {})).json()).client;
+  await jpost(`/api/client/${c.token}/request`, { text: 'Make the logo bigger' });
+  let full = (await (await call('/api/admin/clients/' + c.id, { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json()).client;
+  assert.equal(full.waiting, 'You: their changes');
+  const ats = full.requests.map((r) => r.at);
+  const r = await (await adminPost('clients/' + c.id, { do: 'requests_done', ats, reply: 'All in.' })).json();
+  assert.equal(r.client.waiting, 'Them: to review');
+  assert.ok(r.client.requests.every((x) => x.done_at && x.reply === 'All in.'));
+  const page = (await (await call('/api/client/' + c.token)).json()).client;
+  assert.ok(page.requests.every((x) => x.done_at));
+  // The example's address goes nowhere, but the email is in their log.
+  const log = await (await call('/api/admin/thread?email=' + encodeURIComponent(c.email), { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json();
+  assert.match(log.emails.at(-1).subject, /^Done: 2 changes to Flow Yoga/);
+  const back = await (await adminPost('clients/' + c.id, { do: 'request_reopen', at: ats[0] })).json();
+  assert.equal(back.client.requests[0].done_at, undefined);
+});

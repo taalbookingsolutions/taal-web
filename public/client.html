@@ -226,6 +226,8 @@ summary .st.done { color:var(--green); }
 
 .req { background:var(--paper); border-radius:14px; padding:12px 14px; margin-bottom:8px; font-size:15px; white-space:pre-wrap; }
 .req small { display:block; color:var(--mute); font-size:12.5px; margin-bottom:4px; }
+.req .chip { margin-left:6px; vertical-align:0; }
+.req .rep { display:block; margin-top:8px; padding:8px 12px; border-left:3px solid var(--green); background:#fff; border-radius:0 8px 8px 0; }
 .empty { text-align:center; padding:80px 20px; }
 footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
 @media (max-width:640px) {
@@ -684,7 +686,7 @@ ${c.studio}`;
   function reviewCard() {
     const c = C;
     if (!c.review_sent) return `<section class="card locked" id="review"><h2>Review your app</h2><p class="lede">Once we've built it from your details, you'll try it here and approve it or ask for changes.</p><div class="body"></div></section>`;
-    const reqs = c.requests.slice().reverse().map(r => `<div class="req"><small>${esc(date(r.at))}</small>${esc(r.text)}</div>`).join('');
+    const reqs = c.requests.slice().reverse().map(r => `<div class="req ${r.done_at ? 'done' : ''}"><small>${esc(date(r.at))} <span class="chip ${r.done_at ? '' : 'wait'}">${r.done_at ? 'Done ' + esc(date(r.done_at)) : "We're on it"}</span></small>${esc(r.text)}${r.reply ? `<span class="rep">${esc(r.reply)}</span>` : ''}</div>`).join('');
     return `<section class="card" id="review"><h2>Review your app${c.approved ? ' <span class="chip">Approved</span>' : ''}</h2>
       <p class="lede">${c.approved ? `You approved it on ${esc(date(c.approved.at))}. We're getting it ready to go live.` : 'Try it as a member, then switch to staff and owner with the bar at the top. It has sample members and bookings so everything works.'}</p>
       <p style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px"><a class="btn" href="${esc(c.demo.member_url)}" target="_blank" rel="noopener">Open your app</a><a class="btn ghost" href="${esc(c.demo.admin_url)}" target="_blank" rel="noopener">Open the back office</a></p>

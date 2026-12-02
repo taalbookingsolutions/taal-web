@@ -111,6 +111,11 @@ details.ord .grid input { margin-top:0; }
 .needs { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px 14px; }
 .needs label[hidden] { display:none; }
 .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.reqs { display:grid; gap:8px; }
+.rq { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:start; background:var(--paper); border-radius:12px; padding:10px 12px; font-size:15px; white-space:pre-wrap; }
+label.rq { cursor:pointer; }
+.rq input { margin-top:3px; width:18px; height:18px; accent-color:var(--green); }
+.rq.done { grid-template-columns:1fr auto; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -632,6 +637,26 @@ details.ord .grid input { margin-top:0; }
     };
   }
 
+
+  /* ---------- Their change requests: tick what's done, tell them in one email ---------- */
+  function reqPanel(c) {
+    const open = c.requests.filter(r => !r.done_at).slice().reverse(), done = c.requests.filter(r => r.done_at).slice().reverse();
+    return `<div class="panel" id="reqs"><h3 style="margin-top:0">Change requests${open.length ? ` <span class="tag you">${open.length} to do</span>` : ''}</h3>
+      ${open.length ? `<div class="reqs">${open.map(r => `<label class="rq"><input type="checkbox" data-req="${esc(r.at)}"><span><span class="mute">${when(r.at)}</span><br>${esc(r.text)}</span></label>`).join('')}</div>
+        <label class="f" style="margin-top:8px">A line back to them <span class="mute">(optional, in the email and on their page)</span><textarea id="reqReply" style="min-height:56px" placeholder="The Intro week offer now shows first."></textarea></label>
+        <div class="actions" style="margin-top:8px"><button class="green" id="reqDone">Mark done and tell them</button><label class="c"><input type="checkbox" id="reqTell" checked> Email them</label></div>` : '<p class="mute" style="margin:0">Everything they asked for is done.</p>'}
+      ${done.length ? `<details style="margin-top:10px"><summary class="mute">Done (${done.length})</summary>${done.map(r => `<div class="rq done"><span><span class="mute">${when(r.at)}, done ${when(r.done_at)}</span><br>${esc(r.text)}${r.reply ? `<br><span class="mute">You wrote: ${esc(r.reply)}</span>` : ''}</span><button class="ghost sm" data-reopen="${esc(r.at)}">Reopen</button></div>`).join('')}</details>` : ''}</div>`;
+  }
+  function wireReqs(act) {
+    const btn = $('reqDone');
+    if (btn) btn.onclick = () => {
+      const ats = [...document.querySelectorAll('[data-req]:checked')].map(x => x.dataset.req);
+      if (!ats.length) { $('cMsg').textContent = 'Tick the changes that are done.'; return; }
+      act({ do: 'requests_done', ats, reply: $('reqReply').value, tell: $('reqTell').checked }, $('reqTell').checked ? 'Marked done, and they have been emailed.' : 'Marked done.');
+    };
+    document.querySelectorAll('[data-reopen]').forEach(b => b.onclick = () => act({ do: 'request_reopen', at: b.dataset.reopen }, 'Reopened.'));
+  }
+
   /* ---------- A client in their own brand ---------- */
   function bandHtml(c) {
     const b = c.brand || {};
@@ -721,13 +746,14 @@ details.ord .grid input { margin-top:0; }
       </div><div>
         ${c.demo ? `<div class="panel"><h3 style="margin-top:0">Demo</h3><p style="margin:0 0 8px"><a href="${esc(c.demo.member_url)}" target="_blank" rel="noopener">App</a> &nbsp; <a href="${esc(c.demo.admin_url)}" target="_blank" rel="noopener">Back office</a> <span class="mute">${esc(c.demo.slug)}</span></p>${c.review_sent ? `<p class="mute" style="margin:0">Review sent ${when(c.review_sent)}${c.approved ? `; approved ${when(c.approved.at)}` : ''}</p>` : ''}</div>` : ''}
         <div class="panel"><h3 style="margin-top:0">Use a different demo</h3><p class="mute" style="margin:0 0 8px">If you've changed one by hand, paste its address ending to review that one.</p><div class="actions"><input id="slug" placeholder="flow-yoga-k3x9p"><button class="ghost" id="aSlug">Use it</button></div></div>
-        ${(c.requests || []).length ? `<div class="panel"><h3 style="margin-top:0">Change requests</h3>${c.requests.slice().reverse().map(r => `<p style="margin:0 0 10px;white-space:pre-wrap"><span class="mute">${when(r.at)}</span><br>${esc(r.text)}</p>`).join('')}</div>` : ''}
+        ${(c.requests || []).length ? reqPanel(c) : ''}
         <div class="panel" id="thr"></div>
         <div class="panel"><h3 style="margin-top:0">Your notes</h3><textarea id="notes" aria-label="Your notes">${esc(c.notes || '')}</textarea><div class="actions"><button class="ghost" id="aNotes">Save notes</button></div></div>
         <div class="panel"><h3 style="margin-top:0">History</h3><div class="log" tabindex="0" aria-label="History">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
       </div></div>`;
       brandView(c);
       wirePlan(c, id, act, render);
+      wireReqs(act);
       const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
       threadPanel($('thr'), { email: c.email, name: c.name, page: c.portal_url, client: true });
       on('back', e => { e.preventDefault(); showClients(); });

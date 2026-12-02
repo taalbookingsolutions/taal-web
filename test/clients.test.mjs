@@ -3,7 +3,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import worker from '../src/worker.js';
-import { clientJobs, stripeSigned, missing } from '../src/clients.js';
+import { clientJobs, stripeSigned, missing, scheduleOf } from '../src/clients.js';
 import { quote } from '../src/prices.js';
 
 function kv() {
@@ -385,4 +385,23 @@ test('the example client is branded, built and never emails or charges anyone', 
   await adminPost('clients/example', {});
   const list = await (await call('/api/admin/clients', { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json();
   assert.equal(list.clients.filter((x) => x.example).length, 1);
+});
+
+test('every payment has its date, and monthly payments can be recorded by hand', async () => {
+  const sc = scheduleOf({ order: { apps: true, site: true, plan: '12', care: true }, stage: 'building', signed: { at: '2026-11-23T10:00:00Z' }, go_live: '2027-01-15',
+    invoices: [{ ref: 'first', status: 'paid', paid_at: '2026-11-24T10:00:00Z' }] });
+  assert.deepEqual(sc.rows.map((r) => [r.key, r.date, r.status]), [['first', '2026-11-24', 'paid'], ['plan', '2027-01-15', 'later'], ['care', '2028-01-15', 'later']]);
+  assert.equal(sc.rows[1].until, '2027-12-15');
+  assert.deepEqual([sc.total, sc.paid, sc.left], [4400, 800, 3600]);
+  const once = scheduleOf({ order: { plan: 'once' }, stage: 'live', live_at: '2027-02-01T09:00:00Z', signed: {}, invoices: [{ ref: 'first', status: 'paid' }, { ref: 'last', status: 'manual' }] });
+  assert.deepEqual(once.rows.map((r) => r.status), ['paid', 'due']);
+
+  const c = await offered({ plan: '12', apps: true });
+  let r = await (await adminPost('clients/' + c.id, { do: 'quote', plan: '24', apps: true })).json();
+  assert.match(r.pay_line, /24 months/);
+  assert.equal((await (await call('/api/admin/clients/' + c.id, { headers: { authorization: 'Bearer ' + env.ADMIN_KEY } })).json()).client.order.plan, '12');
+  r = await (await adminPost('clients/' + c.id, { do: 'plan_payment', ref: 'plan', n: 1 })).json();
+  assert.equal(r.client.schedule.rows.find((x) => x.key === 'plan').done, 1);
+  r = await (await adminPost('clients/' + c.id, { do: 'plan_payment', ref: 'plan', n: -1 })).json();
+  assert.equal(r.client.schedule.rows.find((x) => x.key === 'plan').done, 0);
 });

@@ -99,6 +99,11 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
 .branded .tag.wait { background:var(--amber); color:#6B4B12; }
 .branded .tag.you { background:var(--seal); color:#fff; }
 @media (max-width:560px) { .cband { flex-wrap:wrap; } .cband .cbtn { margin-left:0; } }
+.sched td { vertical-align:middle; }
+button.sm { padding:4px 10px; font-size:13px; }
+details.ord { margin-top:14px; border-top:1px solid var(--rule); padding-top:12px; }
+details.ord summary { cursor:pointer; }
+details.ord .grid input { margin-top:0; }
 </style>
 </head>
 <body>
@@ -512,6 +517,58 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
   }
 
 
+
+  /* ---------- Contract and payments: the order, every payment with its date, and payments by hand ---------- */
+  const PST = { paid: ['Paid', ''], due: ['Due now', 'you'], paying: ['Paying', ''], set: ['Direct Debit ready', ''], later: ['Later', 'wait'] };
+  const dShort = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  function schedRows(sc) {
+    return sc.rows.map(r => {
+      const amount = r.each ? `${gbp(r.amount)} a month${r.count ? ` × ${r.count}` : ''}` : gbp(r.amount);
+      const when = r.date ? (r.until ? `${dShort(r.date)} to ${dShort(r.until)}` : r.rolling ? `From ${dShort(r.date)}` : dShort(r.date)) : `<span class="mute">${esc(r.when)}</span>`;
+      const st = PST[r.status] || [r.status, 'wait'];
+      const prog = r.each && (r.count || r.done) ? ` <span class="mute">${r.done || 0}${r.count ? ` of ${r.count}` : ''} paid</span>` : '';
+      const btn = r.each ? `<button class="ghost sm" data-pp="${r.key}" data-n="1">+1 paid</button>${r.done ? ` <button class="ghost sm" data-pp="${r.key}" data-n="-1" aria-label="Take one payment off">−1</button>` : ''}`
+        : r.status === 'due' ? `<button class="ghost sm" data-paid="${r.key}">Mark paid</button>` : '';
+      return `<tr><td>${when}</td><td><b>${esc(r.label)}</b><br><span class="mute">${esc(r.when)}</span></td><td>${amount}</td><td><span class="tag ${st[1]}">${st[0]}</span>${prog}</td><td style="white-space:nowrap">${btn}</td></tr>`;
+    }).join('');
+  }
+  function planPanel(c, inv) {
+    const sc = c.schedule || { rows: [], total: 0, paid: 0, left: 0 };
+    const o = c.order || {};
+    const editor = c.signed ? '' : `<details class="ord" ${c.stage === 'offered' ? 'open' : ''}><summary><b>Change the order</b> <span class="mute">(until they sign)</span></summary>
+      <div class="grid" style="margin-top:10px">
+        <label class="f">Who it's for<select id="oTier"><option value="studio" ${o.tier !== 'solo' ? 'selected' : ''}>A studio or gym</option><option value="solo" ${o.tier === 'solo' ? 'selected' : ''}>A trainer or therapist</option></select></label>
+        <label class="f">How they pay<select id="oPlan">${[['once', 'Once, in two parts'], ['12', 'Over 12 months'], ['24', 'Over 24 months']].map(([v, l]) => `<option value="${v}" ${String(o.plan || 'once') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      </div>
+      <div class="actions" style="margin-top:10px"><label class="c"><input type="checkbox" id="oApps" ${o.apps ? 'checked' : ''}> Their own apps</label><label class="c"><input type="checkbox" id="oSite" ${o.site ? 'checked' : ''}> Website</label><label class="c"><input type="checkbox" id="oCare" ${o.care ? 'checked' : ''}> Care plan</label><label class="c"><input type="checkbox" id="oFound" ${o.founding ? 'checked' : ''}> Showcase studio (30% off setup)</label></div>
+      <p class="mute" style="margin:10px 0 4px">Extras, paid once (a brand, photography, anything quoted):</p>
+      <div id="oExtras">${[0, 1, 2].map(i => { const x = (o.extras || [])[i] || {}; return `<div class="grid" style="margin-bottom:6px"><input data-xl="${i}" placeholder="What it is" maxlength="60" value="${esc(x.label || '')}" aria-label="Extra ${i + 1}"><input data-xa="${i}" type="number" min="0" step="1" placeholder="£" value="${esc(x.amount || '')}" aria-label="Extra ${i + 1} price"></div>`; }).join('')}</div>
+      <p id="oLine" class="mute" style="margin:8px 0"></p>
+      <div class="actions"><button class="ghost" id="oPreview">Work out the price</button><button class="green" id="oSave">Save the order</button>${c.stage === 'offered' ? '<label class="c"><input type="checkbox" id="oSend" checked> Email them the updated agreement</label>' : ''}</div></details>`;
+    return `<div class="panel"><div class="calls-head"><h3 style="margin:0">Contract and payments</h3><span class="mute">${c.stripe ? (c.example ? 'Example: Stripe is never used' : 'Stripe connected: invoices and Direct Debits go automatically') : 'Stripe not connected: send invoices by hand'}</span></div>
+      <p style="margin:8px 0 12px">${esc(c.pay_line)}${q0(c)}</p>
+      <div class="stats" style="margin:0 0 12px"><div><b>${gbp(sc.total)}</b><span>In total</span></div><div><b>${gbp(sc.paid)}</b><span>Paid so far</span></div><div><b>${gbp(sc.left)}</b><span>Still to pay</span></div></div>
+      ${sc.rows.length ? `<table class="sched"><thead><tr><th>When</th><th>What</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${schedRows(sc)}</tbody></table>` : ''}
+      ${!c.go_live && !c.live_at && c.signed ? '<p class="mute" style="margin:8px 0 0">Set a go-live date under Order to date the later payments.</p>' : ''}
+      ${inv ? `<details style="margin-top:12px"><summary class="mute">Invoices and payment links (${(c.invoices || []).length})</summary><table style="margin-top:8px">${inv}</table></details>` : ''}
+      ${editor}</div>`;
+  }
+  const q0 = c => c.quote && c.quote.founding ? ' (showcase studio)' : '';
+  function wirePlan(c, id, act, render) {
+    document.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => act({ do: 'plan_payment', ref: b.dataset.pp, n: +b.dataset.n }, +b.dataset.n > 0 ? 'Payment recorded.' : 'Payment taken off.'));
+    if (!$('oSave')) return;
+    const order = () => ({ tier: $('oTier').value, plan: $('oPlan').value, apps: $('oApps').checked, site: $('oSite').checked, care: $('oCare').checked, founding: $('oFound').checked,
+      extras: [0, 1, 2].map(i => ({ label: document.querySelector(`[data-xl="${i}"]`).value, amount: document.querySelector(`[data-xa="${i}"]`).value })).filter(x => x.label && +x.amount > 0) });
+    $('oPreview').onclick = async () => { try { const r = await post('clients/' + id, { do: 'quote', ...order() }); $('oLine').textContent = r.pay_line; $('oLine').classList.remove('mute'); } catch (e) { $('oLine').textContent = e.message; } };
+    $('oSave').onclick = async () => {
+      try {
+        let r = await post('clients/' + id, { do: 'order', ...order() });
+        if ($('oSend') && $('oSend').checked) r = await post('clients/' + id, { do: 'resend' });
+        render(r.client, $('oSend') && $('oSend').checked ? 'Order saved, and the updated agreement is in their inbox.' : 'Order saved.');
+      } catch (e) { $('oLine').textContent = e.message; }
+    };
+  }
+
   /* ---------- A client in their own brand ---------- */
   function bandHtml(c) {
     const b = c.brand || {};
@@ -567,6 +624,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
           ${c.stage === 'live' && c.order.care ? '<button id="aCare">Care plan Direct Debit link</button>' : ''}
         </div>
         <p class="msg" id="cMsg">${esc(note)}</p></div>
+      ${planPanel(c, inv)}
       <div class="cols"><div>
         <div class="panel"><h3 style="margin-top:0">Order</h3><dl class="kv">
           <dt>Chose</dt><dd>${q.lines.map(l => esc(l.label)).join(', ')}${c.order.care ? ', care plan' : ''}</dd>
@@ -582,7 +640,6 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
           <div class="actions"><input id="appUrl" placeholder="https://app.theirstudio.co.uk/admin/" value="${esc(c.app_url || '')}" aria-label="Their back office address" style="min-width:260px">
             <button class="ghost" id="aAppUrl">Save</button>
             ${c.app_url && files.some(f => f.section === 'members') ? '<button id="aImport">Open the import</button>' : ''}</div></div>
-        <div class="panel"><h3 style="margin-top:0">Payments</h3>${inv ? `<table>${inv}</table>` : '<p class="mute" style="margin:0">Invoices appear when they sign.</p>'}</div>
         <div class="panel"><h3 style="margin-top:0">Their details</h3>
           <p class="mute" style="margin:0 0 8px">${c.brief_submitted ? `Sent ${when(c.brief_submitted)}` : 'Not sent yet'}. ${c.missing.length ? 'Missing: ' + esc(c.missing.join(', ')) : 'Nothing missing.'}</p>
           <dl class="kv">
@@ -607,6 +664,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
         <div class="panel"><h3 style="margin-top:0">History</h3><div class="log">${(c.log || []).slice().reverse().map(l => `<div>${when(l.at)}: ${esc(l.what)}</div>`).join('')}</div></div>
       </div></div>`;
       brandView(c);
+      wirePlan(c, id, act, render);
       const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
       threadPanel($('thr'), { email: c.email, name: c.name, page: c.portal_url });
       on('back', e => { e.preventDefault(); showClients(); });

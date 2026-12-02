@@ -77,6 +77,12 @@ body.branded .hello .track li.now { color:#fff; }
 body.branded .where { margin-top:18px; }
 @media (max-width:600px) { body.branded .hello { padding:26px 20px 16px; border-radius:20px; } }
 
+.path.pay li { grid-template-columns:22px minmax(0,1fr) auto; align-items:center; }
+.path.pay .amt { text-align:right; font-weight:600; white-space:nowrap; }
+.path.pay .amt small { display:block; font-weight:400; color:var(--mute); font-size:13px; }
+.path.pay li span small { color:var(--mute); font-size:13.5px; }
+h3.sub { font-size:17px; margin:4px 0 0; }
+
 /* sections */
 section.card { background:#fff; border-radius:22px; padding:28px 28px 26px; margin:18px 0; }
 .card > h2 { font-size:26px; margin-bottom:6px; }
@@ -457,6 +463,22 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
   }
 
   /* ---------- Payments ---------- */
+
+  /** Every payment in their agreement with its date, so there are no surprises. */
+  function whenHtml(sc) {
+    if (!sc || !sc.rows || !sc.rows.length) return '';
+    const d = x => x ? new Date(x + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const st = { paid: 'Paid', due: 'Due now', paying: 'Under way', set: 'Direct Debit ready', later: 'Later' };
+    const row = r => {
+      const when = r.date ? (r.until ? `${d(r.date)} to ${d(r.until)}` : r.rolling ? `From ${d(r.date)}` : d(r.date)) : r.when;
+      const amt = r.each ? `${gbp(r.amount)} a month${r.count ? `, ${r.count} payments` : ''}` : gbp(r.amount);
+      const prog = r.each && r.count ? ` (${r.done || 0} of ${r.count} paid)` : '';
+      return `<li class="${r.status === 'paid' ? 'done' : r.status === 'due' ? 'now' : ''}"><i></i><span><b>${esc(r.label)}</b><br><small>${esc(when)}${r.date && r.when ? `: ${esc(r.when.toLowerCase())}` : ''}</small></span><span class="amt">${esc(amt)}<small>${esc(st[r.status] || '')}${esc(prog)}</small></span></li>`;
+    };
+    return `<h3 class="sub">When you pay</h3><ul class="path pay">${sc.rows.map(row).join('')}</ul>
+      <p class="hint" style="margin:8px 0 18px">${gbp(sc.paid)} paid of ${gbp(sc.total)}${sc.rows.some(r => r.key === 'care') ? ', plus the care plan once it starts' : ''}. Hosting and email, about £1 a day, are paid to those companies, not to us.</p>`;
+  }
+
   function paymentsCard() {
     const c = C;
     if (!c.signed) return '';
@@ -465,7 +487,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
     const list = c.invoices.length ? c.invoices.map(i => `<div class="inv"><div><b>${esc(i.label)}</b><br><small class="hint">${i.terms ? esc(i.terms) : i.kind === 'monthly' ? 'Direct Debit or card' : 'By bank transfer or card, due within 14 days'}</small></div><span class="amt">${i.kind === 'mandate' ? '' : gbp(i.amount)}${i.kind === 'monthly' ? '<small class="hint" style="display:inline"> a month</small>' : ''}</span><span>${action(i) || `<span class="chip ${i.status === 'paid' || i.status === 'active' ? '' : 'wait'}">${esc((typeof label[i.status] === 'function' ? label[i.status](i) : label[i.status]) || i.status)}</span>`}</span></div>`).join('') : '<p class="hint">Nothing to pay yet.</p>';
     const dd = c.invoices.find(i => i.kind === 'mandate');
     const later = dd && dd.status === 'active' ? 'Your later payments come from your Direct Debit automatically, and Stripe emails you before each one.' : c.stage === 'live' ? (c.quote.months ? 'Your monthly payments started when you went live.' : 'The second half was due when you went live.') : c.quote.months ? 'Your monthly payments start when you go live.' : 'The second half is due when you go live.';
-    return `<section class="card" id="payments"><h2>Payments</h2><p class="lede">${esc(later)}</p>${list}</section>`;
+    return `<section class="card" id="payments"><h2>Payments</h2><p class="lede">${esc(later)}</p>${whenHtml(c.schedule)}${list}</section>`;
   }
 
   /* ---------- Details ---------- */

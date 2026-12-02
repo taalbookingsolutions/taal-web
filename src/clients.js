@@ -188,8 +188,45 @@ function view(c, env) {
     demo: c.review_sent ? c.demo : null, review_sent: c.review_sent || null, approved: c.approved || null,
     requests: c.requests || [], live_at: c.live_at || null, go_live: c.go_live || '',
     contact: env.CONTACT_EMAIL || '', call_url: callLink(env, {}),
-    brand: brandOf(c), example: !!c.example,
+    brand: brandOf(c), example: !!c.example, schedule: scheduleOf(c),
   };
+}
+
+/**
+ * Every payment in their agreement, with a date where one is known: setup on signing and at go-live, or the start
+ * payment then each monthly payment from go-live; and the care plan from a year after go-live.
+ * Status: paid, due (owed now), paying (a monthly plan under way), set (the Direct Debit is ready), later.
+ */
+export function scheduleOf(c, now = Date.now()) {
+  const q = quote(c.order || {});
+  const inv = (ref) => (c.invoices || []).find((i) => i.ref === ref);
+  const day = (iso) => (iso ? String(iso).slice(0, 10) : '');
+  const live = c.live_at ? day(c.live_at) : c.go_live || '';
+  const addMonths = (d, n) => { if (!d) return ''; const x = new Date(d + 'T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); };
+  const dd = inv('mandate');
+  const ddReady = !!(dd && dd.status === 'active');
+  const rows = [];
+  const first = inv('first');
+  rows.push({ key: 'first', label: q.months ? 'Start payment' : 'Setup, first half', when: 'On signing', date: day(first && first.paid_at) || day(c.signed && c.signed.at), amount: q.first,
+    status: first && first.status === 'paid' ? 'paid' : c.signed ? 'due' : 'later' });
+  if (q.months) {
+    const plan = inv('plan');
+    const done = Math.min(q.months, (plan && plan.payments) || 0);
+    rows.push({ key: 'plan', label: `${q.months} monthly payments`, when: 'Monthly from go-live', date: live, until: addMonths(live, q.months - 1), amount: q.monthly, each: true, count: q.months, done,
+      status: done >= q.months ? 'paid' : done > 0 || (plan && plan.status === 'active') ? 'paying' : ddReady ? 'set' : 'later' });
+  } else {
+    const last = inv('last');
+    rows.push({ key: 'last', label: 'Setup, second half', when: 'At go-live', date: day(last && last.paid_at) || live, amount: q.last,
+      status: last && last.status === 'paid' ? 'paid' : c.stage === 'live' ? 'due' : ddReady ? 'set' : 'later' });
+  }
+  if (c.order && c.order.care) {
+    const care = inv('care');
+    rows.push({ key: 'care', label: 'Care plan', when: 'Monthly from a year after go-live', date: addMonths(live, 12), amount: q.care, each: true, rolling: true, done: (care && care.payments) || 0,
+      status: care && (care.status === 'active' || care.payments) ? 'paying' : ddReady ? 'set' : 'later' });
+  }
+  const total = q.total;
+  const paid = rows.reduce((t, r) => t + (r.key === 'care' ? 0 : r.each ? r.amount * (r.done || 0) : r.status === 'paid' ? r.amount : 0), 0);
+  return { rows, total, paid, left: Math.max(0, total - paid), dd: ddReady };
 }
 
 /** Their colours, type and logo: from their build document, or the demo they built before signing. */
@@ -538,6 +575,26 @@ async function act(request, env, c) {
     if (c.signed) fail(400, 'They have signed: the order is fixed now. Agree any change in writing.');
     c.order = cleanOrder(b);
     return done(`Order changed: ${payLine(quote(c.order))}`);
+  }
+  if (what === 'quote') {
+    // A price for a changed order, without saving it.
+    const o = cleanOrder(b);
+    return json({ ok: true, quote: quote(o), pay_line: payLine(quote(o)), schedule: scheduleOf({ ...c, order: o }) });
+  }
+  if (what === 'plan_payment') {
+    // A monthly payment that came in by hand (Stripe not connected, or paid another way).
+    const ref = b.ref === 'care' ? 'care' : 'plan';
+    const q = quote(c.order);
+    let inv = (c.invoices || []).find((i) => i.ref === ref);
+    if (!inv) {
+      if (ref === 'plan' && !q.months) fail(400, 'They pay once: there are no monthly payments.');
+      if (ref === 'care' && !c.order.care) fail(400, 'They have no care plan.');
+      inv = { ref, kind: 'monthly', label: ref === 'plan' ? `${gbp(q.monthly)} a month for ${q.months} months` : `Care plan, ${gbp(q.care)} a month`, amount: ref === 'plan' ? q.monthly : q.care, months: ref === 'plan' ? q.months : undefined, status: 'manual', at: new Date().toISOString() };
+      c.invoices = [...(c.invoices || []), inv];
+    }
+    const n = Math.max(-1, Math.min(1, Number(b.n) || 1));
+    inv.payments = Math.max(0, Math.min(ref === 'plan' ? q.months : 600, (inv.payments || 0) + n));
+    return done(n > 0 ? `${inv.label}: payment ${inv.payments} recorded by hand` : `${inv.label}: a payment taken off (now ${inv.payments})`);
   }
   if (what === 'note') { c.notes = String(b.notes || '').slice(0, 5000); return done(); }
   if (what === 'go_live') { c.go_live = String(b.date || '').slice(0, 10); return done(c.go_live ? `Go-live date set: ${c.go_live}` : ''); }
@@ -1261,7 +1318,7 @@ async function listAll(ns, prefix) {
 /** Everything about one studio, for you. */
 async function full(env, c) {
   const j = await journeyByToken(env, c.token).catch(() => null);
-  return { ...c, brand: brandOf(c, j), portal_url: portalUrl(env, c), agreement_url: `${origin(env)}/agreement/${c.token}`, quote: quote(c.order), pay_line: payLine(quote(c.order)), missing: missing(c), needs: accountsFor(c), waiting: waitingOn(c) };
+  return { ...c, brand: brandOf(c, j), schedule: scheduleOf(c), stripe: !!env.STRIPE_SECRET_KEY, portal_url: portalUrl(env, c), agreement_url: `${origin(env)}/agreement/${c.token}`, quote: quote(c.order), pay_line: payLine(quote(c.order)), missing: missing(c), needs: accountsFor(c), waiting: waitingOn(c) };
 }
 
 function log(c, what) {

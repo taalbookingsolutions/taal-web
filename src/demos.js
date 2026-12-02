@@ -28,6 +28,7 @@
  */
 
 import { C, layout, button, esc, sendEmail, notify, overviewUrl } from './mail.js';
+import { touchJourney, journeyUrl } from './journey.js';
 
 const YEAR = 365 * 86400;
 const DEMO_DAYS = 30;
@@ -129,12 +130,15 @@ async function build(request, env, url) {
     metadata: { type: 'demo', studio: lead.studio, name: lead.name, email: lead.email, kind: lead.kind, ref: lead.ref, created_at: rec.created_at, member_url: links.member_url, admin_url: links.admin_url, expires_at: links.expires_at },
   });
 
+  // Their own page from here to going live: the demo now, then the call, the agreement and the build.
+  const journey = await touchJourney(env, { email: lead.email, name: lead.name, studio: made.name, kind: lead.kind, ref: lead.ref,
+    demo: { member_url: links.member_url, admin_url: links.admin_url, expires_at: links.expires_at } }).catch(() => '');
   const until = longDate(new Date(made.expires_at));
   const emailed = await sendEmail(env, {
     to: lead.email,
     subject: `Your ${made.name} demo is ready`,
     replyTo: env.CONTACT_EMAIL,
-    ...readyEmail({ first: lead.name ? lead.name.split(' ')[0] : 'there', studio: made.name, ...links, until, contact: env.CONTACT_EMAIL, deck: overviewUrl(env, lead.kind) }),
+    ...readyEmail({ first: lead.name ? lead.name.split(' ')[0] : 'there', studio: made.name, ...links, until, contact: env.CONTACT_EMAIL, deck: overviewUrl(env, lead.kind), page_url: journeyUrl(env, journey) }),
   });
   await notify(env, `New demo: ${made.name}`, [
     ['Name', lead.name], ['Email', lead.email], ['Studio', made.name], ['Type', KINDS[lead.kind]],
@@ -286,6 +290,7 @@ async function callBook(request, env) {
 
   const id = token();
   const rec = { id, ...lead, call_at: out.starts_at || start, created_at: new Date().toISOString() };
+  await touchJourney(env, { email: lead.email, name: lead.name, studio: lead.studio, ref: lead.ref, call: { at: rec.call_at, cancelled: false } }).catch(() => '');
   await env.ENQUIRIES.put(`lead:${id}`, JSON.stringify(rec), {
     expirationTtl: YEAR,
     metadata: { type: 'call', booked: true, studio: lead.studio, name: lead.name, email: lead.email, phone: lead.phone, package: lead.package, ref: lead.ref, call_at: rec.call_at, created_at: rec.created_at },
@@ -314,6 +319,7 @@ async function calWebhook(request, env) {
   if (event === 'BOOKING_CANCELLED') {
     const got = await env.ENQUIRIES.getWithMetadata(key);
     if (got && got.value) await env.ENQUIRIES.put(key, got.value, { expirationTtl: YEAR, metadata: { ...(got.metadata || {}), cancelled: true } });
+    if (got && got.metadata && got.metadata.email) await touchJourney(env, { email: got.metadata.email, call: { cancelled: true } }).catch(() => '');
     return json({ ok: true });
   }
   if (event !== 'BOOKING_CREATED' && event !== 'BOOKING_RESCHEDULED') return json({ ok: true });
@@ -337,6 +343,7 @@ async function calWebhook(request, env) {
   const old = p.rescheduleUid || p.fromReschedule || (p.rescheduledBy && p.rescheduleId);
   if (old && typeof old === 'string') await env.ENQUIRIES.delete(`lead:cal-${old.slice(0, 80)}`);
   await env.ENQUIRIES.put(key, JSON.stringify({ id: key.slice(5), ...lead, notes }), { expirationTtl: YEAR, metadata: lead });
+  if (lead.email) await touchJourney(env, { email: lead.email, name: lead.name, studio: lead.studio, ref: lead.ref, call: { at: lead.call_at, cancelled: false } }).catch(() => '');
   return json({ ok: true });
 }
 
@@ -409,7 +416,7 @@ async function leads(request, env) {
 
 /* ---------- Emails ---------- */
 
-export function readyEmail({ first, studio, member_url, admin_url, call_url, until, deck }) {
+export function readyEmail({ first, studio, member_url, admin_url, call_url, until, deck, page_url }) {
   const call = call_url
     ? `<p style="margin:0 0 14px">When you've had a look, book a short call. We'll show you how it would work with your real timetable, prices and team.</p><p style="margin:0 0 28px">${button(call_url, 'Book a call', false)}</p>`
     : `<p style="margin:0 0 28px">When you've had a look, reply to this email with a few times that suit you and we'll set up a short call. We'll show you how it would work with your real timetable, prices and team.</p>`;
@@ -420,7 +427,7 @@ export function readyEmail({ first, studio, member_url, admin_url, call_url, unt
 ${deck ? `<p style="margin:0 0 28px"><a href="${esc(deck)}" style="color:${C.green};font-weight:600">The overview (PDF)</a><br><span style="color:${C.mute};font-size:14px">What it costs and how it works, to keep or share with your team.</span></p>` : ''}
 <p style="margin:0 0 6px"><b>Next: a quick call</b></p>
 ${call}
-<p style="margin:0;color:${C.mute};font-size:14px">Your demo is private to you and stays up until ${esc(until)}.</p>
+<p style="margin:0;color:${C.mute};font-size:14px">Your demo is private to you and stays up until ${esc(until)}.${page_url ? ` <a href="${esc(page_url)}" style="color:${C.green}">Your taal page</a> shows where you are and what comes next.` : ''}</p>
 <p style="margin:16px 0 0">Tim<br><span style="color:${C.mute}">Founder, taal</span></p>`);
   const text = `Hi ${first},
 
@@ -433,7 +440,8 @@ Next: a quick call
 ${call_url ? `When you've had a look, book a short call: ${call_url}` : `When you've had a look, reply to this email with a few times that suit you and we'll set up a short call.`}
 We'll show you how it would work with your real timetable, prices and team.
 
-Your demo is private to you and stays up until ${until}.
+Your demo is private to you and stays up until ${until}.${page_url ? `
+Your taal page, with where you are and what comes next: ${page_url}` : ''}
 
 Tim
 Founder, taal`;

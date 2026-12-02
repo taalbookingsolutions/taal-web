@@ -38,6 +38,7 @@
  *   signed:<id>   the exact agreement they signed, as HTML
  */
 import { callLink } from './demos.js';
+import { journeyByToken, journeyToken, journeyView } from './journey.js';
 import { agreementHtml, AGREEMENT_CSS, VERSION } from './agreement.js';
 import { quote, gbp, payLine, PLANS, cleanOrder } from './prices.js';
 import { esc, frame, button, p, small, heading, sign, steps, rows, sendEmail, notify, overviewUrl } from './mail.js';
@@ -116,9 +117,18 @@ ${AGREEMENT_CSS}
 
 async function portal(request, env, url, token, rest) {
   const c = await byToken(env, token);
-  if (!c) return json({ error: "This link doesn't work. Check the email we sent, or reply to it and we'll send a new one." }, 404);
   const method = request.method;
-  if (rest === '' && method === 'GET') return json({ client: view(c, env) });
+  if (!c) {
+    // Before an agreement: their demo, their call and what comes next.
+    const j = rest === '' && method === 'GET' ? await journeyByToken(env, token) : null;
+    if (j) return json({ client: journeyView(j, env, { call_url: callLink(env, { name: j.name, email: j.email, studio: j.studio, ref: j.ref }), overview_url: overviewUrl(env, j.kind) }) });
+    return json({ error: "This link doesn't work. Check the email we sent, or reply to it and we'll send a new one." }, 404);
+  }
+  if (rest === '' && method === 'GET') {
+    // The demo and call that came before, for the stages at the top.
+    const j = await journeyByToken(env, c.token);
+    return json({ client: { ...view(c, env), journey: j ? journeyView(j, env) : null } });
+  }
   if (rest === 'agreement' && method === 'GET') {
     const copy = c.signed ? await env.CLIENTS.get(`signed:${c.id}`) : null;
     return json({ html: copy ? withSignatures(copy, c, env) : agreementHtml(c, env), version: c.signed?.version || VERSION });
@@ -451,6 +461,9 @@ async function offer(request, env) {
   };
   if (!c.studio) fail(400, 'Add the studio name.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)) fail(400, 'Check the email address.');
+  // Someone who built a demo or booked a call already has their page: the agreement carries on at the same link.
+  const jt = await journeyToken(env, c.email);
+  if (jt && !(await env.CLIENTS.get(`token:${jt}`))) c.token = jt;
   log(c, `Agreement offered: ${payLine(quote(c.order))}`);
   await env.CLIENTS.put(`token:${c.token}`, c.id);
   await save(env, c);

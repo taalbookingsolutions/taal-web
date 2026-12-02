@@ -36,6 +36,24 @@ header.top { display:flex; justify-content:space-between; align-items:center; ga
 .track li.now::before { background:linear-gradient(90deg, var(--green) 50%, var(--rule) 50%); }
 .track li.now { color:var(--ink); font-weight:600; }
 .track a { color:inherit; text-decoration:none; }
+.track.j { grid-template-columns:repeat(9, 1fr); }
+.track.j li { font-size:12.5px; line-height:1.3; }
+.where { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+.where h3 { font-family:'Funnel Sans', sans-serif; font-size:13px; font-weight:600; color:var(--mute); margin:0 0 6px; }
+.where ul { margin:0; padding-left:18px; }
+.where li { margin:0 0 4px; }
+.where .you { border-left:3px solid var(--seal); padding-left:14px; }
+.where .us { border-left:3px solid var(--green); padding-left:14px; }
+.where .then { border-left:3px solid var(--rule); padding-left:14px; }
+.path { list-style:none; margin:22px 0 0; padding:0; display:grid; gap:0; border-top:1px solid var(--rule); }
+.path li { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:10px; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--rule); font-size:15px; }
+.path li i { width:10px; height:10px; border-radius:50%; box-shadow:inset 0 0 0 1.6px var(--rule); display:inline-block; }
+.path li.done i { background:var(--green); box-shadow:none; }
+.path li.now i { background:var(--seal); box-shadow:none; }
+.path li.done span { color:var(--mute); }
+.path li small { color:var(--mute); font-size:13px; white-space:nowrap; }
+.app-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+@media (max-width:760px) { .track.j { grid-template-columns:repeat(3, 1fr); row-gap:14px; } .where { grid-template-columns:1fr; } }
 
 /* sections */
 section.card { background:#fff; border-radius:22px; padding:28px 28px 26px; margin:18px 0; }
@@ -214,7 +232,82 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
 
   if (!token) { $('#app').innerHTML = '<p class="empty">This link is missing its private code. Use the link in the email we sent you.</p>'; return; }
 
+  /* ---------- The whole journey, from the first demo to live ---------- */
+  // Each step: done, now (the one in hand) or still to come, with what's needed from them and from us.
+  function steps(c) {
+    const J = c.lead ? c : (c.journey || {});
+    const client = !c.lead, signed = !!c.signed, paid = client && signed && c.build_open;
+    const accountsDone = client && c.needs.every(a => c.accounts[a]);
+    const callDone = client || (J.call && !J.call.cancelled && Date.parse(J.call.at) < Date.now());
+    const list = [
+      { id: 'app', label: 'Your demo', done: client || !!J.demo, you: 'Build a demo of your own app and try it as a member and as the owner.', us: '' },
+      { id: 'call', label: 'A call', done: callDone, you: J.call && J.call.upcoming ? 'Join your call. The link is in your confirmation email.' : 'Book a short call when you’ve had a look.', us: 'Answer your questions and show how it fits your timetable, prices and team. Then send your tailored overview.' },
+      { id: 'agreement', label: 'Agreement', done: signed, you: 'Read your agreement and sign it online.', us: 'Send your agreement once you’re happy with the plan.' },
+      { id: 'payments', label: 'First payment', done: !!paid, you: 'Pay the first invoice. Later payments come by Direct Debit.', us: 'Countersign your agreement.' },
+      { id: 'details', label: 'Your details', done: client && (!!c.brief_submitted || ['review', 'approved', 'live'].includes(c.stage)), you: 'Send your details: logo, photos, timetable, prices and team. It saves as you go.', us: 'Check what you send and ask about anything missing.' },
+      { id: 'accounts', label: 'Your accounts', done: !!accountsDone, you: 'Set up hosting, payments and email in your name, with a guide for each.', us: 'Help with any account that’s stuck.' },
+      { id: 'review', label: 'Review', done: client && !!c.approved, you: 'Try your app, then approve it or ask for changes.', us: 'Build your app from your details, then make any changes you ask for.' },
+      { id: 'golive', label: 'Go live', done: client && c.stage === 'live', you: 'Choose your go-live date, usually when your current provider’s notice ends.', us: 'Connect payments and email, move your members across and train your team.' },
+      { id: 'live', label: 'Live', done: client && c.stage === 'live', you: 'Tell your members. We give you the email.', us: '12 months of updates and support.' },
+    ];
+    const now = list.findIndex(x => !x.done);
+    list.forEach((x, i) => { x.state = x.done ? 'done' : i === now ? 'now' : ''; });
+    return { list, now: now < 0 ? list.length - 1 : now };
+  }
+  function trackHtml(c) {
+    const { list } = steps(c);
+    return `<ol class="track j">${list.map(x => `<li class="${x.state}"><a href="#${x.id === 'app' || x.id === 'call' ? 'where' : x.id === 'golive' || x.id === 'live' ? 'review' : x.id}">${esc(x.label)}</a></li>`).join('')}</ol>`;
+  }
+  // Where they are: their part, ours, what comes after, and the critical path with dates where we know them.
+  function whereHtml(c) {
+    const { list, now } = steps(c);
+    const cur = list[now], after = list.slice(now + 1, now + 3);
+    if (!c.lead && c.stage === 'live') return '';
+    const own = [cur.you];
+    const extra = [];
+    if (!c.lead && cur.id === 'details' && !c.needs.every(a => c.accounts[a])) extra.push('Set up your accounts alongside.');
+    const dates = c.lead ? {} : { agreement: c.signed && c.signed.at, details: c.brief_submitted, review: c.approved, golive: c.go_live, live: c.live_at };
+    const weeks = { details: 'Week 1', accounts: 'Week 1 to 2', review: 'Within 4 weeks of your details', golive: 'Your date' };
+    return `<section class="card" id="where"><h2>Where you are</h2>
+      <div class="where">
+        <div class="you"><h3>Your part now</h3><ul>${own.concat(extra).filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+        <div class="us"><h3>Our part now</h3><ul><li>${esc(cur.us || 'Nothing yet: over to you.')}</li></ul></div>
+        <div class="then"><h3>After that</h3><ul>${after.map(x => `<li>${esc(x.label)}</li>`).join('') || '<li>You’re live</li>'}</ul></div>
+      </div>
+      <ol class="path" aria-label="The steps to going live">${list.map(x => `<li class="${x.state}"><i></i><span>${esc(x.label)}</span><small>${dates[x.id] ? esc(date(dates[x.id])) : x.done ? 'Done' : x.state === 'now' ? 'Now' : esc(weeks[x.id] || '')}</small></li>`).join('')}</ol>
+      <p class="hint" style="margin-top:12px">From signing, your app is ready to try within about four weeks of your details. You choose when it goes live.</p></section>`;
+  }
+  // Their app as it is now: the demo before an agreement, the latest build after.
+  function appHtml(c) {
+    if (c.lead) {
+      const d = c.demo;
+      if (!d) return `<section class="card" id="app"><h2>Your app</h2><p class="lede">Build a demo of your own app in about a minute: your name, colours and kind of studio.</p><a class="btn" href="/demo">Build your demo</a></section>`;
+      return `<section class="card" id="app"><h2>Your app <span class="chip ${d.live ? '' : 'off'}">${d.live ? 'Demo' : 'Ended'}</span></h2>
+        <p class="lede">${d.live ? `Your demo, with sample members and bookings. It stays up until ${esc(date(d.expires_at))}.` : 'Your demo has ended. Build another whenever you like.'}</p>
+        <div class="app-links">${d.live ? `<a class="btn" href="${esc(d.member_url)}" target="_blank" rel="noopener">Open your app</a><a class="btn ghost" href="${esc(d.admin_url)}" target="_blank" rel="noopener">Open the back office</a>` : '<a class="btn" href="/demo">Build your demo</a>'}</div></section>`;
+    }
+    if (c.stage === 'live' || !c.review_sent) return '';
+    return '';
+  }
+  function callHtml(c) {
+    const k = c.call;
+    if (k && k.upcoming) return `<section class="card" id="call"><h2>Your call <span class="chip">Booked</span></h2><p class="lede">${esc(new Date(k.at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }))}, UK time. The link to join is in your confirmation email.</p></section>`;
+    return `<section class="card" id="call"><h2>A call</h2><p class="lede">Thirty minutes on Zoom: your questions, how it would work with your timetable, prices and team, and what it would cost. Afterwards we send an overview made for your studio.</p>
+      <div class="app-links">${c.call_url ? `<a class="btn" href="${esc(c.call_url)}">Book a call</a>` : ''}${c.overview_url ? `<a class="btn ghost" href="${esc(c.overview_url)}" target="_blank" rel="noopener">The overview (PDF)</a>` : ''}</div></section>`;
+  }
+  function renderLead() {
+    const c = C;
+    const first = (c.name || '').split(' ')[0];
+    $('#help').innerHTML = c.contact ? `Questions? <a href="mailto:${esc(c.contact)}">${esc(c.contact)}</a>` : '';
+    const next = c.call && c.call.upcoming ? 'Your call is booked. Have your questions ready, and your current prices if you can.'
+      : c.demo && c.demo.live ? 'Try your demo, then book a short call when you’re ready.' : 'Build a demo of your own app, then book a short call.';
+    $('#app').innerHTML = `<div class="hello"><h1>${first ? 'Hi ' + esc(first) : esc(c.studio || 'Welcome')}</h1>
+        <p class="next">${c.studio ? `<b>${esc(c.studio)}.</b> ` : ''}${esc(next)}</p>${trackHtml(c)}</div>
+      ${whereHtml(c)}${appHtml(c)}${callHtml(c)}`;
+  }
+
   function render() {
+    if (C.lead) return renderLead();
     const c = C, signed = !!c.signed, stage = c.stage;
     const idx = ['offered', 'signed', 'building', 'review', 'approved', 'live'].indexOf(stage);
     const tracker = [
@@ -237,8 +330,9 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
       <div class="hello">
         <h1>${first ? 'Hi ' + esc(first) : esc(c.studio)}</h1>
         <p class="next"><b>${esc(c.studio)}.</b> ${esc(next)}</p>
-        <ol class="track">${tracker.map(([id, label, done], i) => `<li class="${done ? 'done' : i === nowAt ? 'now' : ''}"><a href="#${id}">${esc(label)}</a></li>`).join('')}</ol>
+        ${trackHtml(c)}
       </div>
+      ${whereHtml(c)}
       ${agreementCard()}
       ${paymentsCard()}
       ${detailsCard()}

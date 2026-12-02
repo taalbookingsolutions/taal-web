@@ -618,6 +618,8 @@ async function leadUpdate(request, env, id) {
   if ('summary_note' in b) meta.summary_note = String(b.summary_note || '').slice(0, 900);
   if ('summary_hold' in b) meta.summary_hold = b.summary_hold === true;
   if ('closed' in b) meta.closed = b.closed === true;
+  // They asked not to be shown to the partner who introduced them: the partner keeps only the studio's name, stage and payments.
+  if ('partner_hidden' in b) meta.partner_hidden = b.partner_hidden === true;
   const left = Math.max(60, Math.round((Date.parse(meta.created_at || new Date().toISOString()) + 365 * DAY - Date.now()) / 1000));
   await env.ENQUIRIES.put(key, got.value, { expirationTtl: left, metadata: meta });
   return json({ ok: true, lead: { id, ...meta } });

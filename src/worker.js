@@ -22,6 +22,7 @@ import { count, pruneVisits, visitsApi } from './visits.js';
 import { checkUptime } from './uptime.js';
 import { callDesk } from './calldesk.js';
 import { overviewRoutes } from './overview.js';
+import { partnerRoutes } from './partners.js';
 import { threadRoutes } from './messages.js';
 
 export default {
@@ -85,10 +86,10 @@ async function handle(request, env) {
     if (url.pathname === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) return unsubscribe(request, env, url);
     // A studio's private portal and its agreement: taal.solutions/client/<token>, /agreement/<token>.
     if (url.pathname === '/agreement/sample' || url.pathname === '/agreement/sample/') return agreementPage(env, 'sample');
-    const portal = url.pathname.match(/^\/(client|agreement)\/([a-f0-9]{32})\/?$/);
+    const portal = url.pathname.match(/^\/(client|agreement|partner)\/([a-f0-9]{32})\/?$/);
     if (portal) {
       if (portal[1] === 'agreement') return agreementPage(env, portal[2]);
-      const page = await env.ASSETS.fetch(new Request(new URL('/client', url), request));
+      const page = await env.ASSETS.fetch(new Request(new URL(portal[1] === 'partner' ? '/partner' : '/client', url), request));
       const res = new Response(page.body, page);
       res.headers.set('x-robots-tag', 'noindex');
       res.headers.set('referrer-policy', 'no-referrer');
@@ -97,7 +98,7 @@ async function handle(request, env) {
     // The overview made for one studio after a call: taal.solutions/overview/<token>.
     if (url.pathname.startsWith('/overview/')) { const ov = await overviewRoutes(request, env, url); if (ov) return ov; }
     if (url.pathname.startsWith('/api/')) {
-      const res = (await callDesk(request, env, url)) || (await overviewRoutes(request, env, url)) || (await threadRoutes(request, env, url)) || (await clients(request, env, url)) || (await demos(request, env, url));
+      const res = (await callDesk(request, env, url)) || (await overviewRoutes(request, env, url)) || (await threadRoutes(request, env, url)) || (await partnerRoutes(request, env, url)) || (await clients(request, env, url)) || (await demos(request, env, url));
       if (res) return res;
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);

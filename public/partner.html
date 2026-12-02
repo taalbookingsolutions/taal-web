@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your taal sales partner page</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F2F3EE">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family:'Funnel Display'; src:url('/fonts/funnel-display.woff2') format('woff2'); font-weight:300 800; font-display:swap; }
+@font-face { font-family:'Funnel Sans'; src:url('/fonts/funnel-sans.woff2') format('woff2'); font-weight:300 800; font-display:swap; }
+:root { --paper:#F2F3EE; --ink:#13201E; --mute:#55625F; --rule:#D3DAD3; --green:#0F5C57; --deep:#0A3F3B; --tint:#E3E9E3; --seal:#A8382B; --amber:#F3E7C9; }
+* { box-sizing:border-box; }
+html { background:var(--paper); scroll-behavior:smooth; scroll-padding-top:20px; }
+body { margin:0; color:var(--ink); font-family:'Funnel Sans', system-ui, sans-serif; font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+a { color:var(--green); text-underline-offset:3px; }
+:focus-visible { outline:2px solid var(--green); outline-offset:3px; border-radius:6px; }
+h1, h2, h3 { font-family:'Funnel Display', sans-serif; font-weight:650; margin:0; letter-spacing:-0.02em; }
+p { margin:0; }
+.wrap { max-width:920px; margin:0 auto; padding:0 20px; }
+header.top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:22px 0; }
+.logo { display:inline-flex; align-items:center; gap:8px; font-family:'Funnel Display', sans-serif; font-weight:650; font-size:22px; letter-spacing:-0.03em; color:var(--ink); text-decoration:none; }
+.top .help { font-size:14px; color:var(--mute); text-align:right; }
+.hello { padding:28px 0 6px; }
+.hello h1 { font-size:clamp(34px, 6vw, 54px); line-height:1; letter-spacing:-0.04em; }
+.hello .next { margin-top:14px; font-size:18px; color:#33403D; max-width:640px; }
+.link { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:22px; }
+.link code { font:600 17px 'Funnel Sans', sans-serif; background:#fff; border-radius:999px; padding:10px 18px; }
+
+/* the money: four figures on a rule, not boxes */
+.money { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; margin:30px 0 8px; border-top:2px solid var(--ink); }
+.money div { padding:14px 16px 4px 0; }
+.money div + div { padding-left:16px; border-left:1px solid var(--rule); }
+.money b { display:block; font-family:'Funnel Display', sans-serif; font-size:clamp(26px, 4vw, 36px); font-weight:650; letter-spacing:-0.03em; line-height:1.1; }
+.money span { font-size:14px; color:var(--mute); }
+.money .owed b { color:var(--seal); }
+
+section.card { background:#fff; border-radius:22px; padding:28px 28px 26px; margin:18px 0; }
+.card > h2 { font-size:26px; margin-bottom:6px; }
+.card > .lede { color:var(--mute); margin-bottom:18px; max-width:640px; }
+.chip { display:inline-block; font-size:12.5px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--tint); color:var(--green); white-space:nowrap; }
+.chip.wait { background:var(--amber); color:#6B4B12; }
+.chip.off { background:var(--paper); color:var(--mute); }
+.chip.no { background:#F6E1DD; color:#8A2A1E; }
+
+/* studios */
+details.st { border-top:1px solid var(--rule); }
+details.st:last-of-type { border-bottom:1px solid var(--rule); }
+details.st > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:14px 2px; }
+details.st > summary::-webkit-details-marker { display:none; }
+details.st > summary::after { content:''; width:9px; height:9px; border:solid var(--mute); border-width:0 2px 2px 0; transform:rotate(45deg); margin:-4px 4px 0 0; transition:transform .25s; }
+details.st[open] > summary::after { transform:rotate(225deg); margin-top:4px; }
+summary .who b { font-family:'Funnel Display', sans-serif; font-size:18px; font-weight:650; display:block; line-height:1.2; }
+summary .who small { color:var(--mute); font-size:14px; }
+.stbody { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:22px; padding:4px 2px 22px; }
+dl.kv { display:grid; grid-template-columns:110px 1fr; margin:0; font-size:15px; }
+dl.kv dt { color:var(--mute); padding:5px 0; }
+dl.kv dd { margin:0; padding:5px 0; overflow-wrap:anywhere; }
+table.pay { width:100%; border-collapse:collapse; font-size:14.5px; }
+table.pay th, table.pay td { text-align:left; padding:8px 10px 8px 0; border-bottom:1px solid var(--rule); vertical-align:top; }
+table.pay thead th { font-size:13px; color:var(--mute); font-weight:600; border-bottom:1.5px solid var(--ink); }
+table.pay .r { text-align:right; white-space:nowrap; }
+table.pay tfoot td { font-weight:650; border-bottom:0; }
+.empty { color:var(--mute); }
+
+/* lists */
+.up { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+label.f { display:block; margin:0 0 14px; }
+label.f > span { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
+label.f > small, .hint { display:block; font-size:13px; color:var(--mute); margin-top:5px; }
+input[type=text], input[type=file], textarea { width:100%; font:inherit; font-size:16px; color:var(--ink); background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:11px 13px; }
+input[type=file] { padding:9px 11px; font-size:14.5px; }
+input:focus, textarea:focus { outline:0; border-color:var(--green); }
+textarea { min-height:132px; resize:vertical; }
+.check { display:flex; gap:10px; align-items:flex-start; margin:6px 0 14px; cursor:pointer; font-size:15px; }
+.check input { width:20px; height:20px; margin:2px 0 0; accent-color:var(--green); flex:none; }
+.btn { display:inline-flex; align-items:center; gap:8px; font:inherit; font-weight:600; font-size:16px; border:0; border-radius:999px; padding:13px 22px; cursor:pointer; text-decoration:none; background:var(--green); color:#fff; }
+.btn:hover { background:var(--deep); color:#fff; }
+.btn.ghost { background:transparent; color:var(--green); box-shadow:inset 0 0 0 1.5px var(--green); }
+.btn.ghost:hover { background:var(--tint); }
+.btn.small { padding:8px 14px; font-size:14px; }
+.btn[disabled] { opacity:.5; cursor:default; }
+.msg { margin-top:12px; font-size:14.5px; color:#9B2C1F; min-height:1em; }
+.list { margin-top:24px; }
+.list h3 { font-size:18px; display:flex; flex-wrap:wrap; gap:8px; align-items:baseline; }
+.list h3 small { font-family:'Funnel Sans', sans-serif; font-size:14px; font-weight:400; color:var(--mute); }
+.list .reply { margin:8px 0 0; padding:10px 14px; background:var(--paper); border-radius:12px; font-size:15px; }
+ul.rows { list-style:none; margin:10px 0 0; padding:0; border-top:1px solid var(--rule); }
+ul.rows li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--rule); font-size:15px; }
+ul.rows li small { display:block; color:var(--mute); font-size:13px; }
+.docs { display:flex; flex-wrap:wrap; gap:10px; }
+footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
+@media (max-width:760px) {
+  .money { grid-template-columns:1fr 1fr; }
+  .money div:nth-child(3) { padding-left:0; border-left:0; }
+  .money div:nth-child(n+3) { border-top:1px solid var(--rule); }
+  .stbody, .up { grid-template-columns:1fr; }
+  section.card { padding:22px 18px 20px; border-radius:18px; }
+  details.st > summary { grid-template-columns:minmax(0,1fr) auto; }
+  details.st > summary .chip { grid-column:1; justify-self:start; }
+  details.st > summary::after { grid-row:1; grid-column:2; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } details.st > summary::after { transition:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="/" aria-label="taal"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>taal</a>
+    <p class="help" id="help"></p>
+  </header>
+  <main id="app"><p class="empty">Loading your page…</p></main>
+  <footer>This page is private to you: don't share the link. The studios' details are here so you can follow up with them; please don't use them for anything else.</footer>
+</div>
+<script>
+(function () {
+  const token = (location.pathname.match(/\/partner\/([a-f0-9]{32})/) || [])[1];
+  const app = document.getElementById('app');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const gbp = (n) => '£' + Number(n || 0).toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const day = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' }) : '';
+  const when = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' }) : '';
+  let P = null;
+
+  if (!token) { app.innerHTML = '<p class="empty">This link is incomplete. Open it again from your email.</p>'; return; }
+  load();
+
+  async function load() {
+    try {
+      const r = await fetch('/api/partner/' + token, { cache: 'no-store' });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'This page could not load.');
+      P = d.partner; draw();
+    } catch (e) { app.innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; }
+  }
+
+  function chip(key, label) {
+    const cls = { live: '', approved: '', signed: '', building: '', review: '', offered: 'wait', call: 'wait', called: 'wait', demo: 'off', closed: 'no' }[key];
+    return '<span class="chip ' + (cls || '') + '">' + esc(label) + '</span>';
+  }
+
+  function draw() {
+    const t = P.totals;
+    document.getElementById('help').innerHTML = P.contact ? 'Questions? <a href="mailto:' + esc(P.contact) + '">' + esc(P.contact) + '</a>' : '';
+    app.innerHTML = `
+      <div class="hello">
+        <h1>Hi ${esc(P.first || 'there')}.</h1>
+        <p class="next">The studios you've introduced, how far each has got and what they pay. You earn ${esc(P.rate)}% of each setup payment as it comes in.</p>
+        <div class="link"><code id="lnk">${esc(P.link.replace(/^https?:\/\//, ''))}</code><button class="btn ghost small" id="copy" type="button">Copy your link</button><span class="hint" id="copied" aria-live="polite"></span></div>
+      </div>
+      <div class="money" aria-label="Your earnings">
+        <div><b>${gbp(t.earned)}</b><span>Earned so far</span></div>
+        <div><b>${gbp(t.paid)}</b><span>Paid to you</span></div>
+        <div class="${t.owed > 0 ? 'owed' : ''}"><b>${gbp(t.owed)}</b><span>Due to you</span></div>
+        <div><b>${gbp(t.expected)}</b><span>Still to come, as studios pay</span></div>
+      </div>
+
+      <section class="card" id="studios">
+        <h2>Your studios</h2>
+        <p class="lede">${t.studios ? `${t.studios} studio${t.studios === 1 ? '' : 's'} came through your link${t.signed ? `, ${t.signed} signed` : ''}. Open one for their details and payments.` : 'Studios appear here once they make a demo or book a call through your link.'}</p>
+        ${P.studios.map(studioHtml).join('')}
+      </section>
+
+      ${P.payouts.length ? `<section class="card" id="paid"><h2>Paid to you</h2>
+        <table class="pay"><thead><tr><th>Date</th><th>Note</th><th class="r">Amount</th></tr></thead><tbody>
+        ${P.payouts.map((x) => `<tr><td>${esc(day(x.at))}</td><td>${esc(x.note || '')}</td><td class="r">${gbp(x.amount)}</td></tr>`).join('')}
+        </tbody></table></section>` : ''}
+
+      <section class="card" id="lists">
+        <h2>Studios you plan to approach</h2>
+        <p class="lede">Send the list before you reach out. We check it against every other partner's list and the studios already talking to us, then approve it, so nobody is approached twice. Approved studios are kept for you for six months.</p>
+        <form id="up" novalidate>
+          <div class="up">
+            <label class="f"><span>A spreadsheet</span><input type="file" id="file" accept=".csv,.xlsx,.txt,text/csv"><small>Excel or CSV, with the studio's name first. Area and website help us match them.</small></label>
+            <label class="f"><span>Or paste the studios</span><textarea id="text" placeholder="Flow Yoga, Clapham, flowyoga.co.uk&#10;Lift Club, Battersea"></textarea><small>One a line. Copying rows straight from Excel works too.</small></label>
+          </div>
+          <label class="f"><span>A note for us <small style="display:inline;font-weight:400">(optional)</small></span><input type="text" id="note" maxlength="500" placeholder="Visiting these in person in January"></label>
+          <label class="check"><input type="checkbox" id="ok"> <span>These are businesses I plan to approach for taal, and the details are from their public listings or I have permission to share them.</span></label>
+          <button class="btn" id="send" type="submit">Send for approval</button>
+          <p class="msg" id="upMsg" role="status"></p>
+        </form>
+        ${P.lists.map(listHtml).join('')}
+      </section>
+
+      <section class="card">
+        <h2>Your documents</h2>
+        <p class="lede">Confidential: for you, not for studios.</p>
+        <div class="docs">
+          <a class="btn ghost small" href="/docs/taal-sales-partner-info.pdf" target="_blank" rel="noopener">Sales partner info</a>
+          <a class="btn ghost small" href="/docs/taal-sales-partner-proposal.pdf" target="_blank" rel="noopener">Sales partner proposal</a>
+          <a class="btn ghost small" href="/taal-overview.pdf" target="_blank" rel="noopener">The overview for studios</a>
+          <a class="btn ghost small" href="/compare?ref=${encodeURIComponent(P.code)}" target="_blank" rel="noopener">The cost comparison</a>
+        </div>
+      </section>`;
+    wire();
+  }
+
+  function studioHtml(s) {
+    const c = s.client;
+    const facts = [['Name', s.name], ['Email', s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ''], ['Phone', s.phone ? `<a href="tel:${esc(s.phone.replace(/\s/g, ''))}">${esc(s.phone)}</a>` : ''],
+      ['First contact', esc(day(s.first_at))], ['Demo', esc(day(s.demo_at))], ['Call', esc(s.call_at ? when(s.call_at) : '')], ['Looking at', esc(s.package || '')],
+      ['Signed', c && c.signed_at ? esc(day(c.signed_at)) : ''], ['Live', c && c.live_at ? esc(day(c.live_at)) : c && c.go_live ? 'Planned ' + esc(day(c.go_live)) : '']]
+      .filter((f) => f[1]).map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Name' ? esc(v) : v}</dd>`).join('');
+    const sub = c ? `${esc(c.plan)}, ${gbp(c.total)}` : s.closed ? 'Not going ahead' : s.call_at ? (Date.parse(s.call_at) > Date.now() ? 'Call ' + esc(when(s.call_at)) : 'Call ' + esc(day(s.call_at))) : 'Demo ' + esc(day(s.demo_at || s.first_at));
+    return `<details class="st"><summary><span class="who"><b>${esc(s.studio || s.name || s.email)}</b><small>${sub}</small></span>${chip(s.stage.key, s.stage.label)}</summary>
+      <div class="stbody">${s.hidden ? '<p class="empty">They asked us to keep their contact details private.</p>' : `<dl class="kv">${facts}</dl>`}<div>${c ? payHtml(c) : `<p class="empty">${s.closed ? "They've decided not to go ahead for now." : 'Payments show here once they sign.'}</p>`}</div></div></details>`;
+  }
+
+  function payHtml(c) {
+    const st = (x) => x.status === 'paid' ? '<span class="chip">Paid</span>' : x.status === 'paying' ? `<span class="chip">${x.done} of ${x.count} paid</span>` : x.status === 'due' ? '<span class="chip wait">Due</span>' : '<span class="chip off">Later</span>';
+    return `<table class="pay"><thead><tr><th>They pay</th><th class="r">Amount</th><th class="r">You get</th><th>Status</th></tr></thead><tbody>
+      ${c.schedule.map((x) => `<tr><td>${esc(x.label)}</td><td class="r">${gbp(x.amount)}</td><td class="r">${gbp(x.share)}${x.each_share ? `<br><small style="color:var(--mute)">${gbp(x.each_share)} a month</small>` : ''}</td><td>${st(x)}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td>In total</td><td class="r">${gbp(c.total)}</td><td class="r">${gbp(c.commission)}</td><td>${gbp(c.earned)} so far</td></tr></tfoot></table>`;
+  }
+
+  function listHtml(l) {
+    const n = (s) => l.rows.filter((r) => r.status === s).length;
+    const sum = [['approved', 'approved'], ['waiting', 'waiting'], ['taken', 'already taken'], ['declined', 'not this time']].filter(([s]) => n(s)).map(([s, w]) => `${n(s)} ${w}`).join(', ');
+    const chipOf = (r) => r.status === 'approved' ? '<span class="chip">Approved</span>' : r.status === 'waiting' ? '<span class="chip wait">Waiting</span>' : r.status === 'declined' ? '<span class="chip off">Not this time</span>' : `<span class="chip ${r.why === 'Already one of yours' ? '' : 'no'}">${esc(r.why || 'Taken')}</span>`;
+    return `<div class="list"><h3>Sent ${esc(day(l.at))} <small>${l.rows.length} studio${l.rows.length === 1 ? '' : 's'}: ${esc(sum)}</small></h3>
+      ${l.reply ? `<p class="reply">${esc(l.reply)}</p>` : ''}
+      <ul class="rows">${l.rows.map((r) => `<li><span>${esc(r.studio)}${r.area || r.website ? `<small>${esc([r.area, r.website].filter(Boolean).join(', '))}</small>` : ''}</span>${chipOf(r)}</li>`).join('')}</ul></div>`;
+  }
+
+  function wire() {
+    document.getElementById('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(P.link); document.getElementById('copied').textContent = 'Copied'; } catch { document.getElementById('copied').textContent = P.link; }
+    };
+    if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
+    document.getElementById('up').onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('upMsg'), btn = document.getElementById('send');
+      const file = document.getElementById('file').files[0], text = document.getElementById('text').value.trim();
+      msg.className = 'msg';
+      if (!file && !text) { msg.textContent = 'Choose a spreadsheet or paste the studios first.'; return; }
+      if (!document.getElementById('ok').checked) { msg.textContent = 'Tick the box to confirm the list is yours to share.'; return; }
+      const fd = new FormData();
+      if (file) fd.append('file', file); else fd.append('text', text);
+      fd.append('note', document.getElementById('note').value);
+      btn.disabled = true; msg.textContent = 'Checking…';
+      try {
+        const r = await fetch('/api/partner/' + token + '/list', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "That didn't send. Try again.");
+        P = d.partner; draw();
+        const m = document.getElementById('upMsg'); m.className = 'msg ok'; m.style.color = 'var(--green)';
+        m.textContent = "Sent. We'll check it and email you when it's approved.";
+        document.getElementById('lists').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) { msg.textContent = err.message; btn.disabled = false; }
+    };
+  }
+})();
+</script>
+</body>
+</html>

@@ -26,3 +26,4 @@ Every change to this project is checked against this list before it ships. The f
 - IP fingerprint for rate limits: `limit` in `src/demos.js`
 - Upload rights and the copyright clause: `public/client.html`, `public/demo.html`, `src/agreement.js`
 - Business name and address: `COMPANY_NAME` and `BUSINESS_ADDRESS` in `wrangler.jsonc`
+- Sales partners see only the studios that came through their own link, and nothing a studio asked to keep from them (`partner_hidden`): `src/partners.js`, explained under Sales partners in `public/privacy.html`. Prospect lists ask the partner to confirm the details are theirs to share.

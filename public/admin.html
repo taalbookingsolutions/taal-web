@@ -84,7 +84,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
 </head>
 <body>
 <main>
-  <div class="bar"><h1>taal admin</h1><div class="tabs" id="tabs" hidden><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tClients" aria-pressed="false">Clients</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
+  <div class="bar"><h1>taal admin</h1><div class="tabs" id="tabs" hidden><button id="tLeads" aria-pressed="true">Leads</button><button id="tCalls" aria-pressed="false">Calls</button><button id="tClients" aria-pressed="false">Clients</button><button id="tPartners" aria-pressed="false">Partners</button><button id="tVisits" aria-pressed="false">Visits</button><button class="green" id="tNew">New agreement</button></div></div>
   <form id="login"><input type="password" id="key" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"> <button>Sign in</button><p class="msg" id="msg"></p></form>
   <div id="view"></div>
 </main>
@@ -110,7 +110,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
   const STAGE = { offered: 'Agreement sent', signed: 'Signed', building: 'Building', review: 'In review', approved: 'Approved', live: 'Live' };
 
   function tab(t) {
-    ['tLeads', 'tCalls', 'tClients', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
+    ['tLeads', 'tCalls', 'tClients', 'tPartners', 'tVisits'].forEach(id => $(id).setAttribute('aria-pressed', String(id === t)));
   }
 
   /* ---------- Leads ---------- */
@@ -147,7 +147,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     row.innerHTML = `<td colspan="7"><div class="cols"><div>
       ${isCall ? `<label class="f">Personal note for the call summary <span class="mute">(goes at the top of the email an hour after the call)</span><textarea id="lNote">${esc(x.summary_note || '')}</textarea></label>
       <div class="actions"><button class="green" id="lSave">Save note</button><label class="c"><input type="checkbox" id="lHold" ${x.summary_hold ? 'checked' : ''}> Don't send the summary</label></div>` : ''}
-      <div class="actions"><button class="green" id="lTail">Tailored overview</button><button id="lOffer">Send an agreement</button><label class="c"><input type="checkbox" id="lClosed" ${x.closed ? 'checked' : ''}> Not going ahead (stops follow-ups)</label></div>
+      <div class="actions"><button class="green" id="lTail">Tailored overview</button><button id="lOffer">Send an agreement</button><label class="c"><input type="checkbox" id="lClosed" ${x.closed ? 'checked' : ''}> Not going ahead (stops follow-ups)</label>${x.ref ? `<label class="c"><input type="checkbox" id="lHide" ${x.partner_hidden ? 'checked' : ''}> Hide their details from ${esc(x.ref)}</label>` : ''}</div>
       <p class="msg" id="lMsg"></p></div>
       <div><dl class="kv">${[['Studio', x.studio], ['Name', x.name], ['Email', x.email], ['Phone', x.phone], ['Looking at', x.package], ['Note', x.note || x.notes], ['Partner', x.ref]].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div></td>`;
     tr.after(row);
@@ -157,6 +157,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
       $('lHold').onchange = () => upd({ summary_hold: $('lHold').checked });
     }
     $('lClosed').onchange = () => upd({ closed: $('lClosed').checked });
+    if ($('lHide')) $('lHide').onchange = () => upd({ partner_hidden: $('lHide').checked });
     $('lOffer').onclick = () => showNew(x);
     $('lTail').onclick = () => tailored(row, x);
     const tp = document.createElement('div'); tp.className = 'panel'; tp.style.marginTop = '14px';
@@ -348,6 +349,88 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     });
   }
 
+  /* ---------- Sales partners: their studios, money, payouts and lists to approve ---------- */
+  async function showPartners() {
+    tab('tPartners'); history.replaceState(null, '', '#partners');
+    const { partners } = await req('partners');
+    $('view').innerHTML = `<div class="panel"><h2>Add a sales partner</h2>
+      <p class="mute" style="margin-top:-6px">They get their own page with their studios, payments and lists, and a link for studios: taal.solutions/r/&lt;code&gt;.</p>
+      <div class="grid"><label class="f">Name<input id="pName" maxlength="80"></label><label class="f">Email<input id="pEmail" type="email" maxlength="200"></label>
+      <label class="f">Link code<input id="pCode" maxlength="30" placeholder="their first name"></label><label class="f">Commission %<input id="pRate" type="number" min="0" max="50" step="0.5" value="20"></label></div>
+      <div class="actions" style="margin-top:12px"><button class="green" id="pAdd">Add partner</button><label class="c"><input type="checkbox" id="pSend" checked> Email them their page</label></div><p class="msg" id="pMsg"></p></div>` +
+      (partners.length ? `<table><thead><tr><th>Partner</th><th>Studios</th><th>Signed</th><th>Earned</th><th>Due to them</th><th>Still to come</th><th>Lists</th></tr></thead><tbody>${
+        partners.map(x => `<tr class="click" data-code="${esc(x.code)}"><td><b class="${x.active ? '' : 'off'}">${esc(x.name)}</b> <span class="ref">${esc(x.code)}</span><br><span class="mute">${esc(x.email)}, ${esc(x.rate)}%</span></td><td>${x.totals.studios}</td><td>${x.totals.signed}</td><td>${gbp(x.totals.earned)}</td><td>${x.totals.owed ? `<span class="tag you">${gbp(x.totals.owed)}</span>` : gbp(0)}</td><td>${gbp(x.totals.expected)}</td><td>${x.waiting ? `<span class="tag you">${x.waiting} to check</span>` : ''}</td></tr>`).join('')
+      }</tbody></table>` : '');
+    $('pCode').oninput = () => { $('pCode').dataset.touched = '1'; };
+    $('pName').oninput = () => { if (!$('pCode').dataset.touched) $('pCode').value = $('pName').value.trim().split(' ')[0].toLowerCase().replace(/[^a-z0-9-]/g, ''); };
+    $('pAdd').onclick = async () => {
+      try {
+        const r = await post('partners', { name: $('pName').value, email: $('pEmail').value, code: $('pCode').value, rate: $('pRate').value });
+        if ($('pSend').checked) await post('partners/' + r.partner.code, { action: 'send' });
+        showPartner(r.partner.code, $('pSend').checked ? 'Added, and their page is in their inbox.' : 'Added.');
+      } catch (e) { $('pMsg').textContent = e.message; }
+    };
+    document.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => showPartner(tr.dataset.code)));
+  }
+
+  async function showPartner(code, flash = '') {
+    tab('tPartners'); history.replaceState(null, '', '#partner=' + code);
+    const draw = (P, note = '') => {
+      const t = P.totals;
+      const pay = (c) => c ? `${esc(c.plan)}, ${gbp(c.total)}<br><span class="mute">${gbp(c.earned)} of ${gbp(c.commission)} earned</span>` : '';
+      const lists = P.lists.map(l => {
+        const waiting = l.rows.map((r, i) => [r, i]).filter(([r]) => r.status === 'waiting' || (r.status === 'taken' && r.why && r.why.kind === 'asked'));
+        return `<div class="panel" data-list="${esc(l.id)}"><div class="calls-head"><h3 style="margin:0">List sent ${esc(date(l.at))} <span class="tag ${l.status === 'waiting' ? 'you' : ''}">${l.status === 'waiting' ? 'To check' : 'Done'}</span></h3>${waiting.length ? `<span><button class="ghost" data-all>Tick all that are free</button></span>` : ''}</div>
+          ${l.note ? `<p class="mute">Their note: ${esc(l.note)}</p>` : ''}
+          <table style="margin-top:10px"><thead><tr><th>Studio</th><th class="hide-sm">Area and website</th><th>Check</th><th>Decision</th></tr></thead><tbody>${l.rows.map((r, i) => {
+            const by = r.why && r.why.by ? ` <span class="ref">${esc(r.why.by)}</span>` : '';
+            const check = r.why ? `<span class="tag wait">${esc(r.shown || r.why.kind)}</span>${by}` : '<span class="tag">Free</span>';
+            const can = r.status === 'waiting' || (r.status === 'taken' && r.why && r.why.kind === 'asked');
+            const dec = can ? `<select data-i="${i}" aria-label="Decision for ${esc(r.studio)}"><option value="">Waiting</option><option value="approved">Approve</option><option value="declined">Not this time</option></select>`
+              : `<span class="tag ${r.status === 'approved' ? '' : 'wait'}">${esc({ approved: 'Approved', declined: 'Not this time', taken: 'Taken' }[r.status] || r.status)}</span>`;
+            return `<tr><td><b>${esc(r.studio)}</b>${r.contact ? `<br><span class="mute">${esc(r.contact)}</span>` : ''}</td><td class="hide-sm">${esc([r.area, r.website].filter(Boolean).join(', '))}</td><td>${check}</td><td>${dec}</td></tr>`;
+          }).join('')}</tbody></table>
+          ${waiting.length ? `<label class="f" style="margin-top:12px">A note back to them <span class="mute">(optional, in the email)</span><textarea data-reply placeholder="Good luck with these."></textarea></label><div class="actions"><button class="green" data-save>Save and email them</button></div>` : l.reply ? `<p class="mute">You wrote: ${esc(l.reply)}</p>` : ''}</div>`;
+      }).join('');
+      $('view').innerHTML = `<p><a href="#partners" id="back">← All partners</a></p>
+      <div class="panel"><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">${esc(P.name)} <span class="ref">${esc(P.code)}</span> ${P.active ? '' : '<span class="tag wait">Paused</span>'}</h2>
+        <span><a href="${esc(P.page_url)}" target="_blank" rel="noopener">Their page</a> &nbsp; <button class="ghost" id="pCopy" style="padding:5px 12px">Copy link</button></span></div>
+        <p class="mute" style="margin:0 0 12px">${esc(P.email)}. Link for studios: ${esc(P.link)}. ${P.sent_at ? `Page emailed ${esc(date(P.sent_at))}.` : 'Page not emailed yet.'}</p>
+        <div class="partners" style="margin:0"><div><b>${t.studios}</b> studios</div><div><b>${t.signed}</b> signed</div><div><b>${gbp(t.earned)}</b> earned</div><div><b>${gbp(t.paid)}</b> paid to them</div><div><b>${gbp(t.owed)}</b> due to them</div><div><b>${gbp(t.expected)}</b> still to come</div></div>
+        <div class="grid" style="margin-top:14px"><label class="f">Commission %<input id="eRate" type="number" min="0" max="50" step="0.5" value="${esc(P.rate)}"></label><label class="f">Email<input id="eEmail" value="${esc(P.email)}"></label></div>
+        <div class="actions" style="margin-top:12px"><button id="eSave">Save</button><button class="ghost" id="eSend">Email them their page</button><label class="c"><input type="checkbox" id="eActive" ${P.active ? 'checked' : ''}> Page works</label><button class="ghost" id="eToken">New page link</button></div>
+        <p class="msg ${note ? 'ok' : ''}" id="eMsg">${esc(note)}</p></div>
+      ${lists}
+      <div class="panel"><h3 style="margin-top:0">Their studios</h3>${P.studios.length ? `<table><thead><tr><th>Studio</th><th>Stage</th><th class="hide-sm">Contact</th><th>Payments</th></tr></thead><tbody>${P.studios.map(s => `<tr><td><b>${esc(s.studio)}</b><br><span class="mute">since ${esc(date(s.first_at))}</span></td><td><span class="tag">${esc(s.stage.label)}</span></td><td class="hide-sm">${esc(s.name)}<br><span class="mute">${esc(s.email)}</span></td><td>${pay(s.client)}</td></tr>`).join('')}</tbody></table>` : '<p class="mute">No studios through their link yet.</p>'}</div>
+      <div class="panel"><h3 style="margin-top:0">Paid to them</h3>
+        ${P.payouts.length ? `<div class="offs">${P.payouts.map(x => `<div><span>${esc(date(x.at))}: <b>${gbp(x.amount)}</b> ${x.note ? `<span class="mute">${esc(x.note)}</span>` : ''}</span><button class="ghost" data-unpay="${esc(x.id || '')}" style="padding:4px 10px;font-size:13px">Remove</button></div>`).join('')}</div>` : '<p class="mute">Nothing recorded yet.</p>'}
+        <div class="grid" style="margin-top:12px"><label class="f">Amount (£)<input id="yAmt" type="number" min="0" step="0.01" value="${t.owed || ''}"></label><label class="f">Date<input id="yAt" type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label class="f">Note<input id="yNote" maxlength="200" placeholder="Bank transfer, December"></label></div>
+        <div class="actions" style="margin-top:10px"><button class="green" id="yAdd">Record a payment to them</button></div></div>`;
+      const act = async (body, ok) => { try { const r = await post('partners/' + code, body); draw(r.partner, ok); } catch (e) { $('eMsg').className = 'msg'; $('eMsg').textContent = e.message; } };
+      $('back').onclick = (e) => { e.preventDefault(); showPartners(); };
+      $('pCopy').onclick = () => navigator.clipboard.writeText(P.page_url).then(() => { $('eMsg').className = 'msg ok'; $('eMsg').textContent = 'Copied.'; });
+      $('eSave').onclick = () => act({ action: 'update', rate: $('eRate').value, email: $('eEmail').value }, 'Saved.');
+      $('eSend').onclick = () => act({ action: 'send' }, 'Emailed.');
+      $('eActive').onchange = () => act({ action: 'update', active: $('eActive').checked }, $('eActive').checked ? 'Their page works again.' : 'Their page is switched off.');
+      $('eToken').onclick = () => { if (confirm('Make a new link? The old one stops working.')) act({ action: 'token' }, 'New link made. Email it to them.'); };
+      $('yAdd').onclick = () => act({ action: 'payout', amount: $('yAmt').value, at: $('yAt').value, note: $('yNote').value }, 'Recorded.');
+      document.querySelectorAll('[data-unpay]').forEach(b => b.onclick = () => act({ action: 'unpay', id: b.dataset.unpay }, 'Removed.'));
+      document.querySelectorAll('[data-list]').forEach(box => {
+        const all = box.querySelector('[data-all]');
+        if (all) all.onclick = () => box.querySelectorAll('select[data-i]').forEach(s => { const row = P.lists.find(l => l.id === box.dataset.list).rows[+s.dataset.i]; if (!row.why) s.value = 'approved'; });
+        const save = box.querySelector('[data-save]');
+        if (save) save.onclick = () => {
+          const rows = {};
+          box.querySelectorAll('select[data-i]').forEach(s => { if (s.value) rows[s.dataset.i] = s.value; });
+          if (!Object.keys(rows).length) { $('eMsg').className = 'msg'; $('eMsg').textContent = 'Choose Approve or Not this time for at least one studio.'; return; }
+          act({ action: 'decide', list: box.dataset.list, rows, reply: box.querySelector('[data-reply]').value }, 'Saved, and they have been emailed.');
+        };
+      });
+    };
+    const { partner } = await req('partners/' + code);
+    draw(partner, flash);
+  }
+
   /* ---------- Clients ---------- */
   async function showClients() {
     tab('tClients'); history.replaceState(null, '', '#clients');
@@ -490,11 +573,14 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
     $('tLeads').onclick = () => showLeads();
     $('tClients').onclick = () => showClients();
     $('tCalls').onclick = () => showCalls().catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; });
+    $('tPartners').onclick = () => showPartners().catch(e => { $('view').innerHTML = `<p class="msg">${esc(e.message)}</p>`; });
     $('tVisits').onclick = () => showVisits();
     $('tNew').onclick = () => showNew();
     const h = location.hash;
     if (h.startsWith('#client=')) return showClient(h.slice(8));
     if (h === '#clients') return showClients();
+    if (h.startsWith('#partner=')) return showPartner(h.slice(9));
+    if (h === '#partners') return showPartners();
     if (h === '#calls') return showCalls();
     if (h === '#visits') return showVisits();
     if (h === '#new') return showNew();

@@ -4,7 +4,7 @@ Every change to this project is checked against this list before it ships. The f
 
 - Nothing loads from another company's servers in a visitor's browser: no fonts, scripts, images, embeds or maps. If it must (like the Cal.com calendar), it waits for a click that says what's shared.
 - No analytics, pixels, session recording or chat widgets. Counting stays on our own server.
-- No IP address stored or passed on; rate limits use the one-way fingerprint.
+- No IP address stored or passed on; rate limits use the one-way fingerprint. The one exception is the signing record on an agreement, kept as evidence with the signed copy for as long as the agreement lasts and six years after, as the privacy notice says.
 - Every new email shows the postal address. Marketing, booking or message emails have the unsubscribe link and headers; legal notices can't be switched off.
 - Any new paid plan or recurring charge shows how it renews, how to cancel and the cooling-off right before payment, and gets the reminder and cooling-off handling.
 - Prices include VAT and every compulsory fee; nothing is added at checkout.
@@ -24,6 +24,7 @@ Every change to this project is checked against this list before it ships. The f
 - Renewal terms in Stripe checkout and the portal: `renewalTerms` in `src/clients.js`
 - Cal.com only after a click: `public/index.html` (call dialog). Calls booked in taal itself (CALL_MODE "taal") load nothing from anyone else: the times and the booking go through this site to taal's own booking app (`src/demos.js`), whose data stays apart from the demos.
 - IP fingerprint for rate limits: `limit` in `src/demos.js`
+- The signing record's IP address, the one exception: `signIt` in `src/clients.js`, shown only in the audit line of the agreement page; privacy notice section on becoming a client
 - Upload rights and the copyright clause: `public/client.html`, `public/demo.html`, `src/agreement.js`
 - Business name and address: `COMPANY_NAME` and `BUSINESS_ADDRESS` in `wrangler.jsonc`
 - Sales partners see only the studios that came through their own link, and nothing a studio asked to keep from them (`partner_hidden`): `src/partners.js`, explained under Sales partners in `public/privacy.html`. Prospect lists ask the partner to confirm the details are theirs to share.

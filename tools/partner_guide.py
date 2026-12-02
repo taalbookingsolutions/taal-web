@@ -32,39 +32,39 @@ def page(n, where, body, cls=''):
 BIG = [
   dict(
     name='Mindbody', who='The biggest name in studio software, with a consumer app where people find classes near them. Common with yoga, Pilates, barre, wellness studios and spas.',
-    tiers=[('Starter', '£89 a month per location', 'Listed in the Mindbody app only'), ('Accelerate', 'By quote (US reports $259 to $289)', 'Add-on, by quote'), ('Ultimate', 'By quote (US reports about $499)', 'Add-on, by quote'), ('Ultimate Plus', 'By quote (US reports $699 and up)', 'Included')],
-    notes=['12 or 24 month contracts that renew unless notice is given 30 days before the end. Only Starter has a UK price; US figures are user reports.', 'On top: 20% of a new client’s first purchase via the Mindbody app (capped at £30), and card fees owners put near 3.5%, with no choice of processor.'],
-    pains=['Locked in: terms renew automatically, and one owner was asked for about $380 to leave a contract they never used. (Trustpilot)',
+    tiers=[('Starter', '£89 a month per location', 'Not available; a listing in the Mindbody app'), ('Accelerate', 'By quote (US reports $259 to $289)', 'Add-on (reported $199 to $299)'), ('Ultimate', 'By quote (US reports about $499)', 'Add-on (reported $199 to $299)'), ('Ultimate Plus', 'By quote (US reports $699 and up)', 'Included')],
+    notes=['12 to 24 month contracts that renew unless notice is given 30 days before the end. Only Starter has a UK price; US figures are user reports.', 'On top: 20% of a new client’s first purchase via the Mindbody app (capped at £30), card fees near 3.5% and a reported $499 to export data on leaving.'],
+    pains=['Locked in: terms renew automatically; one owner who cancelled after a year was signed up for another. (Trustpilot)',
            'Prices that jump at renewal: one package more than doubled. (Capterra)',
-           'Fees stacked on the plan: processing, the marketplace fee, the app and marketing.',
            'Outages: a full outage on 2 June 2026 and a payments fault that ran almost three days in October 2026. (Mindbody status page, StatusGator)',
-           'Automated first replies, multi-day waits for support and a dated back office. (Trustpilot)'],
+           'Booking and cancellation windows are set per service category, not per class. (Mindbody developers)',
+           'Members need a login for each studio, and the app shows them other studios’ offers.'],
     ask=['What did you pay in year one, and what do you pay now?', 'When does your contract end, and what’s the notice window?', 'What left your account last month in total, with processing and the app?'],
-    taal=['No contract to renew and no price rises: they pay once and own it.', 'Their own app, with only their studio in it and no marketplace fee.', 'Payments through their own Stripe account, at Stripe’s own rates.'],
+    taal=['No contract to renew and no price rises: they pay once and own it.', 'Their own app, with only their studio in it and no marketplace fee.', 'A booking cutoff and a cancellation window for each class or service, not each category.'],
     fair='Mindbody is feature rich and its app does bring some studios new clients. If a big share of their new clients come through it, say so honestly: taal has no marketplace.',
-    move='Owners find leaving harder than joining: memberships, stored card details and class history all need exporting. Ask for the export early, as card details can take about 30 days.'),
+    move='Owners find leaving harder than joining: memberships, stored card details and class history all need exporting. Ask for the export early.'),
   dict(
     name='Glofox (ABC Glofox)', who='Studio and gym software with a branded app, part of ABC Fitness. Common with gyms, CrossFit, boutique fitness and Pilates.',
-    tiers=[('Essential', 'From $99 (reported $110 to $150)', 'Add-on (reported)'), ('Boost', 'By quote (reported $160 to $250)', 'Add-on (reported)'), ('Elite', 'By quote (reported $250 to $400 and up)', 'Included (reported)'), ('Enterprise', 'By quote (reported $500 to $600 and up, often per location)', 'By quote')],
-    notes=['Glofox publishes only “from $99 a month”; UK prices come on a sales call. The ranges are what operators report, not quotes.', 'Contracts are usually 12 months. Ask for the all-in card rate in writing: one competitor says Glofox adds its own percentage.'],
+    tiers=[('Essential', 'From $99 (reported $110 to $150)', 'Not included'), ('Boost', 'By quote (reported $160 to $250)', 'Not included'), ('Elite', 'By quote (reported $250 to $400 and up)', 'Included'), ('Enterprise', 'By quote (reported $500 to $600 and up, often per location)', 'Included')],
+    notes=['Glofox publishes only “from $99 a month”; a UK buyer’s guide puts it at £100 to £300 or more. The dollar ranges are operator reports, not quotes.', 'About 12 month contracts that renew. Glofox uses its own payments, so ask for the all-in card rate in writing.'],
     pains=['Renewal shocks: rises of 70% to more than 100% after the first or second year. (Trustpilot, G2)',
            'A year-long contract, and cancelling made hard: one owner was talked out of it three times, then charged another month. (Trustpilot)',
-           'Recurring glitches and slower support, as staff numbers fell from 193 to 137 by March 2026.',
+           'Recurring appointments are created unpaid and charged by hand. (Glofox support)',
            'Members aren’t told when a class is cancelled, and access stops the moment a payment fails. (Capterra, Trustpilot)',
-           'Door entry needs a second app (Kisi), and staff can’t pause a membership from the phone app.'],
-    ask=['Has your Glofox price gone up since you joined?', 'When does your contract end?', 'Are you paying extra for your app or door entry?'],
-    taal=['The branded app is a one-off £1,000, not a higher monthly plan.', 'Door entry by QR code in their own app, with nothing else to install.', 'No renewals and no price rises: once setup is paid, there is no fee to taal.'],
+           'Door entry needs a second app (Kisi), and one cancellation setting covers every appointment. (Glofox support)'],
+    ask=['Has your Glofox price gone up since you joined?', 'When does your contract end?', 'Which plan are you on, and does it include your own app?'],
+    taal=['Their own app is a one-off £1,000, not the top monthly plan.', 'Door entry by QR code in their own app, with nothing else to install.', 'Recurring PT and appointments that take payment or credits automatically.'],
     fair='Glofox gives studios a proper branded app on its top plans and many reviewers rate it well. The case against it is cost over time and control.',
     move='Glofox brings members and payment details across when studios join it, so moving away is the same job in reverse.'),
   dict(
     name='ClubRight', who='UK gym management software built by gym owners. Common with independent gyms, martial arts clubs and dance schools.',
     tiers=[('Core', '£99 a month plus VAT (£118.80)', 'ClubRight’s own app'), ('Complete', '£179 a month plus VAT (£214.80)', 'ClubRight’s own app'), ('Their own app', '£79 a month and £150 setup, plus VAT', 'Their name on the App Store, plus Apple and Google fees')],
     notes=['Appointments, promo codes, freezes, scheduled messages and staff permissions are on Complete only. With its own app, a gym pays £258 a month plus VAT (£309.60) before texts.', 'No contract. Direct Debit 40p to 45p a collection, cards 1.85% + 20p, texts from £10 for 200.'],
-    pains=['Owners rate the chat support highly (4.8 out of 5 on Capterra), but the member app rates 2.2 out of 5 on the UK App Store, from 301 ratings.',
-           'Members charged when they shouldn’t have been, door access going down and the app failing to load. (Software Advice)',
+    pains=['Owners rate the chat support highly (4.8 out of 5 on Capterra), but the member app rates 2.2 out of 5 on the UK App Store.',
+           'Members charged when they shouldn’t have been, including a bug that kept charging people who had left (since fixed). (Software Advice, Trustindex)',
            'Appointments and PT sit on the dearer plan, so Core gyms run them outside the system.',
-           'A redesign brought glitches, and the diary gets confusing when it’s busy. (Capterra UK)',
-           'Waiting lists go to whoever taps first, not who’s next in line.'],
+           'No support out of hours, a problem when door control fails at a 24 hour gym. (Trustindex)',
+           'Waiting lists go to whoever taps first, and checking your place removes you from the list.'],
     ask=['Which plan are you on, and what do you pay a month with VAT, texts and the app?', 'Do your members use the ClubRight app, or your own?', 'What do you run outside ClubRight, like appointments or PT?'],
     taal=['Classes and appointments in one diary, with rooms shared between services without clashes.', 'Intro offers, plus a booking cutoff and a cancellation window for each service.', 'Their own app in their name, included in the £1,000: cheaper than ClubRight with its app within a year.'],
     fair='ClubRight is month to month with no contract and owners rate its support highly. Don’t knock it: sell their own app, appointments done properly and the cost over two or three years.',
@@ -72,25 +72,25 @@ BIG = [
   dict(
     name='Momence', who='All-in-one platform popular with yoga, Pilates, dance and creative studios, often chosen by studios leaving Mindbody.',
     tiers=[('Basic', 'Free, plus 9% of every sale in fees', 'Not listed now'), ('Individual', '$60 a month, plus about 2.5% of sales', 'Not listed now'), ('Business', '$199 a month', 'Not listed now'), ('Custom', 'By quote, annual contract', 'By quote')],
-    notes=['Quote only since autumn 2026; these plans are from a separate US dollar page. The branded app was last listed at $250 a month. One UK studio reports paying about £300 a month.', 'Add-ons each month: AI inbox $399, email and texts $160, bookkeeping $85, leads $74, others $29 to $49. UK cards 2.5% + 20p.'],
-    pains=['Add-on creep: most growth features are separate monthly add-ons, so the bill is several times the plan price. (Capterra)',
+    notes=['Quote only since autumn 2026; these plans are from a separate page and billed in dollars. UK studios report about £100 to £350 a month. The branded app was last listed at $250.', 'Add-ons each month: AI inbox $399, email and texts $160, bookkeeping $85, leads $74, others $29 to $49. UK cards 2.5% + 20p.'],
+    pains=['Add-on creep: most growth features are separate monthly add-ons; one reviewer reports about $2,000 a month leaving their account. (Capterra)',
            'Payments shown as taken when nothing was collected, and failed charges retried for some members but not others. (Capterra, Reddit)',
            'Payouts arrive unpredictably, which makes payroll hard. (Trustpilot)',
            'Since being bought (Clubessential in 2025, Xplor in 2026): AI-style replies and bug reports closed after years.',
-           'Hard to leave: one studio says almost £500 was taken three months after cancelling. (Trustpilot)'],
+           'Studios must link to momence.com from their website, and one says almost £500 was taken three months after cancelling. (Trustpilot)'],
     ask=['What left your account last month in total, with add-ons and fees?', 'Have payouts ever been late, or payments not collected?', 'Do you pay for your own app, or use Momence’s?'],
     taal=['A price on the website, not behind a sales call, and no add-ons.', 'Payments straight to their own Stripe account, with nothing added by taal.', 'Automations, marketing emails and reports all included.'],
-    fair='Momence is modern and easy for staff, and many studios like it. The case against it is the real monthly bill and how payments are handled.',
+    fair='Momence is modern and easy for staff, and it already has intro offers and a cancellation policy per class, so don’t pitch on those. The case against it is the real bill and how payments are handled.',
     move='Clients, memberships and credits come across in the import.'),
   dict(
     name='bsport', who='French studio software used by boutique studios across Europe and the UK. Common with yoga, Pilates and barre.',
-    tiers=[('Studios and clubs', 'From about £150 a month (listing sites)', 'Extra, not published (reported)'), ('Independent coaches', 'About £120 a month (listing sites)', 'Extra, not published (reported)'), ('Marketing and payments modules', 'Extra, not published', 'n/a')],
-    notes=['bsport doesn’t publish prices and none of these come from bsport itself, so get a current UK quote before quoting it.', '12 month contracts with two months’ notice. New studios may get a free first period, then the standard price.'],
+    tiers=[('Studios and clubs', 'From about £150 a month (listing sites)', 'bsport’s shared app'), ('Independent coaches', 'About £120 a month (listing sites)', 'bsport’s shared app'), ('Their own app', 'Reported about €150 a month', 'On a higher plan')],
+    notes=['bsport doesn’t publish prices and none of these come from bsport; a competitor estimates real bills of €250 to €400 a month. Get a current UK quote.', '12 month contracts with two months’ notice. Users report a monthly fee for Stripe on top of Stripe’s own.'],
     pains=['No way out: 12 month terms with two months’ notice and no grace period, even two weeks in. (Trustpilot)',
            'Money held: one studio says thousands of pounds of member fees sat unreleased after it raised problems. (Trustpilot, July 2026)',
-           'Opaque billing: no direct Stripe dashboard and no split between Stripe’s fees and bsport’s. (Trustpilot UK)',
+           'Opaque billing: no direct Stripe dashboard, no split between Stripe’s fees and bsport’s, and VAT charged wrongly. (Trustpilot UK)',
            'Migration damage: lost workshop bookings and memberships moved by hand, still being fixed seven months on.',
-           'Built around classes more than appointments, and the full back office works only on a desktop.'],
+           'No phone admin: the full back office needs a laptop, and simple changes take many steps. (Software Advice)'],
     ask=['When does your bsport contract renew, and what’s the notice?', 'What do you pay a month, and has it gone up?', 'Have payouts ever been held or late?'],
     taal=['No contract to be locked into: once setup is paid, they own it.', 'Their own Stripe account: they see every payment and payout themselves.', 'Their own app for a one-off price, and the back office works on a phone too.'],
     fair='bsport looks good and many reviewers praise it. The case against it is contracts, payouts and price.',
@@ -98,29 +98,29 @@ BIG = [
 ]
 
 OTHERS = [
-  ('TeamUp', 'By active customers a month: £99 for up to 100, £139 to 200, up to £299 for over 500. Marketing £89 and a branded app about £79 a month on top.', 'Steps as the studio grows: 100 to 101 customers is a 40% jump. No staff app; waitlists for classes only. (TeamUp help, Capterra)', 'One price for up to about 2,000 active clients, with a staff app and their own app.'),
-  ('WellnessLiving', '$69, $199 or $349 a month, billed in dollars ($62, $179 or $314 billed yearly). Own app on BusinessPro only.', 'Annual contracts that renew without warning, add-ons enrolled without consent, glitches. (Capterra, BBB)', 'No contract, priced in pounds, their own app as a one-off.'),
-  ('Arketa', 'Solo plans $49, $83 or $124 a month, plus 3% of every sale. Studio plans by quote (estimates $149 to $699).', 'The 3% grows with sales; payouts held for two to three weeks. (Capterra)', 'Nothing taken from their sales: Stripe’s own rates only.'),
-  ('PushPress', 'Free (4.99% card rate), Pro $159, Max $229 a month. Branded app $97, CRM $329 and workouts $79 a month on top.', 'Add-ons can triple the bill. Built for CrossFit, not appointments or PT. (G2, Capterra)', 'One system, one price: PT, classes and their own app.'),
+  ('TeamUp', '£99 for up to 100 active customers, rising to £299 for over 500. Own app £79, Marketing Suite £89 and Perform £79 a month on top.', 'The step from 100 to 101 customers is a 40% jump; no staff app; waitlists for classes only; two-way messaging is paid. (TeamUp help, Capterra)', 'One price up to about 2,000 active clients, with a staff app and their own app. TeamUp already has rooms and per-type rules: don’t pitch those.'),
+  ('WellnessLiving', '$69, $199 or $349 a month, billed in dollars; most studios need $199. Own app on BusinessPro, or $209 a month a location.', 'Annual contracts that renew without warning, add-ons enrolled without consent, glitches. (Capterra, BBB)', 'No contract, priced in pounds, their own app as a one-off.'),
+  ('Arketa', 'Solo $49, $83 or $124 a month plus 3% of every sale. Studios by quote (reported $200, $450 or $699); own app on the top plan.', 'The 3% grows with sales; payouts held for two to three weeks. (Capterra)', 'Nothing taken from their sales. Arketa already has per-service rules: don’t pitch those.'),
+  ('PushPress', 'Free (4.99% card rate), Pro $159, Max $229 a month. Own app $97, CRM $329, workouts $79 a month.', 'Add-ons can triple the bill. Built for CrossFit, not appointments or PT. (G2, Capterra)', 'One system, one price: PT, classes and their own app.'),
   ('Wodify', 'Per location: Essentials $99 (list $199), Accelerate $199, Ultimate $399 a month. Entry price rose from $79 in August 2026.', 'Dollar pricing, slow deep screens, and class and appointment calendars that don’t link. (Capterra, G2)', 'No subscription once setup is paid; one diary for classes and appointments.'),
-  ('Gymcatch', '£10 a month plus VAT; memberships, courses and codes are £2 bolt-ons each (about £24 with all). Own-brand app by enquiry only.', 'Cheap and reliable, but basics are extras, there are no text reminders and studios live inside Gymcatch’s app. (Capterra)', 'Hard to beat on price. Sell their own brand and app, or the trainer and therapist version.'),
+  ('Gymcatch', '£10 a month plus VAT (sign-up has shown £12.75); £2 bolt-ons for memberships, courses and codes, about £24 with all. Own-brand app by enquiry.', 'Cheap and reliable, but basics are extras, no text reminders, and studios live inside Gymcatch’s app. (Capterra)', 'Hard to beat on price. Sell their own brand and app, or the trainer and therapist version.'),
   ('Bookwhen', '£12, £19 or £39 a month plus VAT, capped at 300, 800 or 1,800 bookings a month.', 'A booking tool, not studio software: no app, no text reminders, and caps a busy studio soon passes. (Trustpilot)', 'Memberships, packs, the door, staff and pay in one place, with no cap.'),
-  ('Fresha', '£14.95 a month alone, or £9.95 per team member, plus VAT. 20% of a new marketplace client’s first booking (at least £4); cards 1.40% + 25p.', 'Charged 20% on clients who found them elsewhere; salon shaped, with no group sessions. (Capterra UK, Trustpilot)', 'No commission on anyone. Classes, packs and memberships built in.'),
-  ('Acuity', '£12, £22 or £40 a month (£11, £20 or £37 billed yearly), by number of calendars.', 'An appointment tool stretched to classes: no member app, packs that work after expiry, weak reports. (Capterra, G2)', 'The whole business in one place, with their own app.'),
-  ('Trainerize', 'By coaching clients: $10 for 2 up to $250 for 200; studios from $275 a location. Taking payments is $10 a month extra.', 'A coaching app, not booking, so studios pay for a second system; crashes and lost data. (Capterra)', 'Booking, payments and their own app; workouts and personal bests are in taal too.'),
+  ('Fresha', 'Since November 2025: £14.95 a month alone or £9.95 per team member, plus VAT. 20% of a new marketplace client’s first booking (at least £4); cards 1.40% + 25p.', 'Charged 20% on clients who were already theirs; no group sessions; one cancellation deadline for the business. (Capterra UK, Trustpilot)', 'No commission on anyone. Classes, packs and memberships built in.'),
+  ('Acuity', '£12, £22 or £40 a month (£11, £20 or £37 billed yearly), by number of calendars.', 'An appointment tool stretched to classes: no member app, packs that work after expiry, rooms that don’t stop classes clashing. (Capterra, Acuity help)', 'The whole business in one place, with their own app.'),
+  ('Spreadsheets and WhatsApp', 'Free, but hours of admin each week', 'Payments chased by hand, no app for members, the rota in a group chat.', 'Ask how long admin takes each week; the demo shows the difference.'),
+  ('Trainerize', 'By coaching clients: $10 for 2 up to $250 for 200 (31 clients jumps $79 to $135); studios from $275 a location. Payments $10 a month extra.', 'A coaching app, not booking, so studios pay for a second system; crashes and lost data. (Capterra)', 'Booking, payments and their own app; workouts and personal bests are in taal too.'),
 ]
 
-# Where the figures come from, and how sure they are (from the research's own confidence table).
 SOURCE_TEXT = ('Prices and complaints come from taal’s research, “UK gym and studio software: pricing and pain points”, checked on 2 December 2026. '
-  'It reads each company’s own pricing page where one exists, and reviews on Trustpilot, Capterra, G2, GetApp, Software Advice and the app stores, '
+  'It reads each company’s own pricing page and help centre where they exist, and reviews on Trustpilot, Capterra, G2, GetApp, Software Advice, Trustindex and the app stores, '
   'with Mindbody’s status page and StatusGator for outages. The source of each complaint is in brackets after it.')
 CONFIDENCE = [
-  ('Sure', 'ClubRight, Gymcatch, TeamUp, Fresha, and Mindbody’s Starter price: read from UK price lists.'),
-  ('Fairly sure', 'Acuity and Bookwhen in pounds; WellnessLiving, PushPress, Wodify, Trainerize and Arketa in dollars, as their own lists show them.'),
-  ('Check first', 'Glofox, Momence, bsport and Mindbody above Starter: quote only, so these are reported figures. Get the studio’s own number.'),
+  ('Sure', 'ClubRight, Gymcatch, TeamUp, Fresha and Mindbody’s Starter price, from UK price lists.'),
+  ('Fairly sure', 'Acuity and Bookwhen in pounds; WellnessLiving, PushPress, Wodify, Trainerize and Arketa’s solo plans in dollars.'),
+  ('Check first', 'Glofox, Momence, bsport, Arketa’s studio plans and Mindbody above Starter: quote only, so these are reported figures.'),
 ]
 LIMITS = ('Reviews are individual accounts and not verified, and several of these companies have high average ratings: these are the ways things go wrong, '
-  'not the typical experience. Reddit was read through digests that competing companies publish. Some gaps may since have been fixed.')
+  'not the typical experience. Reddit was read through digests that competing companies publish. Some gaps may since have been fixed; those from a company’s own help centre are the firmest.')
 
 def competitor(n, c):
   pains = ''.join(f'<li>{p}</li>' for p in c['pains'])
@@ -281,14 +281,13 @@ for i, c in enumerate(BIG):
 rows = ''.join(f'<tr><td><b>{n}</b></td><td>{p}</td><td>{w}</td><td>{t}</td></tr>' for n, p, w, t in OTHERS)
 P.append(page(11, 'What they use now', f'''<p class="kick">If they use</p><h1>Anything else</h1>
   <table class="tbl rest"><tr><th>Software</th><th>What it costs</th><th>What its users say</th><th>taal’s answer</th></tr>{rows}</table>
-  <div class="grid2 gap push"><div class="rule"><h3>Spreadsheets and WhatsApp</h3><p>Very common in small studios. Ask how long admin takes each week and how many payments they chase. taal’s demo shows the difference quickly.</p></div>
-  <div class="rule"><h3>Prices in dollars or euros</h3><p>Some companies only publish prices in US dollars or euros. Don’t convert them for a studio: ask what they actually pay.</p></div></div>'''))
+  <p class="small after">Some companies only publish prices in US dollars or euros. Don’t convert them for a studio: ask what they actually pay.</p>'''))
 
 # 12 fair + sources
 conf = ''.join(f'<tr><td><b>{k}</b></td><td>{v}</td></tr>' for k, v in CONFIDENCE)
 P.append(page(12, 'Playing it fair', f'''<h1>Playing it fair</h1>
   <div class="grid2 gap">
-    <div class="rule"><h3>How to talk about them</h3>{ul(["Never run down another company. Ask questions and let the studio say what’s wrong.", "The complaints in this guide are what users have written in public reviews. Say “some owners find”, never “they always”.", "Quote a competitor’s price only from what the studio tells you, or from its own pricing page, checked that day.", "Don’t promise savings or figures. Work them out with the studio from their own numbers."])}</div>
+    <div class="rule"><h3>How to talk about them</h3>{ul(["Never run down another company. Ask questions and let the studio say what’s wrong.", "Intro offers, booking cutoffs, a cancellation window per service and rooms without clashes are strong points against ClubRight, Glofox, Mindbody and Fresha. TeamUp, Momence, Arketa, PushPress and Wodify have most of them, so lead on ownership, cost and their own app there.", "The complaints in this guide are what users have written in public reviews. Say “some owners find”, never “they always”.", "Quote a competitor’s price only from what the studio tells you, or from its own pricing page, checked that day.", "Don’t promise savings or figures. Work them out with the studio from their own numbers."])}</div>
     <div class="rule"><h3>When taal isn’t the right fit</h3>{ul(["They want the cheapest tool possible and don’t mind its branding: a £10 a month tool may suit them.", "Most of their new clients come through a marketplace.", "They have well over 2,000 active clients, or many sites: pass them to Tim for a quote."])}</div>
   </div>
   <div class="push"><h3 class="sec">Where the figures come from</h3><p class="srcp">{SOURCE_TEXT}</p>
@@ -367,8 +366,8 @@ main > .band {{ margin-top:6mm; }}
 .cost small {{ display:block; white-space:nowrap; font-size:7.8pt; color:#55625F; font-weight:400; margin-top:.5mm; }}
 .cost .tot td {{ font-weight:700; color:#13201E; border-top:1.5px solid #13201E; border-bottom:0; }}
 .small.after {{ margin-top:3.5mm; }}
-.rest {{ font-size:8.4pt; line-height:1.38; }}
-.rest td {{ padding:1.6mm 2.6mm 1.6mm 0; }}
+.rest {{ font-size:8.1pt; line-height:1.33; }}
+.rest td {{ padding:1.25mm 2.4mm 1.25mm 0; }}
 .rest td:first-child {{ width:23mm; }}
 /* Page 2 */
 .usps {{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8mm 8mm; margin-top:7mm; }}

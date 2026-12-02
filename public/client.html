@@ -254,7 +254,7 @@ footer { padding:32px 0 60px; font-size:13px; color:var(--mute); }
     const c = C, q = c.quote;
     const sum = `<dl class="sum">
       <dt>What you chose</dt><dd>${q.lines.map(l => esc(l.label)).join(', ')}</dd>
-      <dt>How you pay</dt><dd>${esc(c.pay_line)}${q.founding ? '<br><small class="hint">Founding offer: 30% off setup</small>' : ''}</dd>
+      <dt>How you pay</dt><dd>${esc(c.pay_line)}${q.founding ? '<br><small class="hint">Showcase studio offer: 30% off setup, in return for a short case study</small>' : ''}</dd>
       <dt>Running costs</dt><dd>About £1 a day, paid to your own providers, not to us</dd></dl>`;
     if (c.signed) {
       return `<section class="card" id="agreement"><h2>Agreement <span class="chip">Signed</span></h2>

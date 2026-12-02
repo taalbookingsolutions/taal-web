@@ -2305,7 +2305,7 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     const mode = (document.querySelector('input[name=pay]:checked') || {}).value;
     const spread = mode === 'spread' || mode === 'spread24';
     const care = $('optCare').checked ? ', with the care plan' : '';
-    const offer = $('founding') && $('founding').getAttribute('aria-pressed') === 'true' ? ', founding offer' : '';
+    const offer = $('founding') && $('founding').getAttribute('aria-pressed') === 'true' ? ', showcase studio offer' : '';
     const cost = spread ? $('tSetup').textContent + ' to start. ' + $('tSetupNote').textContent : $('tSetup').textContent + ' once';
     return list + (mode === 'spread24' ? ', over 24 months' : spread ? ', over 12 months' : ', paid once') + care + offer + '. ' + cost + '.';
   }

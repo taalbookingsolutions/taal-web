@@ -28,7 +28,7 @@ Independent gyms, wellness studios, yoga and Pilates studios, dance studios, mar
 - Paying once is in two parts: half on signing and half at go-live.
 - Set-up includes 12 months of updates and support. From year two an optional care plan costs £15 a month, or £20 a month with the studio's own apps.
 - Hosting and email cost about £30 a month (about £1 a day), paid by the studio straight to those companies, on top of taal's fees. Stripe charges its standard card fees; taal adds nothing.
-- The first three studios get 30% off set-up.
+- Three showcase studios get 30% off setup, in return for a short case study.
 
 ## How it works
 
@@ -55,7 +55,7 @@ Once setup is paid, only the running costs: about £30 a month for hosting and e
 
 ### How do we pay for setup?
 
-Pay once, in two parts: half when you sign and half when you go live. Or spread it over 12 months: £400 to start then £150 a month for the booking system (£2,200 in total). Your own apps add £200 then £85 a month, and the website £200 then £65 a month, so all three come to £800 then £300 a month (£4,400). Or over 24 months, to keep cash flow easy: £300 to start then £90 a month for the booking system (£2,460), with apps adding £100 then £50 a month and the website £200 then £35 a month, so all three come to £600 then £175 a month (£4,800). Our first three studios get 30% off setup, in return for a short case study.
+Pay once, in two parts: half when you sign and half when you go live. Or spread it over 12 months: £400 to start then £150 a month for the booking system (£2,200 in total). Your own apps add £200 then £85 a month, and the website £200 then £65 a month, so all three come to £800 then £300 a month (£4,400). Or over 24 months, to keep cash flow easy: £300 to start then £90 a month for the booking system (£2,460), with apps adding £100 then £50 a month and the website £200 then £35 a month, so all three come to £600 then £175 a month (£4,800). Three showcase studios get 30% off setup, in return for being featured in a short case study.
 
 ### Who sets up the accounts, and who owns the apps?
 

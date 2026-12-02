@@ -128,7 +128,7 @@ tr.tot td {{ background:transparent; border-top:1.5px solid #13201E; color:#1320
 <div class="three" style="margin-top:7mm">
 <div class="card"><h3>Running costs</h3>About £30 a month for hosting and email, paid straight to those companies from accounts in your name. Card fees go straight to Stripe with nothing added, or keep your current payment provider where possible. Store apps add about £79 a year to Apple.</div>
 <div class="card"><h3>Care plan</h3>Optional, from your second year: £30 a month, or £40 with your own apps, for updates, fixes and help. Stop it any year with 30 days' notice.</div>
-<div class="card"><h3 class="seal">Founding offer</h3>30% off setup for our first three studios, in return for a short case study.</div>
+<div class="card"><h3 class="seal">Showcase studios</h3>30% off setup for three studios, in return for being featured in a short case study.</div>
 </div>
 <div class="band"><h2>Next step</h2><p>Reply to the email this came with, and we'll send your agreement to sign online. Prefer to see it first? Build a free demo of your own app in about a minute at <a href="https://taal.solutions/demo">taal.solutions/demo</a>.</p><p style="margin-top:4mm">Tim Allan, founder &nbsp; <a href="mailto:hello@taal.solutions">hello@taal.solutions</a></p></div>
 <div class="foot"><span>taal.solutions</span><span>Prices as of November 2026</span></div></section>

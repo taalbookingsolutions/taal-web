@@ -230,7 +230,7 @@ Independent gyms, wellness studios, yoga and Pilates studios, dance studios, mar
 - Paying once is in two parts: half on signing and half at go-live.
 - Set-up includes 12 months of updates and support. From year two an optional care plan costs £{care0} a month, or £{care1} a month with the studio's own apps.
 - Hosting and email cost about £30 a month (about £1 a day), paid by the studio straight to those companies, on top of taal's fees. Stripe charges its standard card fees; taal adds nothing.
-- The first three studios get 30% off set-up.
+- Three showcase studios get 30% off setup, in return for a short case study.
 
 ## How it works
 

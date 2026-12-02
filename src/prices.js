@@ -1,7 +1,7 @@
 /**
  * taal's prices, the same as the pricing section on the website (public/index.html, ITEMS) and, for
  * trainers and therapists, the /solo page (tools/studio_pages.py, SOLO_PRICE).
- * All in pounds, including VAT. The founding offer takes 30% off setup, item by item.
+ * All in pounds, including VAT. The showcase studio offer (the founding flag) takes 30% off setup, item by item.
  */
 export const ITEMS = {
   base: { label: 'Booking system', once: 1900, p12: { start: 400, monthly: 150 }, p24: { start: 300, monthly: 90 } },
@@ -42,7 +42,7 @@ export const PLANS = { once: 'Once, in two parts', '12': 'Over 12 months', '24':
  * What a studio, trainer or therapist pays, from their choices:
  * { tier: 'studio' | 'solo', apps, site, plan: 'once' | '12' | '24', founding, extras: [{ label, amount }] }.
  * Extras (a trainer's brand, website or photography, as quoted) are paid once: with setup when paying once,
- * and in full with the start payment on a monthly plan. The founding offer is off setup only.
+ * and in full with the start payment on a monthly plan. The showcase studio offer is off setup only.
  */
 export function quote({ tier = 'studio', apps = false, site = false, plan = 'once', founding = false, extras = [] } = {}) {
   const ITEMS_ = itemsFor(tier);

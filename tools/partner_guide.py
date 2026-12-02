@@ -152,7 +152,7 @@ P.append(page(1, 'taal in one minute', f'''
       <table class="tbl flat"><tr><td>Booking system</td><td>£1,900</td></tr><tr><td>Their own apps</td><td>+£1,000</td></tr><tr><td>Website</td><td>+£800</td></tr>
       <tr><td>Or over 12 months</td><td>£400, then £150 a month</td></tr><tr><td>Or over 24 months</td><td>£300, then £90 a month</td></tr>
       <tr><td>Hosting and email</td><td>About £30 a month</td></tr><tr><td>Care plan, from year two</td><td>£30 a month, £40 with apps</td></tr></table>
-      <p class="small">Paying once is half on signing and half at go-live. Founding offer: 30% off setup for the first three studios. Trainer or therapist: £950, apps +£500.</p></div>
+      <p class="small">Paying once is half on signing and half at go-live. Showcase studio offer: 30% off setup for three studios, in return for a short case study. Trainer or therapist: £950, apps +£500.</p></div>
   </div>
   <div class="rule push"><h3>Using this guide</h3><p>Find out which software a studio uses before you approach them (page 5 shows how), then read its page: Mindbody, Glofox, ClubRight, Momence and bsport on pages 6 to 10, everything else on page 11. Competitor prices and reviews were checked on {CHECKED}. They change, so check before quoting a figure. taal prices include VAT; most others add it.</p></div>'''))
 
@@ -241,7 +241,7 @@ P.append(page(4, 'The money', f'''<h1>The money</h1>
   <p class="small after">taal: booking system and apps (£2,900 paid once, or £600 then £235 a month for a year), about £30 a month for hosting and email, and the optional care plan at £40 a month from year two. ClubRight Complete is £179 a month plus VAT (£214.80); its own app adds £79 a month and £150 setup, plus VAT. Texts and card fees are left out of both, and so are the other tools taal replaces, like a rota app, email marketing or a forms tool. Mindbody, Glofox, bsport and Momence usually cost more each month, so taal catches them up sooner.</p>
   <div class="grid2 gap push">
     <div class="rule"><h3>Work it out with their own numbers</h3>{ul(["Find out everything they pay a month: booking software, app, texts, website, and the other tools taal replaces, like a rota app, email marketing or a forms tool.", "Multiply by 12, 24 and 36.", "Set it against taal’s column for the way they’d pay.", "Their own figures are always more convincing than ours."])}</div>
-    <div class="rule"><h3>If setup feels like a lot</h3>{ul(["Spread it: £400 then £150 a month for a year, or £300 then £90 a month for two (booking system alone).", "Paying once is half when they sign and half when they go live.", "The website has a cost comparison they can fill in.", "Founding offer: 30% off setup for the first three studios."])}</div>
+    <div class="rule"><h3>If setup feels like a lot</h3>{ul(["Spread it: £400 then £150 a month for a year, or £300 then £90 a month for two (booking system alone).", "Paying once is half when they sign and half when they go live.", "The website has a cost comparison they can fill in.", "Showcase studio offer: 30% off setup for three studios, in return for a short case study."])}</div>
   </div>'''))
 
 # 5 the conversation

@@ -166,7 +166,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
         <label class="c"><input type="checkbox" name="apps" ${/app/.test(pkg) ? 'checked' : ''}> Own apps</label>
         <label class="c" id="siteBox"><input type="checkbox" name="site" ${/site|web/.test(pkg) ? 'checked' : ''}> Website</label>
         <label class="c"><input type="checkbox" name="care"> Care plan</label>
-        <label class="c"><input type="checkbox" name="founding"> Founding offer (30% off)</label>
+        <label class="c"><input type="checkbox" name="founding"> Showcase studio (30% off)</label>
       </div>
       <div class="grid" id="extrasBox" hidden style="margin:0 0 16px">
         <p class="mute" style="grid-column:1/-1;margin:0">Trainer or therapist: what you quoted for their brand package, paid once (leave empty if not chosen).</p>
@@ -243,7 +243,7 @@ pre { background:var(--paper); border-radius:12px; padding:12px; font-size:12.5p
       <div class="cols"><div>
         <div class="panel"><h3 style="margin-top:0">Order</h3><dl class="kv">
           <dt>Chose</dt><dd>${q.lines.map(l => esc(l.label)).join(', ')}${c.order.care ? ', care plan' : ''}</dd>
-          <dt>Pays</dt><dd>${esc(c.pay_line)}${q.founding ? ' (founding)' : ''}</dd>
+          <dt>Pays</dt><dd>${esc(c.pay_line)}${q.founding ? ' (showcase studio)' : ''}</dd>
           <dt>Contact</dt><dd>${esc(c.name)}, <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.phone ? ', ' + esc(c.phone) : ''}</dd>
           ${c.party ? `<dt>Legal name</dt><dd>${esc(c.party.legal_name)}${c.party.company_number ? ` (${esc(c.party.company_number)})` : ''}</dd><dt>Address</dt><dd>${esc(c.party.address)}</dd>` : ''}
           <dt>Signed</dt><dd>${c.signed ? `${esc(c.signed.name)}, ${when(c.signed.at)}` : 'Not yet'}${c.countersigned ? `<br>Countersigned ${when(c.countersigned.at)}` : ''} ${c.signed ? `<a href="${esc(c.agreement_url)}" target="_blank" rel="noopener">Agreement</a>` : ''}</dd>

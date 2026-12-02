@@ -975,7 +975,7 @@ function agreementEmail(env, c, link, nudge = 0) {
       : `Here's your agreement for ${c.studio}. Read it, add your studio's details and sign online in a couple of minutes. You'll get a copy by email.`;
   const html = frame(env, `${p(`Hi ${esc(firstName(c))},`)}
 ${p(esc(intro))}
-${rows([['What you chose', q.lines.map((l) => l.label).join(', ')], ['How you pay', payLine(q)], ['Founding offer', q.founding ? '30% off setup' : '']])}
+${rows([['What you chose', q.lines.map((l) => l.label).join(', ')], ['How you pay', payLine(q)], ['Showcase studio offer', q.founding ? '30% off setup, in return for a short case study' : '']])}
 <p style="margin:0 0 24px">${button(link, 'Read and sign')}</p>
 ${small(`After you sign, the same page is where you upload your logo, photos, timetable and prices, see your invoices and review your app. Keep this email: the link is private to you.`)}
 ${sign}`, `Your agreement for ${c.studio}, ready to sign`);

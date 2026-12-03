@@ -24,17 +24,18 @@ OUT_SCALE = 2             # 780 x 1688: sharp on the site at any size it's shown
 
 # name: (studio, role, app path and screen)
 SHOTS = {
-    'home': ('haven', 'member', '/#home'),
-    'book': ('haven', 'member', '/#book'),
-    'myappts': ('haven-rise-6pfvr', 'therapist', '/admin/#myappts'),
-    'revenue': ('haven-rise-6pfvr', 'owner', '/admin/#revenue'),
+    # yue float, the sample studio: real treatments, prices and photos.
+    'home': ('yue-float', 'member', '/#home'),
+    'book': ('yue-float', 'member', '/#book'),
+    'myappts': ('yue-float', 'therapist', '/admin/#myappts'),
+    'revenue': ('yue-float', 'owner', '/admin/#revenue'),
     'solo-home': ('sam-lee-pt-abc6r', 'member', '/#home'),
     'solo-book': ('ana-rose-massage-wauf7', 'member', '/#book/recovery'),
     'solo-office': ('sam-lee-pt-abc6r', 'owner', '/admin/#home'),
 }
 KINDS = {
     'fitness': ('forge-eb6ge', 'book', 'coach', 'myclasses'),
-    'wellness': ('haven-rise-6pfvr', 'book/recovery', 'therapist', 'myappts'),
+    'wellness': ('yue-float', 'book/recovery', 'therapist', 'myappts'),
     'yoga': ('still-7vmbd', 'book', 'coach', 'myclasses'),
     'dance': ('pulse-dfvcy', 'book', 'coach', 'myclasses'),
     'martial': ('kaizen-dgkc4', 'book', 'coach', 'myclasses'),

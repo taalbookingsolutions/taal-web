@@ -166,7 +166,7 @@ USP = [
   ('Money saved', 'No subscription to taal after setup. They pay about £1 a day for hosting and email, straight to those companies, with nobody adding a mark-up. No price rises, no per-member pricing, no marketplace commission.'),
 ]
 P.append(page(2, 'Why studios switch', '<h1>Why studios switch</h1><p class="lede">taal is the one system a studio runs on, made for their business: every task the owner and team repeat each week, in one place and automated as far as it can be, behind screens that are easy to use and an assistant that answers questions.</p><div class="usps">' + ''.join(f'<div class="rule"><h3>{t}</h3><p>{d}</p></div>' for t, d in USP) + '</div>'
-  + f'<div class="phones push">{phone("home", "The members’ app")}{phone("book", "Booking a class")}{phone("revenue", "Their back office")}</div>'))
+  + f'<div class="phones push">{phone("home", "The members’ app")}{phone("book", "Booking a treatment")}{phone("revenue", "Their back office")}</div>'))
 
 
 # 3 features, each tagged by what it does for the studio

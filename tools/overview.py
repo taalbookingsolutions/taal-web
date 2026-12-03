@@ -95,7 +95,7 @@ tr.tot td {{ background:transparent; border-top:1.5px solid #13201E; color:#1320
 <section class="pg">{head(1)}
 <h1>Your own booking app.<br>In your brand.<br><span class="seal">That you own.</span></h1>
 <p class="lede">Bookings, memberships and payments for independent gyms, studios and clubs, under your own name, ready to try within four weeks. Replaces the likes of Mindbody, Glofox and TeamUp, without the monthly fee.</p>
-<div class="phones">{phone('home', 'Your members\u2019 home screen')}{phone('book', 'Booking a class')}{phone('revenue', 'Your back office')}</div>
+<div class="phones">{phone('home', 'Your members\u2019 home screen')}{phone('book', 'Booking a treatment')}{phone('revenue', 'Your back office')}</div>
 <div class="three">
 <div class="card"><span class="tag">Your app</span><h3>Tailored to you</h3>Built to your requirements, not a template: your classes, memberships, prices, rota and pay, in your name, logo and colours.</div>
 <div class="card"><span class="tag">Your data</span><h3>For independents</h3>Made for independent businesses, not chains. Your data is kept in your own accounts, never shared with other studios, and goes with you if you leave.</div>

@@ -34,7 +34,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 24 24'
 # file, key in T, menu label, how the page names the studio, the team, the sample brand
 KINDS = [
     ('gyms.html', 'fitness', 'Gyms', 'your gym', 'coaches', ('Forge', '#24365C')),
-    ('wellness.html', 'wellness', 'Wellness', 'your wellness studio', 'therapists', ('Haven', '#155E5A')),
+    ('wellness.html', 'wellness', 'Wellness', 'your wellness studio', 'therapists', ('yue float', '#135855')),
     ('yoga-pilates.html', 'yoga', 'Yoga and Pilates', 'your yoga or Pilates studio', 'teachers', ('Still', '#5E2C4E'), 'yoga and Pilates studios'),
     ('dance.html', 'dance', 'Dance', 'your dance studio', 'teachers', ('Pulse', '#8A3324')),
     ('martial-arts.html', 'martial', 'Martial arts', 'your martial arts club', 'coaches', ('Kaizen', '#3B2F2F')),
@@ -182,7 +182,7 @@ CAT = {
     'fitness': dict(h='For your gym.', lede='Classes, the gym floor, PT, memberships and payments, under your own name. We build it, move your members across and train your team, ready to try in four&nbsp;weeks.',
                     sync='Keep your gym in sync.', ping=('Forge', 'A space opened in Strength at 18:30. Tap to book.'), noun='gym'),
     'wellness': dict(h='For your wellness studio.', lede='Treatments, sauna, classes, packages and payments, under your own name. We build it, move your clients across and train your team, ready to try in four&nbsp;weeks.',
-                     sync='Keep your studio in sync.', ping=('Haven', 'A sauna slot opened at 18:30. Tap to book.'), noun='studio'),
+                     sync='Keep your studio in sync.', ping=('yue float', 'A sauna slot opened at 18:30. Tap to book.'), noun='studio'),
     'yoga': dict(h='For your yoga or Pilates studio.', lede='Classes, reformer, privates, memberships and payments, under your own name. We build it, move your clients across and train your teachers, ready to try in four&nbsp;weeks.',
                  sync='Keep your studio in sync.', ping=('Still', 'A space opened in Reformer at 18:30. Tap to book.'), noun='studio'),
     'dance': dict(h='For your dance studio.', lede='Drop-ins, courses, privates, passes and payments, under your own name. We build it, move your dancers across and train your teachers, ready to try in four&nbsp;weeks.',
@@ -311,12 +311,12 @@ def category_page(file, key, label, studio, team, brand, plural=None):
         # the homepage tabs always say Clients and The studio; each type page uses its own words
         ('<button role="tab" id="t-members" aria-controls="p-members" aria-selected="true">Clients</button>', f'<button role="tab" id="t-members" aria-controls="p-members" aria-selected="true" data-t="People">{e(c["People"])}</button>'),
         ('<button role="tab" id="t-studio" aria-controls="p-studio" aria-selected="false" tabindex="-1">The studio</button>', f'<button role="tab" id="t-studio" aria-controls="p-studio" aria-selected="false" tabindex="-1" data-t="Place">{e(c["Place"])}</button>'),
-        ('<span class="ic">H</span><div><b>Haven</b><span>A space opened in Reformer at 18:30. Tap to book.</span></div>', f'<span class="ic">{name[0]}</span><div><b>{name}</b><span>{e(text)}</span></div>'),
+        ('<span class="ic">y</span><div><b>yue float</b><span>A float opened at 18:30. Tap to book.</span></div>', f'<span class="ic">{name[0]}</span><div><b>{name}</b><span>{e(text)}</span></div>'),
         ('<label class="name" for="studioName">Try it with your studio</label>', f'<label class="name" for="studioName">Try it with your {w["noun"]}</label>'),
         ('placeholder="Your studio\'s name"', f'placeholder="Your {w["noun"]}\'s name"'),
-        ('src="img/kinds/fitness-book.jpg"', f'src="img/kinds/{key}-book.jpg"'),
-        ('src="img/kinds/fitness-revenue.jpg"', f'src="img/kinds/{key}-revenue.jpg"'),
-        ('src="img/kinds/fitness-diary.jpg"', f'src="img/kinds/{key}-diary.jpg"'),
+        ('src="img/kinds/wellness-book.jpg"', f'src="img/kinds/{key}-book.jpg"'),
+        ('src="img/kinds/wellness-revenue.jpg"', f'src="img/kinds/{key}-revenue.jpg"'),
+        ('src="img/kinds/wellness-diary.jpg"', f'src="img/kinds/{key}-diary.jpg"'),
         ('<h2>See your studio in it first.</h2>', f'<h2>See {studio} in it first.</h2>'),
         ('<a class="btn btn-seal to-demo" href="/demo">', f'<a class="btn btn-seal to-demo" href="/demo?type={key}">', 4),
     ]
@@ -376,7 +376,7 @@ def solo_page():
         ('<p>Pay once from £1,900, or spread it over 12 or 24&nbsp;months.', f'<p>Pay once from {_g(P["base"])}, or spread it over 12 or 24&nbsp;months.'),
         ('<p class="swap">Replaces the likes of Mindbody, Glofox and&nbsp;TeamUp.</p>', '<p class="swap">Replaces booking links, payment requests and reminder&nbsp;texts.</p>'),
         ('<h2>taal means rhythm. <small class="match">A booking platform that matches your rhythm.</small> <span>Keep your studio in sync.</span></h2>', '<h2>taal means rhythm. <small class="match">A booking platform that matches your rhythm.</small> <span>Keep your diary in sync.</span></h2>'),
-        ('<span class="ic">H</span><div><b>Haven</b><span>A space opened in Reformer at 18:30. Tap to book.</span></div>', '<span class="ic">S</span><div><b>Sam Lee PT</b><span>A 7am slot opened on Thursday. Tap to book.</span></div>'),
+        ('<span class="ic">y</span><div><b>yue float</b><span>A float opened at 18:30. Tap to book.</span></div>', '<span class="ic">S</span><div><b>Sam Lee PT</b><span>A 7am slot opened on Thursday. Tap to book.</span></div>'),
         ('<p class="sub">Made for independent businesses, not chains. Your data is kept in your own accounts, never in a database shared with other studios, and if you leave, it goes with you.</p>',
          '<p class="sub">Made for people who work for themselves. Your data is kept in your own accounts, never in a database shared with anyone else, and if you leave, it goes with you.</p>'),
         ('<p class="sub">Built to your requirements, not a template: your classes, memberships, prices, rota and pay, in your name and colours. When your studio changes, it changes with you,',

@@ -1378,9 +1378,9 @@ a.step-card:hover .step-go::after { transform:translateX(4px); }
   </div>
   <div class="reel-stage" id="reelStage" role="tabpanel" aria-live="polite">
     <div class="reel-phone">
-      <img class="on" src="img/kinds/fitness-book.jpg" data-shot="book" width="520" height="1125" alt="The booking screen in a sample app, with times to choose from">
-      <img src="img/kinds/fitness-revenue.jpg" data-shot="revenue" width="520" height="1125" alt="The takings screen for the owner, session by session" loading="lazy">
-      <img src="img/kinds/fitness-diary.jpg" data-shot="diary" width="520" height="1125" alt="A diary of upcoming bookings, with notes on each client" loading="lazy">
+      <img class="on" src="img/kinds/wellness-book.jpg" data-shot="book" width="520" height="1125" alt="The booking screen in a sample app, with times to choose from">
+      <img src="img/kinds/wellness-revenue.jpg" data-shot="revenue" width="520" height="1125" alt="The takings screen for the owner, session by session" loading="lazy">
+      <img src="img/kinds/wellness-diary.jpg" data-shot="diary" width="520" height="1125" alt="A diary of upcoming bookings, with notes on each client" loading="lazy">
     </div>
   </div>
 </div></section>
@@ -2108,8 +2108,10 @@ const CONTACT_EMAIL = 'hello@taal.solutions';
     };
     if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) { app.classList.add('swap'); setTimeout(paint, 180); } else paint();
     document.querySelectorAll('[data-t]').forEach(el => { const v = k.copy[el.dataset.t]; if (v != null) el.textContent = v; });
-    // The screens in the showcase come from a demo of the same kind of studio.
-    document.querySelectorAll('.reel-phone img[data-shot]').forEach(img => { const src = 'img/kinds/' + (T[kind] ? kind : 'fitness') + '-' + img.dataset.shot + '.jpg'; if (img.getAttribute('src') !== src) img.src = src; });
+    // The screens in the showcase: on the homepage always yue float, the sample studio with real photos; a page for one
+    // kind of studio (<html data-kind>) shows a demo of that kind.
+    const shotKind = document.documentElement.dataset.kind ? (T[kind] ? kind : 'fitness') : 'wellness';
+    document.querySelectorAll('.reel-phone img[data-shot]').forEach(img => { const src = 'img/kinds/' + shotKind + '-' + img.dataset.shot + '.jpg'; if (img.getAttribute('src') !== src) img.src = src; });
     try { localStorage.setItem('taalKind', kind); } catch (e) {}
   }
 

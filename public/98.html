@@ -332,7 +332,7 @@ function beats(x,y,col,ring){ // the taal mark at pixel size
 var I = {
   site: monitor(beats(8,8,A,A)+r(8,18,16,1,'#2C3B38')),
   solo: monitor(r(8,11,2,6,B)+r(10,12,2,4,P)+r(12,13,8,2,P)+r(20,12,2,4,P)+r(22,11,2,6,B)+r(8,18,16,1,'#2C3B38')),
-  haven: phone('#2B4A41', r(14,8,4,1,GOLD)+r(13,9,1,1,GOLD)+r(18,9,1,1,GOLD)+r(12,10,1,9,GOLD)+r(19,10,1,9,GOLD)+r(14,12,4,7,'#3E6157')+r(15,6,2,1,GOLD)),
+  yf: phone('#135855', r(15,7,2,2,'#88B892')+r(14,8,4,1,'#88B892')+r(12,11,8,2,'#88B892')+r(11,12,1,1,'#88B892')+r(20,12,1,1,'#88B892')+r(10,15,12,2,'#88B892')+r(9,16,1,1,'#88B892')+r(22,16,1,1,'#88B892')+r(14,15,1,1,'#135855')+r(17,15,1,1,'#135855')),
   sqf: phone('#314467', r(12,9,8,1,'#D3BEA5')+r(12,16,8,1,'#D3BEA5')+r(12,9,1,8,'#D3BEA5')+r(19,9,1,8,'#D3BEA5')+r(15,12,2,2,W)+r(13,18,6,1,'#D3BEA5')),
   sqr: phone('#314467', r(12,10,2,6,'#D3BEA5')+r(15,8,2,8,'#E06A4E')+r(18,10,2,6,'#D3BEA5')+r(11,17,10,1,'#E06A4E')+r(12,19,8,1,'#D3BEA5')),
   pt: phone('#24365C', r(11,11,2,6,B)+r(13,12,1,4,P)+r(14,13,4,2,P)+r(18,12,1,4,P)+r(19,11,2,6,B)),
@@ -380,7 +380,7 @@ var RM = [
   ['r','taal overview','The three-page PDF studios get with their demo: what taal is, what’s included, how it works and the prices. After a call they get their own, tailored version.'],
   ['r','Sales partner info','How to pitch taal: what it does, the money over three years, the conversation, and what each competitor costs and what its users say. For you, not for studios.'],
   ['s','In the Demos folder'],
-  ['r','Haven demo','A sample wellness studio. Use the bar at the top to be a client, a coach or the owner.'],
+  ['r','yue float demo','A float and wellness studio in Wandsworth, with its real treatments, prices, packages and therapists: float, infrared sauna, massage and the ajna light. Use the bar at the top to be a client, a therapist or the owner.'],
   ['r','SQ Fitness demo','A demo built around a real gym at Battersea Reach, not a finished product: classes, open gym, PT and recovery, with Bronze, Silver, Gold and Platinum memberships you can customise. Switch tiers in the bar at the top.'],
   ['r','SQ Recovery demo','A demo of the same gym\'s recovery on its own: sauna, massage and the chair, priced by membership tier.'],
   ['r','PT demo','Sam Lee PT, a sample personal trainer.'],
@@ -435,14 +435,14 @@ var README = readme(64);
 var APPS = {
   site:  {t:'Studio website - taal Explorer', short:'Studio website', i:'site', k:'browser', src:site('/'), addr:'https://taal.solutions', w:1180, h:760, view:'desktop'},
   solo:  {t:'PT website - taal Explorer', short:'PT website', i:'solo', k:'browser', src:site('/solo'), addr:'https://taal.solutions/solo', w:1180, h:760, view:'desktop'},
-  haven: {t:'Haven demo - taal Explorer', short:'Haven demo', i:'haven', k:'browser', src:APP+'/?s=haven', addr:'https://app.taal.solutions/?s=haven', w:900, h:800, view:'phone', note:'Haven, a sample wellness studio'},
+  yf:    {t:'yue float demo - taal Explorer', short:'yue float demo', i:'yf', k:'browser', src:APP+'/?s=yue-float', addr:'https://app.taal.solutions/?s=yue-float', w:900, h:800, view:'phone', note:'yue float, Wandsworth: float, infrared sauna, massage and the ajna light'},
   sqf:   {t:'SQ Fitness demo - taal Explorer', short:'SQ Fitness demo', i:'sqf', k:'browser', src:APP+'/?s=sq-fitness', addr:'https://app.taal.solutions/?s=sq-fitness', w:900, h:800, view:'phone', note:'SQ Fitness, Battersea Reach: classes, open gym, PT and recovery'},
   sqr:   {t:'SQ Recovery demo - taal Explorer', short:'SQ Recovery demo', i:'sqr', k:'browser', src:APP+'/?s=sq-recovery', addr:'https://app.taal.solutions/?s=sq-recovery', w:900, h:800, view:'phone', note:'SQ Recovery: sauna, massage and the massage chair'},
   pt:    {t:'PT demo - taal Explorer', short:'PT demo', i:'pt', k:'browser', src:APP+'/?s=sam-lee-pt', addr:'https://app.taal.solutions/?s=sam-lee-pt', w:900, h:800, view:'phone', note:'Sam Lee PT, a sample personal trainer'},
   ther:  {t:'Therapist demo - taal Explorer', short:'Therapist demo', i:'ther', k:'browser', src:APP+'/?s=ana-rose', addr:'https://app.taal.solutions/?s=ana-rose', w:900, h:800, view:'phone', note:'Ana Rose Massage, a sample therapist'},
   build: {t:'Build a demo - taal Explorer', short:'Build a demo', i:'build', k:'browser', src:site('/demo'), addr:'https://taal.solutions/demo', w:1180, h:760, view:'desktop'},
   compare: {t:'Compare costs - taal Explorer', short:'Compare costs', i:'compare', k:'browser', src:site('/compare'), addr:'https://taal.solutions/compare', w:1180, h:760, view:'desktop'},
-  demos: {t:'Demos', short:'Demos', i:'folder', k:'folder', items:['haven','sqf','sqr','pt','ther','build'], w:620, h:280},
+  demos: {t:'Demos', short:'Demos', i:'folder', k:'folder', items:['yf','sqf','sqr','pt','ther','build'], w:620, h:280},
   journey: {t:'Client journey - taal Explorer', short:'Client journey', i:'journey', k:'browser', src:site('/journey'), addr:'https://taal.solutions/journey', w:1180, h:800, view:'desktop'},
   prop:  {t:'Sales partner proposal.pdf', short:'Proposal.pdf', i:'pdf', k:'pages', label:'Sales partner proposal', earn:1, pages:['/img/p98/proposal-1.jpg','/img/p98/proposal-2.jpg'], pdf:'/docs/taal-sales-partner-proposal.pdf', w:760, h:860},
   overview: {t:'taal overview.pdf', short:'Overview.pdf', i:'pdf', k:'pages', label:'taal overview', pages:['/img/overview/page-1.jpg','/img/overview/page-2.jpg','/img/overview/page-3.jpg'], pdf:'/taal-overview.pdf', w:760, h:860},
@@ -805,7 +805,7 @@ window.addEventListener('blur', function(){ setTimeout(function(){ var f = docum
 
 /* ── Start menu ── */
 var SM = [
-  ['folder','Programs',[['site','Studio website'],['solo','PT website'],['haven','Haven demo'],['sqf','SQ Fitness demo'],['sqr','SQ Recovery demo'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
+  ['folder','Programs',[['site','Studio website'],['solo','PT website'],['yf','yue float demo'],['sqf','SQ Fitness demo'],['sqr','SQ Recovery demo'],['pt','PT demo'],['ther','Therapist demo'],['build','Build a demo'],['compare','Compare costs']]],
   ['folder','Accessories',[['earn','Earnings'],['saver','taal beats screen saver']]],
   ['docs','Documents',[['journey','Client journey'],['prop','Sales partner proposal.pdf'],['guide','Sales partner info.pdf'],['overview','taal overview.pdf'],['readme','Read me.txt']]],
   null,

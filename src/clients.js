@@ -1351,7 +1351,7 @@ async function makeExampleCall(env) {
   const now = Date.now();
   const at = (h) => new Date(now - h * 3600_000).toISOString();
   const app = (env.BOOKING_URL || 'https://app.taal.solutions').replace(/\/$/, '');
-  const demo = { member_url: `${app}/?s=haven`, admin_url: `${app}/admin/?s=haven`, expires_at: new Date(now + 27 * 86400_000).toISOString() };
+  const demo = { member_url: `${app}/?s=yue-float`, admin_url: `${app}/admin/?s=yue-float`, expires_at: new Date(now + 27 * 86400_000).toISOString() };
   const base = { studio: 'Lift Club', name: 'Sam Lee', email, kind: 'fitness', ref: '', example: true };
   const put = (id, meta) => env.ENQUIRIES.put(`lead:${id}`, JSON.stringify(meta), { expirationTtl: 30 * 86400, metadata: meta });
   await put(`ex-demo-${token().slice(0, 6)}`, { ...base, type: 'demo', created_at: at(72), ...demo });
@@ -1432,7 +1432,7 @@ async function makeExample(env) {
   const email = 'ana@example.com';
   const brand = { colour: '#5B3A6B', accent: '#E8C9A0', font: 'elegant' };
   const jtoken = await touchJourney(env, { email, name: 'Ana Ruiz', studio: 'Flow Yoga', kind: 'yoga', brand,
-    demo: { member_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/?s=haven`, admin_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/admin/?s=haven`, expires_at: ago(-20) },
+    demo: { member_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/?s=yue-float`, admin_url: `${(env.BOOKING_URL || '').replace(/\/$/, '')}/admin/?s=yue-float`, expires_at: ago(-20) },
     call: { at: ago(12, 11), cancelled: false },
     // The overview made after their call, sent the same day: in their history once they've signed.
     tailored: { system: 'Mindbody', system_other: '', cost: 260, picks: ['app', 'site', 'dd', 'packs', 'waitlist', 'move', 'costs', 'own'], when: 'contract', month: new Date(now + 40 * DAY).toISOString().slice(0, 7), note: 'Lovely to talk, Ana. Here is everything we covered, and what it would cost.', order: { tier: 'studio', apps: true, site: true, plan: '12', care: true, founding: false }, call_at: ago(12, 11), prepared_at: ago(12, 14), sent_at: ago(12, 15) } });
@@ -1475,8 +1475,8 @@ async function makeExample(env) {
     await env.CLIENTS.put(`file:${c.id}:${meta.id}`, logo, { metadata: meta });
     c.files.push(meta);
   }
-  // Their review demo, built from their details in their colours; Haven if the booking app can't be reached.
-  try { await buildDemo(env, c); } catch { const app = (env.BOOKING_URL || '').replace(/\/$/, ''); c.demo = { slug: 'haven', member_url: `${app}/?s=haven`, admin_url: `${app}/admin/?s=haven`, at: ago(2) }; }
+  // Their review demo, built from their details in their colours; yue float, the sample studio, if the booking app can't be reached.
+  try { await buildDemo(env, c); } catch { const app = (env.BOOKING_URL || '').replace(/\/$/, ''); c.demo = { slug: 'yue-float', member_url: `${app}/?s=yue-float`, admin_url: `${app}/admin/?s=yue-float`, at: ago(2) }; }
   c.stage = 'review';
   c.review_sent = ago(2);
   c.log = [[10, 'Agreement offered: ' + payLine(q)], [9, 'Signed by Ana Ruiz'], [8, 'Countersigned'], [8, `Paid: ${gbp(q.first)} (Start payment)`], [8, 'Direct Debit set up for later payments'],

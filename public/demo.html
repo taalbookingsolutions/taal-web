@@ -366,14 +366,14 @@ input[type=file]::file-selector-button:hover { background:var(--hair); }
 <body>
 <nav><div class="wrap">
   <a class="logo" href="/" aria-label="taal home"><svg class="beat" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect class="ts" x="2.5" y="4" width="3" height="16" rx="1.5" fill="#A8382B"/><rect class="t2" x="8.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/><circle class="tk" cx="15.5" cy="12" r="2.1" fill="none" stroke="#13201E" stroke-width="1.6"/><rect class="t3" x="19.5" y="7" width="3" height="10" rx="1.5" fill="#0F5C57"/></svg>taal</a>
-  <div class="links"><a class="haven-link hide-sm" href="#" target="_blank" rel="noopener">Look around Haven</a><a href="./#pricing">Pricing</a></div>
+  <div class="links"><a class="haven-link hide-sm" href="#" target="_blank" rel="noopener">Look around yue float</a><a href="./#pricing">Pricing</a></div>
 </div></nav>
 
 <main class="wrap">
   <header class="intro" id="intro">
     <h1>Build your demo.</h1>
     <p class="lede">Choose a few options and your own booking app opens in about a minute. It's private to you, with sample classes, members and bookings to try.</p>
-    <p class="haven">Rather see one first? <a class="haven-link" href="#" target="_blank" rel="noopener">Look around Haven, our sample studio</a>.</p>
+    <p class="haven">Rather see one first? <a class="haven-link" href="#" target="_blank" rel="noopener">Look around yue float, our sample studio</a>.</p>
   </header>
 
   <form class="builder" id="build" novalidate>
@@ -533,7 +533,7 @@ input[type=file]::file-selector-button:hover { background:var(--hair); }
       </div>
       <a class="btn" id="callBtn" href="#" target="_blank" rel="noopener">Book a call</a>
     </div>
-    <p class="again"><button type="button" id="again">Build another demo</button> or <a class="haven-link" href="#" target="_blank" rel="noopener">look around Haven</a></p>
+    <p class="again"><button type="button" id="again">Build another demo</button> or <a class="haven-link" href="#" target="_blank" rel="noopener">look around yue float</a></p>
   </section>
 </main>
 
@@ -544,8 +544,8 @@ input[type=file]::file-selector-button:hover { background:var(--hair); }
 (function () {
   const $ = id => document.getElementById(id);
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const HAVEN = 'https://app.taal.solutions/?s=haven';
-  document.querySelectorAll('.haven-link').forEach(a => { a.href = HAVEN; });
+  const SAMPLE = 'https://app.taal.solutions/?s=yue-float';
+  document.querySelectorAll('.haven-link').forEach(a => { a.href = SAMPLE; });
 
   /* What each kind of studio looks like in the preview. Tiles and credits are tagged:
      c = classes, p = appointments, g = gift cards, a = always. */

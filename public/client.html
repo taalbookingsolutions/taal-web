@@ -45,6 +45,7 @@ header.top { display:flex; justify-content:space-between; align-items:center; ga
 .where .you { border-left:3px solid var(--seal); padding-left:14px; }
 .where .us { border-left:3px solid var(--green); padding-left:14px; }
 .where .then { border-left:3px solid var(--rule); padding-left:14px; }
+.path a { color:inherit; text-decoration:none; } .path a:hover { text-decoration:underline; }
 .path { list-style:none; margin:22px 0 0; padding:0; display:grid; gap:0; border-top:1px solid var(--rule); }
 .path li { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:10px; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--rule); font-size:15px; }
 .path li i { width:10px; height:10px; border-radius:50%; box-shadow:inset 0 0 0 1.6px var(--rule); display:inline-block; }
@@ -374,21 +375,21 @@ footer .sig svg { width:16px; height:16px; }
     const list = [
       { id: 'app', label: 'Your demo', done: client || !!J.demo, you: 'Build a demo of your own app and try it as a member and as the owner.', us: '' },
       { id: 'call', label: 'A call', done: callDone, you: J.call && J.call.upcoming ? 'Join your call. The link is in your confirmation email.' : 'Book a short call when you’ve had a look.', us: 'Answer your questions and show how it fits your timetable, prices and team. Then send your tailored overview.' },
-      { id: 'agreement', label: 'Agreement', done: signed, you: 'Read your agreement and sign it online.', us: 'Send your agreement once you’re happy with the plan.' },
-      { id: 'payments', label: 'First payment', done: !!paid, you: 'Pay the first invoice. Later payments come by Direct Debit.', us: 'Countersign your agreement.' },
+      { id: 'agreement', label: 'Agreement', done: signed, you: 'Read your agreement and sign it online.', us: client ? 'Countersign it as soon as you’ve signed, and email you the final copy.' : 'Send your agreement once you’re happy with the plan.' },
+      { id: 'payments', label: 'First payment', done: !!paid, you: 'Pay the first invoice. Later payments come by Direct Debit.',
+        us: client && !c.countersigned ? 'Countersign your agreement.' : client && (c.invoices || []).some(i => i.kind !== 'mandate' && !i.url && !['paid', 'active'].includes(i.status)) ? 'Email you the first invoice.' : 'Open your build document as soon as it’s paid.' },
       { id: 'details', label: 'Your details', done: client && (!!c.brief_submitted || ['review', 'approved', 'live'].includes(c.stage)), you: 'Send your details: logo, photos, timetable, prices and team. It saves as you go.', us: 'Check what you send and ask about anything missing.' },
       { id: 'accounts', label: 'Your accounts', done: !!accountsDone, you: 'Set up hosting, payments and email in your name, with a guide for each.', us: 'Help with any account that’s stuck.' },
       { id: 'review', label: 'Review', done: client && !!c.approved, you: 'Try your app, then approve it or ask for changes.', us: 'Build your app from your details, then make any changes you ask for.' },
       { id: 'golive', label: 'Go live', done: client && c.stage === 'live', you: 'Choose your go-live date, usually when your current provider’s notice ends.', us: 'Connect payments and email, move your members across and train your team.' },
       { id: 'live', label: 'Live', done: client && c.stage === 'live', you: 'Tell your members. We give you the email.', us: '12 months of updates and support.' },
     ];
+    // A studio that signed without building a demo or having a call skipped those: not needed, rather than done.
+    if (client && !J.demo) list[0].skipped = true;
+    if (client && !(J.call && J.call.at)) list[1].skipped = true;
     const now = list.findIndex(x => !x.done);
     list.forEach((x, i) => { x.state = x.done ? 'done' : i === now ? 'now' : ''; });
     return { list, now: now < 0 ? list.length - 1 : now };
-  }
-  function trackHtml(c) {
-    const { list } = steps(c);
-    return `<ol class="track j">${list.map(x => `<li class="${x.state}"><a href="#${x.id === 'app' || x.id === 'call' ? 'where' : x.id === 'golive' || x.id === 'live' ? 'review' : x.id}">${esc(x.label)}</a></li>`).join('')}</ol>`;
   }
   // Where they are: their part, ours, what comes after, and the critical path with dates where we know them.
   function whereHtml(c) {
@@ -406,7 +407,7 @@ footer .sig svg { width:16px; height:16px; }
         <div class="us"><h3>Our part now</h3><ul><li>${esc(cur.us || 'Nothing yet: over to you.')}</li></ul></div>
         <div class="then"><h3>After that</h3><ul>${after.map(x => `<li>${esc(x.label)}</li>`).join('') || '<li>You’re live</li>'}</ul></div>
       </div>
-      <ol class="path" aria-label="The steps to going live">${list.map(x => `<li class="${x.state}"><i></i><span>${esc(x.label)}</span><small>${dates[x.id] ? esc(date(dates[x.id])) : x.done ? 'Done' : x.state === 'now' ? 'Now' : esc(weeks[x.id] || '')}</small></li>`).join('')}</ol>
+      <ol class="path" aria-label="The steps to going live">${list.map(x => `<li class="${x.state}"><i></i><span>${x.state === 'done' || x.state === 'now' ? `<a href="#${x.id === 'app' || x.id === 'call' ? (c.lead ? x.id : 'where') : x.id === 'golive' || x.id === 'live' ? 'review' : x.id}">${esc(x.label)}</a>` : esc(x.label)}</span><small>${dates[x.id] ? esc(date(dates[x.id])) : x.skipped ? 'Not needed' : x.done ? 'Done' : x.state === 'now' ? 'Now' : esc(weeks[x.id] || '')}</small></li>`).join('')}</ol>
       <p class="hint" style="margin-top:12px">From signing, your app is ready to try within about four weeks of your details. You choose when it goes live.</p></section>`;
   }
   // Their app as it is now: the demo before an agreement, the latest build after.
@@ -523,7 +524,7 @@ footer .sig svg { width:16px; height:16px; }
     const next = c.call && c.call.upcoming ? 'Your call is booked. Have your questions ready, and your current prices if you can.'
       : c.demo && c.demo.live ? 'Try your demo, then book a short call when you’re ready.' : 'Build a demo of your own app, then book a short call.';
     $('#app').innerHTML = `<div class="hello"><h1>${first ? 'Hi ' + esc(first) : esc(c.studio || 'Welcome')}</h1>
-        <p class="next">${c.studio ? `<b>${esc(c.studio)}.</b> ` : ''}${esc(next)}</p>${trackHtml(c)}</div>
+        <p class="next">${c.studio ? `<b>${esc(c.studio)}.</b> ` : ''}${esc(next)}</p></div>
       ${whereHtml(c)}${arrange(leadCards(c))}`;
     wireMessages();
   }
@@ -558,6 +559,7 @@ footer .sig svg { width:16px; height:16px; }
       : c.approved ? 'Approved. We\'re connecting your accounts and setting your go-live date.'
       : c.review_sent ? 'Your app is ready. Try it, then approve it or ask for changes.'
       : c.brief_submitted ? 'Thanks: we\'re building your app from what you sent. Meanwhile, set up your accounts.'
+      : !c.build_open ? `Thanks for signing. Next comes your first payment${(c.invoices || []).some(i => i.kind !== 'mandate' && i.url && !['paid', 'active'].includes(i.status)) ? ', linked below' : ': we\'ll email the invoice'}. Meanwhile you can start on your accounts.`
       : 'Next, send us your details and set up your accounts. Everything saves as you go.';
     const first = (c.name || '').split(' ')[0];
     $('#help').innerHTML = c.contact ? `Questions? <a href="mailto:${esc(c.contact)}">${esc(c.contact)}</a>` : '';
@@ -565,13 +567,12 @@ footer .sig svg { width:16px; height:16px; }
       <div class="hello">
         <h1>${first ? 'Hi ' + esc(first) : esc(c.studio)}</h1>
         <p class="next"><b>${esc(c.studio)}.</b> ${esc(next)}</p>
-        ${trackHtml(c)}
       </div>
       ${whereHtml(c)}
       ${arrange([
         { id: 'overview', html: overviewHtml(c), state: signed ? 'done' : 'active' },
         { id: 'agreement', html: agreementCard(), state: signed ? 'done' : 'active' },
-        { id: 'payments', html: paymentsCard(), state: (c.invoices || []).some(i => !['paid', 'active'].includes(i.status) && i.url) ? 'active' : 'done' },
+        { id: 'payments', html: paymentsCard(), state: (c.invoices || []).some(i => !['paid', 'active'].includes(i.status) && (i.url || (i.kind !== 'mandate' && !c.build_open))) ? 'active' : 'done' },
         { id: 'details', html: detailsCard(), state: !signed || !c.build_open ? 'upcoming' : (c.brief_submitted || idx >= 3) ? 'done' : 'active' },
         { id: 'accounts', html: accountsCard(), state: !signed ? 'upcoming' : c.needs.every(a => c.accounts[a]) ? 'done' : 'active' },
         { id: 'review', html: reviewCard(), state: c.approved ? 'done' : c.review_sent ? 'active' : 'upcoming' },
@@ -600,6 +601,7 @@ footer .sig svg { width:16px; height:16px; }
     return `<section class="card" id="agreement"><h2>Your agreement</h2>
       <p class="lede">Read it through, add your ${biz()}'s details and sign. You'll get a copy by email straight away.</p>
       ${sum}
+      <p class="hint" style="margin:-6px 0 10px"><a href="/agreement/${token}" target="_blank" rel="noopener">Read it full screen</a>, or scroll through it here.</p>
       <div class="doc" id="doc" tabindex="0" aria-label="The agreement">Loading the agreement…</div>
       <form id="signForm" novalidate>
         <div class="grid2">
@@ -699,9 +701,8 @@ footer .sig svg { width:16px; height:16px; }
         <span class="lbl" style="margin-top:6px">Photos</span>${uploader('photos', 'At least three: your space, a class, people. Landscape, and as large as you have.', true)}
         <label class="f"><span>Anything else about your look</span><textarea data-k="notes" placeholder="Brand guidelines, sites you like, things to avoid.">${esc(br.notes)}</textarea></label>
       </div></details>
-      ${listPart('classes')}
-      ${listPart('timetable')}
-      ${listPart('treatments')}
+      ${/* Treatments first for wellness studios, therapists and trainers; classes first for everyone else. */
+        ['wellness', 'therapist', 'trainer'].includes(c.kind) || c.order.tier === 'solo' ? listPart('treatments') + listPart('classes') + listPart('timetable') : listPart('classes') + listPart('timetable') + listPart('treatments')}
       ${listPart('memberships')}
       ${listPart('packs')}
       ${listPart('team', `<span class="lbl" style="margin-top:16px">Team photos</span>${uploader('team', 'Name each file after the person, e.g. sam.jpg.', true)}`)}

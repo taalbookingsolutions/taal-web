@@ -252,9 +252,9 @@
   </div>
   </div>
 </details>
-<details class="fold" id="prices"><summary><h2>Published prices</h2><small>Checked 16 November 2026</small></summary>
+<details class="fold" id="prices"><summary><h2>Published prices</h2><small>Checked 3 December 2026</small></summary>
   <div class="in">
-  <p class="sub" style="margin:0">Checked 16 November 2026, and 1 December 2026 for trainers and therapists. Prices change, so check your own invoice. Where a company doesn't publish a price, we say so rather than guess.</p>
+  <p class="sub" style="margin:0">Checked 3 December 2026, and 1 December 2026 for trainers and therapists. Prices change, so check your own invoice. Where a company doesn't publish a price, we say so rather than guess.</p>
   <table class="prices">
     <thead><tr><th>Software</th><th>Each month</th><th>Your own branded app</th><th>Where from</th></tr></thead>
     <tbody>
@@ -263,10 +263,10 @@
       <tr data-for="solo"><td>PT Distinction</td><td data-h="Each month">$19.90 for 3 clients, $59.90 for 25, $89.90 for 50 (about £15, £45 and £68)</td><td data-h="Branded app">Custom branded apps from the $59.90 plan</td><td data-h="From">PT Distinction's listings on Capterra and GetApp</td></tr>
       <tr data-for="solo" class="us"><td>taal</td><td data-h="Each month">Nothing to us. Hosting and email from your own accounts, often within their free plans<small>£950 once for your booking platform, £1,450 with your own app, built around how you work. Prices include VAT.</small></td><td data-h="Branded app">+£500 once, under your own developer accounts</td><td data-h="From"><a href="/solo#pricing">Our pricing</a></td></tr>
       <tr data-for="studio"><td>TeamUp</td><td data-h="Each month">£99 up to 100 active customers, £139 for 101 to 200, rising as you grow</td><td data-h="Branded app">£79 a month extra</td><td data-h="From">TeamUp's pricing and branded app pages</td></tr>
-      <tr data-for="studio"><td>ClubRight</td><td data-h="Each month">Core £79, Complete £129, plus VAT</td><td data-h="Branded app">A member app is included</td><td data-h="From">ClubRight's listings on Capterra and FitGap</td></tr>
+      <tr data-for="studio"><td>ClubRight</td><td data-h="Each month">Core £99, Complete £179, plus VAT</td><td data-h="Branded app">£79 a month extra and £150 to set up. Members otherwise use ClubRight's app</td><td data-h="From">ClubRight's pricing page</td></tr>
       <tr data-for="studio"><td>Mindbody</td><td data-h="Each month">From £89 per location for Starter. Higher plans are quoted</td><td data-h="Branded app">On top plans only, price not published</td><td data-h="From">Mindbody's UK pricing page</td></tr>
-      <tr data-for="studio"><td>Glofox</td><td data-h="Each month">Not published. Reviews put it at about $110 to $350 a month</td><td data-h="Branded app">Included</td><td data-h="From">Independent reviews</td></tr>
-      <tr data-for="studio"><td>Momence</td><td data-h="Each month">Free, $60 or $199. The cheaper plans add a fee of up to 5% on every payment</td><td data-h="Branded app">$250 a month extra</td><td data-h="From">Momence's pricing page and listings</td></tr>
+      <tr data-for="studio"><td>Glofox</td><td data-h="Each month">Quoted on a call. A Glofox price page lists Essential €220, Boost €300 and Elite €515 a month, plus tax</td><td data-h="Branded app">Extra on Essential and Boost, included on Elite</td><td data-h="From">Glofox's 2026 price page</td></tr>
+      <tr data-for="studio"><td>Momence</td><td data-h="Each month">Quoted on a call since autumn 2026. The last published plans were free, $60 or $199, the cheaper ones adding a fee of up to 5% on every payment</td><td data-h="Branded app">$250 a month extra when last published</td><td data-h="From">Momence's pricing page and listings</td></tr>
       <tr data-for="studio"><td>bsport</td><td data-h="Each month">From £150 for studios</td><td data-h="Branded app">Included</td><td data-h="From">bsport's listings on Capterra and GetApp</td></tr>
       <tr data-for="studio" class="us"><td>taal</td><td data-h="Each month">Nothing to us. About £30 to hosting and email, from your own accounts<small>£1,900 once for the booking system, £2,900 with your own apps, built around how your studio works. Prices include VAT.</small></td><td data-h="Branded app">+£1,000 once, under your own developer accounts</td><td data-h="From"><a href="/#pricing">Our pricing</a></td></tr>
     </tbody>
@@ -317,8 +317,8 @@
   const P = {
     teamup1: { fee: 99, app: 79, vat: false, src: 'TeamUp, up to 100 active customers a month. Its branded app is £79 a month on top.' },
     teamup2: { fee: 139, app: 79, vat: false, src: 'TeamUp, 101 to 200 active customers a month. Its branded app is £79 a month on top.' },
-    cr1: { fee: 79, app: 0, vat: true, src: 'ClubRight Core, £79 a month plus VAT. A member app is included.' },
-    cr2: { fee: 129, app: 0, vat: true, src: 'ClubRight Complete, £129 a month plus VAT. A member app is included.' },
+    cr1: { fee: 99, app: 0, vat: true, src: 'ClubRight Core, £99 a month plus VAT. Members use ClubRight\'s app; your own is £79 a month more.' },
+    cr2: { fee: 179, app: 0, vat: true, src: 'ClubRight Complete, £179 a month plus VAT. Members use ClubRight\'s app; your own is £79 a month more.' },
     mb: { fee: 89, app: 0, vat: false, src: "Mindbody Starter, from £89 a month. Starter doesn't include an app under your own name." },
     mo: { fee: 150, app: 188, vat: false, src: "Momence's $199 plan, the one without a fee on every payment, and its $250 branded app, at about $1.33 to the pound." },
     bs: { fee: 150, app: 0, vat: false, src: 'bsport, from £150 a month for studios. A branded app is included.' },
